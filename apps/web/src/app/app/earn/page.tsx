@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { DisclosureBanner, StatusBadge } from "@oracle/ui";
 import { useOracleWallet } from "@/components/WalletProvider";
@@ -23,20 +23,59 @@ interface PoolItem {
   closeAt: string;
 }
 
+interface UserLpPosition {
+  marketAddress: string;
+  marketTitle: string;
+  sharesMicro: string;
+  depositedUsdc: string;
+  status: string;
+}
+
 export default function EarnPage() {
   const { activePublicKey, isConnected, signAndSendPreparedTx, setPendingTx } = useOracleWallet();
   const { toast } = useToast();
   const [pools, setPools] = useState<PoolItem[]>([]);
+  const [myLp, setMyLp] = useState<UserLpPosition[]>([]);
+  const [loadingMyLp, setLoadingMyLp] = useState(false);
+  const [withdrawingAddr, setWithdrawingAddr] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [depositAmt, setDepositAmt] = useState("10");
   const [visibleCount, setVisibleCount] = useState(8);
 
-  useEffect(() => {
-    fetch("/api/v1/earn/pools")
-      .then((r) => r.json())
-      .then((d) => setPools(d.pools ?? []))
-      .finally(() => setLoading(false));
+  const loadPools = useCallback(async () => {
+    try {
+      const r = await fetch("/api/v1/earn/pools");
+      const d = await r.json();
+      setPools(d.pools ?? []);
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  const loadMyLp = useCallback(async () => {
+    if (!activePublicKey) {
+      setMyLp([]);
+      return;
+    }
+    setLoadingMyLp(true);
+    try {
+      const r = await fetch(`/api/v1/earn/positions?wallet=${encodeURIComponent(activePublicKey)}`);
+      const d = await r.json();
+      setMyLp(d.positions ?? []);
+    } catch {
+      // Keep existing positions on transient error
+    } finally {
+      setLoadingMyLp(false);
+    }
+  }, [activePublicKey]);
+
+  useEffect(() => {
+    void loadPools();
+  }, [loadPools]);
+
+  useEffect(() => {
+    void loadMyLp();
+  }, [loadMyLp]);
 
   const handleDeposit = async (pool: PoolItem) => {
     if (!activePublicKey) return;
@@ -58,20 +97,62 @@ export default function EarnPage() {
         status: "PENDING",
         label: `LP Deposit ${depositAmt} mUSDC into ${pool.marketTitle.slice(0, 28)}`,
       });
-      oracleApi
+      await oracleApi
         .reconcileTransaction({
           signature: sig,
           walletPublicKey: activePublicKey,
           marketAddress: pool.poolId,
-          actionType: "PREDICT_LP_DEPOSIT",
+          actionType: "PREDICT_ADD_LP",
         })
         .catch(() => {});
-      toast(`LP deposit submitted (${sig.slice(0, 10)}...)`, { title: "Liquidity", tone: "success" });
+      toast(`LP deposit confirmed (${sig.slice(0, 10)}...)`, { title: "Liquidity", tone: "success" });
+      await Promise.all([loadPools(), loadMyLp()]);
     } catch (err) {
       toast(err instanceof Error ? err.message : "LP deposit cancelled", {
         title: "Liquidity",
         tone: "error",
       });
+    }
+  };
+
+  const handleWithdraw = async (pos: UserLpPosition) => {
+    if (!activePublicKey) return;
+    setWithdrawingAddr(pos.marketAddress);
+    try {
+      const resp = await fetch("/api/v1/markets/liquidity/withdraw/prepare", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          marketAddress: pos.marketAddress,
+          walletPublicKey: activePublicKey,
+          sharesToBurnMicro: pos.sharesMicro,
+        }),
+      });
+      const bundle = await resp.json();
+      if (!resp.ok) throw new Error(bundle?.error?.message ?? "Failed to prepare LP withdraw");
+      const sig = await signAndSendPreparedTx(bundle.transactionBase64);
+      setPendingTx({
+        signature: sig,
+        status: "PENDING",
+        label: `Withdraw LP from ${pos.marketTitle.slice(0, 28)}`,
+      });
+      await oracleApi
+        .reconcileTransaction({
+          signature: sig,
+          walletPublicKey: activePublicKey,
+          marketAddress: pos.marketAddress,
+          actionType: "PREDICT_REMOVE_LP",
+        })
+        .catch(() => {});
+      toast(`Liquidity withdrawn (${sig.slice(0, 10)}...)`, { title: "Liquidity", tone: "success" });
+      await Promise.all([loadPools(), loadMyLp()]);
+    } catch (err) {
+      toast(err instanceof Error ? err.message : "LP withdraw cancelled", {
+        title: "Liquidity",
+        tone: "error",
+      });
+    } finally {
+      setWithdrawingAddr(null);
     }
   };
 
@@ -89,7 +170,7 @@ export default function EarnPage() {
           </div>
           <p className="text-xs text-[#5C615B] mt-1">
             Provide mUSDC liquidity directly into live PREDICT prediction market pools on Solana
-            Devnet to earn a share of the 2% swap fee.
+            Devnet to earn a share of the 2% swap fee, or withdraw your LP shares anytime.
           </p>
         </div>
         <Link
@@ -99,6 +180,74 @@ export default function EarnPage() {
           + Create Devnet Market
         </Link>
       </div>
+
+      {/* My Active Liquidity Positions */}
+      {isConnected && (
+        <ReceiptCard
+          variant="dark"
+          top={
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="text-xs font-mono text-[#A3E635] font-semibold">
+                  MY LIQUIDITY POSITIONS ({myLp.length})
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void loadMyLp()}
+                  className="text-xs font-mono text-[#F5F4EE]/70 hover:text-[#F5F4EE] underline"
+                >
+                  Refresh
+                </button>
+              </div>
+              {loadingMyLp ? (
+                <TableSkeleton rows={2} cols={3} tone="dark" />
+              ) : myLp.length === 0 ? (
+                <p className="text-xs text-[#F5F4EE]/60">
+                  No active LP positions found on-chain for this wallet yet.
+                </p>
+              ) : (
+                <div className="space-y-2 text-xs font-mono">
+                  {myLp.map((pos) => (
+                    <div
+                      key={pos.marketAddress}
+                      className="p-3 rounded-xl bg-[#181B18] border border-[#F5F4EE]/12 flex flex-wrap items-center justify-between gap-3"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <AssetIcon asset={pos.marketTitle} size={22} />
+                        <div>
+                          <Link
+                            href={`/markets/${pos.marketAddress}`}
+                            className="font-sans font-semibold text-[#F5F4EE] underline"
+                          >
+                            {pos.marketTitle}
+                          </Link>
+                          <div className="text-[11px] text-[#F5F4EE]/60">
+                            Deposited: {pos.depositedUsdc} mUSDC · LP Shares:{" "}
+                            {(Number(pos.sharesMicro) / 1_000_000).toFixed(4)}
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={withdrawingAddr === pos.marketAddress}
+                        onClick={() => void handleWithdraw(pos)}
+                        className="px-4 py-1.5 rounded-full bg-[#A3E635] text-[#0A0B0A] font-semibold disabled:opacity-45"
+                      >
+                        {withdrawingAddr === pos.marketAddress ? "Withdrawing..." : "Withdraw 100%"}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          }
+          bottom={
+            <div className="text-[11px] font-mono text-[#F5F4EE]/60">
+              Withdrawing burns your LP shares on-chain and returns your pool share + accrued residuals
+            </div>
+          }
+        />
+      )}
 
       <DisclosureBanner title="PREDICT pm-AMM Fee & Inventory Disclosure" tone="warn">
         pm-AMM liquidity providers earn from the 2% swap fee split and time-decaying liquidity

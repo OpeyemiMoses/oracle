@@ -432,6 +432,29 @@ export function registerPhase2Routes(
     return reply.send(bundle);
   });
 
+  app.get("/api/v1/earn/positions", async (req, reply) => {
+    const wallet = String((req.query as { wallet?: string }).wallet ?? "").trim();
+    if (!wallet) {
+      return reply.status(400).send({
+        error: { code: "WALLET_REQUIRED", message: "Query parameter ?wallet=<pubkey> is required." },
+      });
+    }
+    const res = await predictProvider.listUserLpPositions(wallet);
+    return reply.send(res);
+  });
+
+  app.post("/api/v1/markets/liquidity/withdraw/prepare", async (req, reply) => {
+    const input = z
+      .object({
+        marketAddress: SolanaPublicKeySchema,
+        walletPublicKey: SolanaPublicKeySchema,
+        sharesToBurnMicro: z.string().regex(/^\d+$/),
+      })
+      .parse(req.body);
+    const bundle = await predictProvider.prepareWithdrawLiquidityTransaction(input);
+    return reply.send(bundle);
+  });
+
   app.post("/api/v1/markets/create/prepare", async (req, reply) => {
     const body = (req.body ?? {}) as Record<string, unknown>;
     const visibility = body.visibility === "PRIVATE" ? "PRIVATE" : "PUBLIC";

@@ -782,6 +782,116 @@ export class PredictPmAmmProvider {
   /**
    * Prepares an unsigned transaction to create a new binary PREDICT pm-AMM market on Devnet.
    */
+  async listUserLpPositions(walletPublicKey: string): Promise<{
+    positions: Array<{
+      marketAddress: string;
+      marketTitle: string;
+      sharesMicro: string;
+      depositedUsdc: string;
+      status: string;
+    }>;
+  }> {
+    const owner = new PublicKey(walletPublicKey);
+    const { pools } = await this.listLiquidityPools(24);
+    const results = await Promise.all(
+      pools.map(async (p) => {
+        try {
+          const marketPubkey = new PublicKey(p.poolId);
+          const pos = await this.client.fetchLpPosition(marketPubkey, owner);
+          if (!pos || pos.shares.isZero()) return null;
+          return {
+            marketAddress: p.poolId,
+            marketTitle: p.marketTitle,
+            sharesMicro: pos.shares.toString(),
+            depositedUsdc: formatMicro(pos.collateralDeposited.toString(), this.collateralDecimals),
+            status: "ACTIVE",
+          };
+        } catch {
+          return null;
+        }
+      }),
+    );
+    return {
+      positions: results.filter((x): x is NonNullable<typeof x> => x !== null),
+    };
+  }
+
+  async prepareWithdrawLiquidityTransaction(input: {
+    marketAddress: string;
+    walletPublicKey: string;
+    sharesToBurnMicro: string;
+  }) {
+    const walletPubkey = new PublicKey(input.walletPublicKey);
+    const marketPubkey = new PublicKey(input.marketAddress);
+    const account = await this.client.fetchMarket(marketPubkey);
+    if (!account) {
+      throw new Error(`PREDICT market ${input.marketAddress} not found on ${this.network}`);
+    }
+
+    const yesAta = getAssociatedTokenAddressSync(account.yesMint, walletPubkey);
+    const noAta = getAssociatedTokenAddressSync(account.noMint, walletPubkey);
+    const collateralAta = getAssociatedTokenAddressSync(account.collateralMint, walletPubkey);
+
+    const tx = new Transaction();
+    tx.add(ComputeBudgetProgram.setComputeUnitLimit({ units: 1_400_000 }));
+    tx.add(
+      createAssociatedTokenAccountIdempotentInstruction(
+        walletPubkey,
+        yesAta,
+        walletPubkey,
+        account.yesMint,
+      ),
+    );
+    tx.add(
+      createAssociatedTokenAccountIdempotentInstruction(
+        walletPubkey,
+        noAta,
+        walletPubkey,
+        account.noMint,
+      ),
+    );
+    tx.add(
+      createAssociatedTokenAccountIdempotentInstruction(
+        walletPubkey,
+        collateralAta,
+        walletPubkey,
+        account.collateralMint,
+      ),
+    );
+    const withdrawIx = await this.client.ix.withdrawLiquidity({
+      signer: walletPubkey,
+      market: marketPubkey,
+      sharesToBurn: pmAmmSdk.bn(input.sharesToBurnMicro),
+      collateralMint: account.collateralMint,
+    });
+    tx.add(withdrawIx);
+
+    const { blockhash, lastValidBlockHeight } = await withRpcRetry(
+      () => this.connection.getLatestBlockhash("confirmed"),
+      { maxAttempts: 3 },
+      this.breaker,
+    );
+    tx.recentBlockhash = blockhash;
+    tx.lastValidBlockHeight = lastValidBlockHeight;
+    tx.feePayer = walletPubkey;
+
+    return {
+      transactionBase64: tx
+        .serialize({ requireAllSignatures: false, verifySignatures: false })
+        .toString("base64"),
+      recentBlockhash: blockhash,
+      lastValidBlockHeight,
+      network: this.network,
+      programId: this.programId.toBase58(),
+      summary: {
+        action: "PREDICT pm-AMM Withdraw Liquidity",
+        marketAddress: input.marketAddress,
+        marketTitle: pmAmmSdk.decodeName(account.name) || `Market #${account.marketId.toString()}`,
+        sharesToBurnMicro: input.sharesToBurnMicro,
+      },
+    };
+  }
+
   async prepareCreateMarketTransaction(input: {
     walletPublicKey: string;
     name: string;
