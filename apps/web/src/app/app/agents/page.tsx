@@ -275,6 +275,10 @@ export default function AgentsPage() {
       const body = await resp.json();
       if (!resp.ok) throw new Error(body?.error?.message ?? "Failed to publish strategy");
       setStatusMsg(`Published "${body.name}" to the Public Strategy Catalogue.`);
+      setStage(1);
+      setName("");
+      setDescription("");
+      setTestRead(null);
       await loadAll();
       setTab("catalogue");
     } catch (err) {
