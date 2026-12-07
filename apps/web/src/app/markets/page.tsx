@@ -303,7 +303,7 @@ export default function MarketsPage() {
                             onClick={(e) => handleQuickTap(e, m, "usdcToYes")}
                             className="py-1.5 rounded-full text-[11px] font-semibold bg-[#7BCB45]/20 text-[#146C43] hover:bg-[#7BCB45] hover:text-[#0A0B0A] transition-colors disabled:opacity-40"
                           >
-                            {quickBusy === `${m.address}:usdcToYes` ? "Signing..." : "Tap 5 YES"}
+                            {quickBusy === `${m.address}:usdcToYes` ? "Signing..." : "Buy 5 YES"}
                           </button>
                           <button
                             type="button"
@@ -311,7 +311,7 @@ export default function MarketsPage() {
                             onClick={(e) => handleQuickTap(e, m, "usdcToNo")}
                             className="py-1.5 rounded-full text-[11px] font-semibold bg-[#F16B70]/20 text-[#B42318] hover:bg-[#F16B70] hover:text-white transition-colors disabled:opacity-40"
                           >
-                            {quickBusy === `${m.address}:usdcToNo` ? "Signing..." : "Tap 5 NO"}
+                            {quickBusy === `${m.address}:usdcToNo` ? "Signing..." : "Buy 5 NO"}
                           </button>
                         </div>
                       )}

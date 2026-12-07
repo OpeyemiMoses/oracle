@@ -101,11 +101,10 @@ export default function LandingPage() {
         {/* Subcopy + Signature Ink CTA */}
         <div className="mt-10 md:mt-14 grid md:grid-cols-12 gap-8 items-end">
           <div className="md:col-span-6">
-            <p className="text-[17px] sm:text-[19px] leading-[1.55] text-[#5C615B] max-w-[560px]">
-              Solana-native prediction markets and live Phoenix perpetuals in one wallet-first
-              workspace — swipe live odds, play fullscreen market games, fund a bounded AI agent,
-              or trade straight from X with{" "}
-              <span className="font-mono font-semibold text-[#0A0B0A]">@oracle_fun</span>.
+            <p className="text-[17px] sm:text-[19px] leading-[1.55] text-[#5C615B] max-w-[540px]">
+              Prediction markets and live perpetuals on Solana. Swipe live odds, play the arcade,
+              run a trading agent, or tag{" "}
+              <span className="font-mono font-semibold text-[#0A0B0A]">@oracle_fun</span> on X.
             </p>
           </div>
 

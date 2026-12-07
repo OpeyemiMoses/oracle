@@ -60,7 +60,7 @@ export default function SettingsProfilePage() {
           }}
           className="px-3 py-2 text-xs font-mono rounded-xl border bg-[var(--oracle-bg)] border-[var(--oracle-border)]"
         >
-          <option value="PRIVATE">PRIVATE (Default — wallet activity hidden)</option>
+          <option value="PRIVATE">PRIVATE (Default, wallet activity hidden)</option>
           <option value="PUBLIC">PUBLIC (Opt-in community profile)</option>
         </select>
         {savedMsg && <p className="text-xs font-mono text-[var(--oracle-bright-green)] mt-2">{savedMsg}</p>}

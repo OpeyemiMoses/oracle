@@ -354,7 +354,7 @@ function TradeFromXInner() {
           <p className="text-xs text-[#5C615B] mt-1 max-w-2xl">
             Link your X handle to a funded, capped Devnet Buying Key so tweeting{" "}
             <span className="font-mono font-semibold text-[#0A0B0A]">{botHandle}</span> executes
-            automatically on-chain and replies with your Solscan receipt — or sign manually below.
+            automatically on-chain and replies with your Solscan receipt, or sign manually below.
           </p>
         </div>
         <button

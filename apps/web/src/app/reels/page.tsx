@@ -195,7 +195,7 @@ export default function ReelsPage() {
                     onClick={() => handleTap("usdcToYes")}
                     className="py-3 rounded-full text-sm font-semibold bg-[#7BCB45] text-[#0A0B0A] hover:bg-[#A3E635] transition-colors disabled:opacity-40"
                   >
-                    {busySide === "usdcToYes" ? "Signing..." : "Tap 5 mUSDC YES"}
+                    {busySide === "usdcToYes" ? "Signing..." : "Buy 5 mUSDC YES"}
                   </button>
                   <button
                     type="button"
@@ -203,7 +203,7 @@ export default function ReelsPage() {
                     onClick={() => handleTap("usdcToNo")}
                     className="py-3 rounded-full text-sm font-semibold bg-[#F16B70] text-white hover:opacity-90 transition-opacity disabled:opacity-40"
                   >
-                    {busySide === "usdcToNo" ? "Signing..." : "Tap 5 mUSDC NO"}
+                    {busySide === "usdcToNo" ? "Signing..." : "Buy 5 mUSDC NO"}
                   </button>
                 </div>
               ) : (

@@ -14,7 +14,7 @@ export function OracleFooter() {
             <OracleLogo size="lg" />
             <p className="text-[14.5px] leading-relaxed text-[#5C615B] max-w-sm">
               Prediction markets, perpetuals, evidence-backed AI research, and bounded trading
-              agents — connected in one non-custodial Solana ecosystem.
+              agents, connected in one non-custodial Solana ecosystem.
             </p>
             <div className="pt-1">
               <Link

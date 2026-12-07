@@ -834,7 +834,7 @@ export default function AgentsPage() {
         <div className="space-y-4">
           <DisclosureBanner title="Separate Follower Copy Consent" tone="info">
             Subscribing to a published strategy never grants unrestricted wallet access. Each
-            follower sets their own total mUSDC budget, per-trade cap, and expiry — and can revoke
+            follower sets their own total mUSDC budget, per-trade cap, and expiry, and can revoke
             immediately in one click.
           </DisclosureBanner>
 

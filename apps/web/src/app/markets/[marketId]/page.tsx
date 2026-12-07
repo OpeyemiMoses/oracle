@@ -148,7 +148,7 @@ export default function MarketDetailPage() {
       setPendingTx({
         signature,
         status: "PENDING",
-        label: "Submitted to Solana Devnet — verifying on-chain...",
+        label: "Submitted to Solana Devnet, verifying on-chain...",
       });
 
       let finalStatus: "PENDING" | "CONFIRMED" | "FAILED" | "UNKNOWN" = "PENDING";
@@ -177,7 +177,7 @@ export default function MarketDetailPage() {
             ? "Swap confirmed on Solana Devnet"
             : finalStatus === "FAILED"
               ? "Transaction failed on-chain"
-              : "Transaction status still pending/unknown — verify on explorer",
+              : "Transaction status still pending/unknown, verify on explorer",
         explorerUrl,
         error: errMsg,
       });

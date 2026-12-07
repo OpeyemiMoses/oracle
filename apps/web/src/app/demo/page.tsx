@@ -54,7 +54,7 @@ export default function DemoProofPage() {
           </div>
           <p className="text-xs text-[#5C615B] mt-1 max-w-2xl">
             Every program ID, collateral mint, and transaction receipt below is pinned to real
-            Solana infrastructure — zero fabricated fills, zero mocked APYs.
+            Solana infrastructure, zero fabricated fills, zero mocked APYs.
           </p>
         </div>
         <Link

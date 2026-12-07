@@ -104,7 +104,7 @@ export function TapTradingModal({ open, onClose }: TapTradingModalProps) {
               Fund &amp; Cap Your Agent Key
             </h2>
             <p className="text-xs text-[#5C615B] mt-0.5">
-              Agents trade only from this capped Devnet key — never from your main wallet. Fund it
+              Agents trade only from this capped Devnet key, never from your main wallet. Fund it
               with SOL + mUSDC and revoke anytime.
             </p>
           </div>

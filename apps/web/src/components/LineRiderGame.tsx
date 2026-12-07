@@ -290,7 +290,7 @@ export function LineRiderGame({ onFinish }: LineRiderGameProps) {
             </div>
             <p className="text-xs text-[#F5F4EE]/70 max-w-xs">
               Move your mouse/finger or hold ↑↓ keys to ride the live curve. Stay on to grow your
-              combo — drifting off drains Grip.
+              combo, drifting off drains Grip.
             </p>
             <button
               type="button"

@@ -30,13 +30,13 @@ const APP_ORIGIN =
 
 export const metadata: Metadata = {
   metadataBase: new URL(APP_ORIGIN),
-  title: "ORACLE — Call the Market on Solana",
+  title: "ORACLE | Call the Market on Solana",
   description:
-    "Solana-native prediction markets and live Phoenix perpetuals — swipe live odds, play fullscreen market games, fund a bounded AI agent, or trade straight from X (@oracle_fun).",
+    "Prediction markets and live perpetuals on Solana. Swipe live odds, play the arcade, run a trading agent, or tag @oracle_fun on X.",
   openGraph: {
-    title: "ORACLE — Call the Market on Solana",
+    title: "ORACLE | Call the Market on Solana",
     description:
-      "Prediction markets on PREDICT pm-AMM, live Phoenix perps, bounded AI agents, and autonomous X trading (@oracle_fun).",
+      "Prediction markets on PREDICT pm-AMM, live Phoenix perps, bounded AI agents, and X trading (@oracle_fun).",
     url: APP_ORIGIN,
     siteName: "ORACLE",
     images: [{ url: "/api/og", width: 1200, height: 630, alt: "ORACLE on Solana" }],
@@ -46,9 +46,9 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     site: "@oracle_fun",
     creator: "@oracle_fun",
-    title: "ORACLE — Call the Market on Solana",
+    title: "ORACLE | Call the Market on Solana",
     description:
-      "Call the market. Play the move. Run an agent. Tweet the trade — live on Solana Devnet.",
+      "Call the market. Play the move. Run an agent. Tweet the trade. Live on Solana Devnet.",
     images: ["/api/og"],
   },
 };

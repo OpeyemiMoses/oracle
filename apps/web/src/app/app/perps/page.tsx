@@ -32,7 +32,7 @@ export default function PerpsReadOnlyPage() {
       <div>
         <div className="flex flex-wrap items-center gap-2.5">
           <h1 className="text-3xl font-semibold tracking-[-0.03em] text-[#0A0B0A]">
-            Perpetuals — Phoenix on Solana
+            Perpetuals, Phoenix on Solana
           </h1>
           <StatusBadge status={freshness} label={`${freshness} · MAINNET READ-ONLY`} />
         </div>
