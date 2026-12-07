@@ -781,14 +781,67 @@ export function registerXRoutes(
 
     for (const tw of tweets) {
       const author = (tw.author_id && userMap.get(tw.author_id)) || "@x_trader";
+      if (author.toLowerCase() === cfg.handle.toLowerCase()) continue;
+
+      // Skip already-processed tweets so we never double-execute or double-reply
+      const alreadyProcessed = await prisma.auditLog.findFirst({
+        where: { resourceType: "X_TWEET", resourceId: tw.id },
+        select: { id: true },
+      });
+      if (alreadyProcessed) continue;
+
       const deepLink = buildDeepLink(cfg.publicUrl, tw.text, author);
       let replyResult: { id?: string; error?: string } | null = null;
+      let autoExec: Awaited<ReturnType<typeof executeAutonomousXCommand>> | null = null;
 
-      if (input.autoReply && cfg.canPostReplies) {
-        replyResult = await postXReply(
-          tw.id,
-          `${author} Your non-custodial ORACLE Devnet quote is ready to sign: ${deepLink}`,
-        );
+      if (input.autoReply) {
+        autoExec = await executeAutonomousXCommand({
+          predictProvider,
+          senderHandle: author,
+          commandText: tw.text,
+          tweetId: tw.id,
+        }).catch((e) => ({
+          executed: false as const,
+          reason: e instanceof Error ? e.message : "Execution skipped",
+        }));
+
+        if (cfg.canPostReplies) {
+          const isCreate = autoExec.executed && autoExec.action === "CREATE_MARKET";
+          const receiptLink =
+            autoExec.executed && autoExec.signature
+              ? isCreate && autoExec.marketAddress
+                ? `${cfg.publicUrl}/markets/${autoExec.marketAddress}`
+                : `${cfg.publicUrl}/app/trade-from-x?${new URLSearchParams({
+                    market: autoExec.marketTitle ?? tw.text,
+                    side: autoExec.side ?? "YES",
+                    amount: `${autoExec.amountUsdc ?? 2} mUSDC`,
+                    handle: author,
+                    tx: autoExec.signature,
+                  }).toString()}`
+              : deepLink;
+          const replyText =
+            autoExec.executed && autoExec.signature
+              ? isCreate
+                ? `${author} Market created on Solana Devnet: "${autoExec.marketTitle}" (${autoExec.amountUsdc} mUSDC seed). Tx: ${autoExec.signature.slice(0, 14)}... ${receiptLink}`
+                : `${author} Position filled: ${autoExec.amountUsdc} mUSDC ${autoExec.side} on "${autoExec.marketTitle}". Tx: ${autoExec.signature.slice(0, 14)}... ${receiptLink}`
+              : `${author} ${autoExec.reason ?? "Review & sign your Solana Devnet order on ORACLE:"} ${deepLink}`;
+          replyResult = await postXReply(tw.id, replyText);
+        }
+
+        await prisma.auditLog
+          .create({
+            data: {
+              actorType: "X_USER",
+              actorId: author,
+              action: "X_POLL_MENTION",
+              resourceType: "X_TWEET",
+              resourceId: tw.id,
+              metadata: JSON.parse(
+                JSON.stringify({ author, text: tw.text, deepLink, replyResult, autoExec }),
+              ),
+            },
+          })
+          .catch(() => {});
       }
 
       results.push({
@@ -797,6 +850,7 @@ export function registerXRoutes(
         text: tw.text,
         createdAt: tw.created_at ?? null,
         deepLink,
+        autoExec,
         replyResult,
       });
     }
