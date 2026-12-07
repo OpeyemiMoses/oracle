@@ -21,6 +21,7 @@ import { oracleApi } from "@/lib/api";
 import { OracleMascot, type MascotState } from "@/components/OracleMascot";
 import { ReceiptCard } from "@/components/ReceiptCard";
 import { LiveDepthChart, type DepthLevel } from "@/components/LiveDepthChart";
+import { Skeleton } from "@/components/Skeleton";
 import { ScrollReveal, StackedWorkflowCards } from "@/components/MotionPrimitives";
 
 export default function LandingPage() {
@@ -169,7 +170,11 @@ export default function LandingPage() {
                     </div>
 
                     <div className="text-xl sm:text-2xl font-semibold tracking-[-0.025em] text-[#0A0B0A] leading-snug">
-                      {heroMarket?.title ?? "Loading live Solana Devnet prediction market..."}
+                      {heroMarket ? (
+                        heroMarket.title
+                      ) : (
+                        <Skeleton tone="dark" className="h-6 w-3/4 mt-1" />
+                      )}
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 pt-2">

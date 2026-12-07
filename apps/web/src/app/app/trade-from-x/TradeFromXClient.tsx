@@ -8,6 +8,7 @@ import { oracleApi } from "@/lib/api";
 import { useOracleWallet } from "@/components/WalletProvider";
 import { useToast } from "@/components/ToastProvider";
 import { ReceiptCard } from "@/components/ReceiptCard";
+import { CardSkeleton } from "@/components/Skeleton";
 
 interface ParsedXResponse {
   parsed: {
@@ -690,7 +691,9 @@ export default function TradeFromXPage() {
   return (
     <Suspense
       fallback={
-        <div className="text-xs font-mono text-[#5C615B]">Loading Trade-from-X workspace...</div>
+        <div className="max-w-5xl space-y-6">
+          <CardSkeleton lines={4} />
+        </div>
       }
     >
       <TradeFromXInner />

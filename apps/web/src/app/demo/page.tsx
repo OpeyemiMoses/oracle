@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { StatusBadge } from "@oracle/ui";
 import { ReceiptCard } from "@/components/ReceiptCard";
+import { TableSkeleton } from "@/components/Skeleton";
 
 interface StatsResponse {
   network: string;
@@ -205,7 +206,7 @@ export default function DemoProofPage() {
               Recent Reconciled On-Chain Transaction Proofs
             </div>
             {loading ? (
-              <div className="text-xs font-mono text-[#7B807A]">Loading proofs from PostgreSQL...</div>
+              <TableSkeleton rows={3} cols={3} />
             ) : !stats || stats.recentProofs.length === 0 ? (
               <div className="text-xs font-mono text-[#7B807A]">
                 No Devnet transactions recorded yet. Execute a swap on /markets or /reels to record

@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { ReceiptCard } from "./ReceiptCard";
+import { Skeleton } from "./Skeleton";
 
 interface PhoenixBook {
   symbol: string;
@@ -167,8 +168,11 @@ export function PhoenixHedgePanel({
           </div>
 
           {loading ? (
-            <div className="text-xs font-mono text-[#7B807A]">
-              Fetching live Phoenix {symbol}-PERP orderbook...
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <Skeleton className="h-16 w-full" />
+              <Skeleton className="h-16 w-full" />
+              <Skeleton className="h-16 w-full" />
+              <Skeleton className="h-16 w-full" />
             </div>
           ) : !book?.midPrice ? (
             <div className="text-xs font-mono text-[#7B807A]">

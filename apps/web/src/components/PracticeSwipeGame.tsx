@@ -6,6 +6,7 @@ import { oracleApi } from "@/lib/api";
 import { useOracleWallet } from "./WalletProvider";
 import { useToast } from "./ToastProvider";
 import { AssetIcon } from "./AssetIcon";
+import { CardSkeleton } from "./Skeleton";
 
 interface PracticeSwipeProps {
   onFinish: (score: number, swipes: number) => void;
@@ -148,8 +149,8 @@ export function PracticeSwipeGame({ onFinish }: PracticeSwipeProps) {
 
   if (loading) {
     return (
-      <div className="text-xs font-mono text-[#F5F4EE]/60 py-10 text-center">
-        Loading live Solana markets...
+      <div className="rounded-2xl bg-[#181B18] border border-[#F5F4EE]/12 p-6">
+        <CardSkeleton tone="dark" lines={4} />
       </div>
     );
   }

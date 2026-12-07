@@ -7,6 +7,7 @@ import { DisclosureBanner, StatusBadge } from "@oracle/ui";
 import { oracleApi } from "@/lib/api";
 import { ReceiptCard } from "@/components/ReceiptCard";
 import { AssetIcon } from "@/components/AssetIcon";
+import { TableSkeleton } from "@/components/Skeleton";
 
 export default function PerpsReadOnlyPage() {
   const [markets, setMarkets] = useState<Array<Record<string, unknown>>>([]);
@@ -54,7 +55,7 @@ export default function PerpsReadOnlyPage() {
       <ReceiptCard
         top={
           loading ? (
-            <p className="text-xs text-[#5C615B]">Loading live Phoenix Perps markets...</p>
+            <TableSkeleton rows={8} cols={4} />
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-xs font-mono">

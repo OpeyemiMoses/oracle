@@ -7,6 +7,7 @@ import { oracleApi } from "@/lib/api";
 import { useOracleWallet } from "@/components/WalletProvider";
 import { useToast } from "@/components/ToastProvider";
 import { ReceiptCard } from "@/components/ReceiptCard";
+import { CardSkeleton } from "@/components/Skeleton";
 import { OracleMascot } from "@/components/OracleMascot";
 import { TapTradingModal } from "@/components/TapTradingModal";
 
@@ -1160,8 +1161,8 @@ export default function AgentsPage() {
             </div>
 
             {memoryLoading && (
-              <div className="text-xs font-mono text-[#5C615B]">
-                Loading real policy decisions &amp; playbook from PostgreSQL...
+              <div className="py-2">
+                <CardSkeleton lines={4} />
               </div>
             )}
 

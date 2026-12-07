@@ -18,6 +18,7 @@ import { SenseiDrawer } from "@/components/SenseiDrawer";
 import { MarketRoomAndAlerts } from "@/components/MarketRoomAndAlerts";
 import { PhoenixHedgePanel } from "@/components/PhoenixHedgePanel";
 import { AssetIcon } from "@/components/AssetIcon";
+import { CardSkeleton, Skeleton } from "@/components/Skeleton";
 
 const DIRECTIONS: Array<{ value: SwapDirection; label: string; inputSymbol: string; outputSymbol: string }> = [
   { value: "usdcToYes", label: "Buy YES (mUSDC → YES)", inputSymbol: "mUSDC", outputSymbol: "YES" },
@@ -215,7 +216,7 @@ export default function MarketDetailPage() {
   if (loading) {
     return (
       <ReceiptCard
-        top={<div className="text-sm text-[#5C615B]">Loading on-chain market state from Solana Devnet...</div>}
+        top={<CardSkeleton lines={5} />}
         bottom={<div className="text-xs font-mono text-[#7B807A]">PREDICT pm-AMM</div>}
       />
     );
@@ -390,7 +391,12 @@ export default function MarketDetailPage() {
                     </div>
 
                     <div className="p-3.5 rounded-2xl border border-[#F5F4EE]/12 bg-[#181B18] text-xs font-mono space-y-1.5">
-                      {quoteLoading && <div className="text-[#F5F4EE]/60">Calculating exact pm-AMM quote...</div>}
+                      {quoteLoading && (
+                        <div className="space-y-2">
+                          <Skeleton tone="dark" className="h-4 w-2/3" />
+                          <Skeleton tone="dark" className="h-4 w-1/2" />
+                        </div>
+                      )}
                       {quoteError && <div className="text-[#F16B70]">{quoteError}</div>}
                       {quote && !quoteLoading && (
                         <>

@@ -7,6 +7,7 @@ import { DisclosureBanner, StatusBadge } from "@oracle/ui";
 import { oracleApi } from "@/lib/api";
 import { useOracleWallet } from "@/components/WalletProvider";
 import { ReceiptCard } from "@/components/ReceiptCard";
+import { CardSkeleton } from "@/components/Skeleton";
 
 interface ParlayLeg {
   market: PredictionMarketDTO;
@@ -143,7 +144,7 @@ export default function ParlayPage() {
         <div className="lg:col-span-7 space-y-3">
           {loading ? (
             <ReceiptCard
-              top={<div className="text-xs text-[#5C615B]">Loading active PREDICT markets...</div>}
+              top={<CardSkeleton lines={4} />}
               bottom={<div className="text-[11px] font-mono text-[#7B807A]">SOLANA DEVNET</div>}
             />
           ) : (

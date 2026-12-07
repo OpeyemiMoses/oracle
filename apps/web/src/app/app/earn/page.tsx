@@ -7,6 +7,7 @@ import { useOracleWallet } from "@/components/WalletProvider";
 import { useToast } from "@/components/ToastProvider";
 import { ReceiptCard } from "@/components/ReceiptCard";
 import { AssetIcon } from "@/components/AssetIcon";
+import { TableSkeleton } from "@/components/Skeleton";
 
 interface PoolItem {
   poolId: string;
@@ -111,7 +112,7 @@ export default function EarnPage() {
             </div>
 
             {loading ? (
-              <p className="text-xs text-[#5C615B]">Loading verified PREDICT pools...</p>
+              <TableSkeleton rows={6} cols={5} />
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-xs font-mono">

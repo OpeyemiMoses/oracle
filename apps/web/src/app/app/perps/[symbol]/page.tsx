@@ -7,6 +7,7 @@ import { DisclosureBanner, StatusBadge } from "@oracle/ui";
 import { ReceiptCard } from "@/components/ReceiptCard";
 import { LiveDepthChart } from "@/components/LiveDepthChart";
 import { AssetIcon } from "@/components/AssetIcon";
+import { TableSkeleton } from "@/components/Skeleton";
 
 interface OrderbookResponse {
   symbol: string;
@@ -177,7 +178,7 @@ export default function PerpsSymbolTerminalPage() {
                 </div>
 
                 {loading && !book ? (
-                  <p className="text-xs text-[#5C615B]">Fetching live Phoenix L2 book...</p>
+                  <TableSkeleton rows={6} cols={2} />
                 ) : (
                   <div className="space-y-3 font-mono text-xs">
                     {/* Asks (reversed so lowest ask is near spread) */}
