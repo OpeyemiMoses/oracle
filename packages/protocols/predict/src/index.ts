@@ -429,7 +429,7 @@ export class PredictPmAmmProvider {
     // Prepend compute budget + idempotent YES, NO, and collateral ATA creations
     // (ix.swap requires BOTH YES and NO ATAs to exist regardless of swap direction)
     const tx = new Transaction();
-    tx.add(ComputeBudgetProgram.setComputeUnitLimit({ units: pmAmmSdk.CU.DEFAULT }));
+    tx.add(ComputeBudgetProgram.setComputeUnitLimit({ units: 1_000_000 }));
     tx.add(
       createAssociatedTokenAccountIdempotentInstruction(
         walletPubkey,
@@ -738,7 +738,7 @@ export class PredictPmAmmProvider {
     if (!account) throw new Error(`Market ${input.marketAddress} not found.`);
 
     const tx = new Transaction();
-    tx.add(ComputeBudgetProgram.setComputeUnitLimit({ units: pmAmmSdk.CU.DEFAULT }));
+    tx.add(ComputeBudgetProgram.setComputeUnitLimit({ units: 1_000_000 }));
     const depositIx = await this.client.ix.depositLiquidity({
       signer: walletPubkey,
       market: marketPubkey,
@@ -912,7 +912,7 @@ export class PredictPmAmmProvider {
     if (!account.resolved) throw new Error("Market is not resolved yet; winnings cannot be claimed.");
 
     const tx = new Transaction();
-    tx.add(ComputeBudgetProgram.setComputeUnitLimit({ units: pmAmmSdk.CU.DEFAULT }));
+    tx.add(ComputeBudgetProgram.setComputeUnitLimit({ units: 1_000_000 }));
     tx.add(
       await this.client.ix.claimWinnings({
         signer: walletPubkey,
@@ -1033,7 +1033,7 @@ export class PredictPmAmmProvider {
     const vaultPda = this.client.betVaultPda(vaultId);
 
     const tx = new Transaction();
-    tx.add(ComputeBudgetProgram.setComputeUnitLimit({ units: pmAmmSdk.CU.DEFAULT }));
+    tx.add(ComputeBudgetProgram.setComputeUnitLimit({ units: 1_000_000 }));
     tx.add(
       await this.client.ix.initializeBetVault({
         authority: walletPubkey,
@@ -1088,7 +1088,7 @@ export class PredictPmAmmProvider {
     const walletPubkey = new PublicKey(input.walletPublicKey);
     const betVaultPubkey = new PublicKey(input.betVaultAddress);
     const tx = new Transaction();
-    tx.add(ComputeBudgetProgram.setComputeUnitLimit({ units: pmAmmSdk.CU.DEFAULT }));
+    tx.add(ComputeBudgetProgram.setComputeUnitLimit({ units: 1_000_000 }));
     tx.add(
       await this.client.ix.betCommit({
         signer: walletPubkey,
