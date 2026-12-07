@@ -603,7 +603,7 @@ export function registerPhase2Routes(
 
           const initMicro = meta.initialLiquidityMicro ?? 0;
           const liveMicro = liveMarket ? Number(liveMarket.liquidityMicro) : initMicro;
-          const hasStakers = tradeCount > 0 || (liveMarket !== null && liveMicro > initMicro + 1_000);
+          const hasStakers = tradeCount > 0;
 
           return {
             marketAddress: addr,
@@ -663,9 +663,7 @@ export function registerPhase2Routes(
       }),
     ]);
 
-    const initMicro = meta.initialLiquidityMicro ?? 0;
-    const liveMicro = liveMarket ? Number(liveMarket.liquidityMicro) : initMicro;
-    if (tradeCount > 0 || (liveMarket !== null && liveMicro > initMicro + 1_000)) {
+    if (tradeCount > 0) {
       return reply.status(409).send({
         error: {
           code: "MARKET_HAS_STAKERS",
