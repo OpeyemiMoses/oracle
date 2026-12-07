@@ -8,8 +8,6 @@ export async function GET() {
 
 > Live Web App: ${origin}
 > Docs: ${origin}/docs
-> Live Proof & Solscan Receipts: ${origin}/demo
-> Live Stats: ${origin}/stats
 > X Handle: @oracle_fun
 
 ## Pinned Protocol Contracts & Endpoints

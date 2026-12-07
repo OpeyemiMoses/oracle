@@ -46,8 +46,7 @@ const EXPLORE_NAV = [
   { href: "/app/games", label: "Games & Arena", desc: "Candle Hop, Line Rider, Swipe & Duels" },
   { href: "/app/earn", label: "Earn & Liquidity", desc: "PREDICT pm-AMM pools" },
   { href: "/app/markets/create", label: "Create Market", desc: "Launch a Devnet binary market" },
-  { href: "/demo", label: "Live Proof & Demo", desc: "Pinned program IDs & verified txs" },
-  { href: "/stats", label: "Live Stats", desc: "Real-time venue & DB telemetry" },
+  { href: "/docs", label: "Docs", desc: "Architecture, contracts & API reference" },
 ];
 
 const MOBILE_BOTTOM_NAV = [

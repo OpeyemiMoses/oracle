@@ -77,8 +77,8 @@ export default function DocsPage() {
             <ArrowUpRight className="w-3.5 h-3.5" />
           </a>
           <div>
-            <Link href="/demo" className="oracle-btn-secondary text-xs">
-              <span>Live Proof &amp; Solscan Receipts</span>
+            <Link href="/markets" className="oracle-btn-secondary text-xs">
+              <span>Browse Live Markets</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </Link>
           </div>

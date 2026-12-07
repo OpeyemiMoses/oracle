@@ -70,8 +70,6 @@ export function OracleFooter() {
               Docs &amp; Legal
             </div>
             <ul className="space-y-2.5 text-[14px] text-[#0A0B0A]">
-              <li><Link href="/demo" className="hover:text-[#5C615B]">Live Proof &amp; Demo</Link></li>
-              <li><Link href="/stats" className="hover:text-[#5C615B]">Live Stats</Link></li>
               <li><Link href="/docs" className="hover:text-[#5C615B]">Documentation</Link></li>
               <li><Link href="/status" className="hover:text-[#5C615B]">Service Status</Link></li>
               <li><Link href="/risk-disclosures" className="hover:text-[#5C615B]">Risk Disclosures</Link></li>

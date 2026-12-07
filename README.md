@@ -7,8 +7,6 @@ Built for the **Solana Perps and Prediction Markets Hackathon** (Main Track + PR
 | **Live Web App** | https://oracle-web-production-3ab15170.up.railway.app |
 | **Documentation Hub** | https://oracle-web-production-3ab15170.up.railway.app/docs |
 | **AI / Judge Index** | https://oracle-web-production-3ab15170.up.railway.app/llms.txt |
-| **Live Proof & Receipts** | https://oracle-web-production-3ab15170.up.railway.app/demo |
-| **Live Telemetry** | https://oracle-web-production-3ab15170.up.railway.app/stats |
 | **Live API** | https://oracle-api-production-3361c714.up.railway.app |
 | **Autonomous X Handle** | `@oracle_fun` |
 
@@ -42,7 +40,15 @@ Judges can test ORACLE's core engines immediately without needing Devnet tokens:
 2. **Live Phoenix Perpetuals & L2 Depth:** Open `/app/perps` and click `SOL`, `BTC`, or `ETH` to view real-time cumulative bid/ask depth curves from `perp-api.phoenix.trade`.
 3. **Live Groq Agent Test Read:** Open `/app/agents` and click **Run Live Model Test Read** to trigger a real Groq + external evidence read returning `BUY_YES`, `BUY_NO`, or `HOLD` with edge bps and citations.
 4. **60fps Fullscreen Arcade & Swipe Trade:** Open `/app/games` to play **Candle Hop**, **Line Rider**, **Swipe Trade** (Practice or Live Devnet Mode), **Lucky Draw**, and inspect live **PREDICT Bet Vault v2 Duels**.
-5. **Flow-Style Docs & Proof:** Open `/docs`, `/llms.txt`, `/demo`, and `/stats`.
+5. **Flow-Style Docs & Index:** Open `/docs` and `/llms.txt`.
+
+---
+
+## Verified On-Chain Transactions (Solscan Receipts)
+
+| Network | Action | Market / Details | Solscan Receipt |
+| :--- | :--- | :--- | :--- |
+| **Solana Devnet** | `PREDICT_SWAP` (Confirmed) | `BTC > $56,000 on Dec 14 20:00 UTC` | [`5zBKcvrW...vfFYbj4`](https://solscan.io/tx/5zBKcvrWYJG65gg33ZjFTabJmLMUQVBoiUkimjrsHwXokfYXvJdzeaVgn5cNS6Rr2cFbLYXCk86dZP2gyvfFYbj4?cluster=devnet) |
 
 *(Connect any Solana Devnet wallet like Phantom or Solflare to execute live PREDICT swaps, LP deposits on `/app/earn`, permissionless market creation on `/app/markets/create`, Bet Vault duels, and wallet-bound `@oracle_fun` X trading on `/app/trade-from-x`.)*
 
@@ -53,7 +59,7 @@ Judges can test ORACLE's core engines immediately without needing Devnet tokens:
 ORACLE wires the complete PREDICT pm-AMM lifecycle on Solana Devnet:
 
 - **Market Discovery & Exact Quoting:** `GET /api/v1/markets`, `POST /api/v1/markets/quote` (exact time-decaying `L_eff` + 2% swap fee split).
-- **Binary Swaps (YES/NO):** `POST /api/v1/markets/trade/prepare` + Solscan reconciliation (`POST /api/v1/transactions/reconcile`).
+- **Binary Swaps & Position Exits (YES/NO):** `POST /api/v1/markets/trade/prepare` supports all 4 pm-AMM swap directions (`usdcToYes`, `usdcToNo`, `yesToUsdc`, `noToUsdc`) so traders can enter, take profit early by selling YES/NO back to `mUSDC`, or flip sides anytime before expiry, with automatic Solscan reconciliation (`POST /api/v1/transactions/reconcile`).
 - **Multi-Leg Parlays:** `/app/parlay` combo builder across active Devnet markets.
 - **Liquidity Provision (`/app/earn`):** `POST /api/v1/markets/liquidity/prepare` with live pool share calculation and honest fee-model disclosure (zero fabricated APY).
 - **Permissionless Market Creation (`/app/markets/create`):** `POST /api/v1/markets/create/prepare` deploying live PREDICT market PDAs on Devnet.
