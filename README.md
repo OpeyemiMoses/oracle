@@ -59,7 +59,7 @@ Judges can test ORACLE's core engines immediately without needing Devnet tokens:
 ORACLE wires the complete PREDICT pm-AMM lifecycle on Solana Devnet:
 
 - **Market Discovery & Exact Quoting:** `GET /api/v1/markets`, `POST /api/v1/markets/quote` (exact time-decaying `L_eff` + 2% swap fee split).
-- **Binary Swaps & Position Exits (YES/NO):** `POST /api/v1/markets/trade/prepare` supports all 4 pm-AMM swap directions (`usdcToYes`, `usdcToNo`, `yesToUsdc`, `noToUsdc`) so traders can enter, take profit early by selling YES/NO back to `mUSDC`, or flip sides anytime before expiry, with automatic Solscan reconciliation (`POST /api/v1/transactions/reconcile`).
+- **Binary Swaps & Position Exits (YES/NO):** `POST /api/v1/markets/trade/prepare` supports all 4 pm-AMM swap directions (`usdcToYes`, `usdcToNo`, `yesToUsdc`, `noToUsdc`), verified live on Devnet for both buying and selling positions with live balance detection, 1-click `MAX` exit, auto-refreshing balances, and Solscan reconciliation (`POST /api/v1/transactions/reconcile`).
 - **Multi-Leg Parlays:** `/app/parlay` combo builder across active Devnet markets.
 - **Liquidity Provision (`/app/earn`):** `POST /api/v1/markets/liquidity/prepare` with live pool share calculation and honest fee-model disclosure (zero fabricated APY).
 - **Permissionless Market Creation (`/app/markets/create` & `@oracle_fun`):** `POST /api/v1/markets/create/prepare` deploys a real binary PREDICT pm-AMM market PDA on Solana Devnet with its own `YES` and `NO` SPL token mints and `mUSDC` vault:

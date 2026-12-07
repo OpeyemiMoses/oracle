@@ -46,6 +46,7 @@ const EXPLORE_NAV = [
   { href: "/app/games", label: "Games & Arena", desc: "Candle Hop, Line Rider, Swipe & Duels" },
   { href: "/app/earn", label: "Earn & Liquidity", desc: "PREDICT pm-AMM pools" },
   { href: "/app/markets/create", label: "Create Market", desc: "Launch a Devnet binary market" },
+  { href: "/app/activity", label: "Activity & Hashes", desc: "Reconciled txs & copy Solscan hashes" },
   { href: "/docs", label: "Docs", desc: "Architecture, contracts & API reference" },
 ];
 

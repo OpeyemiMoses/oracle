@@ -215,6 +215,10 @@ export default function MarketDetailPage() {
       if (finalStatus === "CONFIRMED") {
         setTradeMessage("Trade confirmed on-chain and reconciled.");
         await loadMarket();
+        await loadBalances();
+        setTimeout(() => {
+          void loadBalances();
+        }, 1500);
       } else if (finalStatus === "FAILED") {
         setTradeMessage(`Transaction failed on-chain: ${errMsg ?? "unknown error"}`);
       } else {
