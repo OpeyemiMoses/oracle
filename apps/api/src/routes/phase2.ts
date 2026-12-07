@@ -413,6 +413,15 @@ export function registerPhase2Routes(
     return reply.send(agent);
   });
 
+  app.delete("/api/v1/agents/:id", async (req, reply) => {
+    const { id } = req.params as { id: string };
+    await prisma.agentPermission.deleteMany({ where: { agentId: id } }).catch(() => {});
+    await prisma.agentProposal.deleteMany({ where: { agentId: id } }).catch(() => {});
+    await prisma.agentAuditEvent.deleteMany({ where: { agentId: id } }).catch(() => {});
+    await prisma.agent.delete({ where: { id } }).catch(() => null);
+    return reply.send({ ok: true, deleted: true, id });
+  });
+
   // -------------------------------------------------------------------------
   // Earn / Liquidity & Market Creation (PREDICT pm-AMM)
   // -------------------------------------------------------------------------
@@ -670,6 +679,7 @@ export function registerPhase2Routes(
         ? await prisma.transaction.findMany({
             where: {
               actionType: "PREDICT_CREATE_MARKET",
+              network: getSolanaNetwork(),
               walletAddress: { in: Array.from(linkedBuyingKeys) },
             },
             orderBy: { createdAt: "desc" },
@@ -1239,9 +1249,14 @@ export function registerPhase2Routes(
   // Activity & Notifications
   // -------------------------------------------------------------------------
   app.get("/api/v1/activity", async (_req, reply) => {
+    const net = getSolanaNetwork();
     const [auditLogs, transactions] = await Promise.all([
       prisma.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 30 }),
-      prisma.transaction.findMany({ orderBy: { createdAt: "desc" }, take: 20 }),
+      prisma.transaction.findMany({
+        where: { network: net },
+        orderBy: { createdAt: "desc" },
+        take: 30,
+      }),
     ]);
     return reply.send({ auditLogs, transactions });
   });
@@ -1488,6 +1503,7 @@ export function registerPhase2Routes(
       ]);
 
     const recentProofs = await prisma.transaction.findMany({
+      where: { network: getSolanaNetwork() },
       orderBy: { createdAt: "desc" },
       take: 10,
     });

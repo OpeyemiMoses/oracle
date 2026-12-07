@@ -155,11 +155,6 @@ export default function MarketsPage() {
         </div>
       </div>
 
-      <DisclosureBanner title="PREDICT pm-AMM Mainnet Notice" tone="info">
-        All markets below are fetched directly from the PREDICT pm-AMM program on Solana Mainnet.
-        Resolution is controlled by each market&apos;s creator authority (no decentralized oracle).
-      </DisclosureBanner>
-
       <div className="bg-white border border-[#0A0B0A]/12 rounded-2xl p-4 grid grid-cols-1 md:grid-cols-4 gap-3">
         <input
           type="search"

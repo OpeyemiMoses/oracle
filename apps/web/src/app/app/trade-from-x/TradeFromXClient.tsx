@@ -98,16 +98,19 @@ function TradeFromXInner() {
   }, [searchParams]);
 
   const checkLinkedForWallet = useCallback(async (wallet: string | null) => {
-    if (!wallet) {
-      setLinkedInfo(null);
-      return;
-    }
+    // Always clear previous wallet's X handle immediately when disconnected or switching wallets
+    setLinkedInfo(null);
+    setLinkHandleInput("");
+    setSenderHandle("");
+    setEditingLink(false);
+    setEditingSender(false);
+    if (!wallet) return;
     try {
       const resp = await fetch(`/api/v1/x/link-handle?wallet=${encodeURIComponent(wallet)}`);
       if (resp.ok) {
         const data = (await resp.json()) as LinkedHandleState;
-        setLinkedInfo(data);
         if (data.linked && data.handle) {
+          setLinkedInfo(data);
           setLinkHandleInput(data.handle);
           setSenderHandle(data.handle);
         }
@@ -506,6 +509,11 @@ function TradeFromXInner() {
                         <Copy className="w-3.5 h-3.5 text-[#5C615B]" />
                       )}
                     </button>
+                    {activePublicKey && (
+                      <span className="text-[11px] text-[#7B807A] ml-2">
+                        · Owner: {activePublicKey.slice(0, 4)}...{activePublicKey.slice(-4)}
+                      </span>
+                    )}
                   </div>
                   <div className="text-[11px] text-[#7B807A]">
                     Balance:{" "}

@@ -39,8 +39,8 @@ export default function PerpsReadOnlyPage() {
           <StatusBadge status={freshness} label={`${freshness} · SOLANA MAINNET`} />
         </div>
         <p className="text-xs font-mono text-[#5C615B] mt-1">
-          Source: perp-api.phoenix.trade (Ellipsis Labs · @ellipsis-labs/rise) · Showing {markets.length} live markets
-          {observedAt ? ` · Observed ${new Date(observedAt).toLocaleTimeString()}` : ""}
+          Showing {markets.length} live Solana Mainnet perpetual markets
+          {observedAt ? ` · Updated ${new Date(observedAt).toLocaleTimeString()}` : ""}
         </p>
       </div>
 

@@ -82,7 +82,7 @@ export default function LandingPage() {
           </div>
           <div className="hidden md:flex items-center gap-2 text-[12.5px] text-[#5C615B]">
             <CheckCircle2 className="w-3.5 h-3.5 text-[#146C43]" />
-            <span>Live on Solana Mainnet · PREDICT pm-AMM &amp; Phoenix Read-Only</span>
+            <span>Live on Solana Mainnet · PREDICT pm-AMM &amp; Phoenix Perpetuals</span>
           </div>
         </ScrollReveal>
 
@@ -488,11 +488,11 @@ export default function LandingPage() {
       <section id="perps" className="scroll-mt-24 py-20 px-6 md:px-10 max-w-[1380px] mx-auto border-t border-[#0A0B0A]/10">
         <div className="grid lg:grid-cols-12 gap-10 items-center">
           <ScrollReveal direction="left" className="lg:col-span-5 space-y-4">
-            <StatusBadge status="LIVE" label="PHOENIX ON SOLANA · READ-ONLY" />
+            <StatusBadge status="LIVE" label="PHOENIX ON SOLANA · MAINNET" />
             <h2 className="text-[32px] sm:text-[42px] font-semibold tracking-[-0.035em] leading-[1.08] text-[#0A0B0A]">
-              <TextReveal text="Perpetual markets, honestly" delay={0.08} />{" "}
+              <TextReveal text="Perpetual markets, built for" delay={0.08} />{" "}
               <TextReveal
-                text="represented."
+                text="execution."
                 delay={0.24}
                 className="font-serif-editorial italic font-normal"
               />
@@ -503,7 +503,7 @@ export default function LandingPage() {
                   perpsCount !== null
                     ? `${perpsCount} live mainnet perpetual markets`
                     : "live mainnet perpetual markets"
-                }). Because trader onboarding is currently gated, ORACLE shows real live orderbooks as read-only rather than fabricating execution.`}
+                }). Inspect real-time L2 orderbooks, deposit USDC margin, and place non-custodial Long or Short orders straight from your wallet.`}
                 delay={0.18}
                 stagger={0.018}
               />
@@ -512,7 +512,7 @@ export default function LandingPage() {
               href="/app/perps"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-[13.5px] font-medium bg-[#0A0B0A] text-[#F5F4EE] hover:bg-[#1A1C1A] transition-colors"
             >
-              <span>Inspect Phoenix Markets</span>
+              <span>Trade Phoenix Perps</span>
               <ArrowRight className="w-3.5 h-3.5 text-[#14F1D9]" />
             </Link>
           </ScrollReveal>
@@ -552,7 +552,7 @@ export default function LandingPage() {
                   </div>
                   <div>
                     <div className="text-[#F5F4EE]/55">Execution</div>
-                    <div className="text-[#E9B85B]">Gated (Read-Only)</div>
+                    <div className="text-[#A3E635]">Live Mainnet</div>
                   </div>
                 </div>
               }

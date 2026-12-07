@@ -274,8 +274,7 @@ export default function PerpsSymbolTerminalPage() {
                       Phoenix Perpetuals Execution · {symbol}-PERP
                     </h2>
                     <p className="text-xs text-[#5C615B]">
-                      Real Solana Mainnet transactions built via @ellipsis-labs/rise and signed by
-                      your wallet.
+                      Non-custodial Solana Mainnet order entry signed directly by your wallet.
                     </p>
                   </div>
                   <div className="inline-flex rounded-full bg-[#F5F4EE] p-1 text-xs font-mono">

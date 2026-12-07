@@ -99,7 +99,7 @@ export default function AgentsPage() {
     "Scans active PREDICT Mainnet markets for probability mispricings vs cited news catalysts.",
   );
   const [strategyType, setStrategyType] = useState("PROBABILITY_DIVERGENCE");
-  const [approvalMode, setApprovalMode] = useState("PAPER");
+  const [approvalMode, setApprovalMode] = useState("APPROVAL_REQUIRED");
   const [maxTradeSize, setMaxTradeSize] = useState("10");
   const [maxExposure, setMaxExposure] = useState("50");
   const [dailyLossLimit, setDailyLossLimit] = useState("20");
@@ -348,6 +348,12 @@ export default function AgentsPage() {
   const handleAction = async (agentId: string, action: "pause" | "revoke") => {
     await fetch(`/api/v1/agents/${agentId}/${action}`, { method: "POST" });
     setStatusMsg(`Agent ${action === "pause" ? "paused" : "revoked immediately"}.`);
+    await loadAll();
+  };
+
+  const handleDeleteAgent = async (agentId: string) => {
+    await fetch(`/api/v1/agents/${agentId}`, { method: "DELETE" });
+    setStatusMsg("Agent deleted.");
     await loadAll();
   };
 
@@ -606,9 +612,8 @@ export default function AgentsPage() {
                           onChange={(e) => setApprovalMode(e.target.value)}
                           className="w-full px-3.5 py-2.5 rounded-xl border border-[#0A0B0A]/14 bg-[#F5F4EE] text-[#0A0B0A]"
                         >
-                          <option value="PAPER">Paper Trading (Default)</option>
+                          <option value="APPROVAL_REQUIRED">Propose &amp; User Approve (Default)</option>
                           <option value="RESEARCH_ONLY">Research Only</option>
-                          <option value="APPROVAL_REQUIRED">Propose &amp; User Approve</option>
                         </select>
                       </div>
                       <div>
@@ -1045,13 +1050,7 @@ export default function AgentsPage() {
                         <div className="flex items-center gap-2.5">
                           <span className="font-semibold text-base text-[#0A0B0A]">{ag.name}</span>
                           <StatusBadge
-                            status={
-                              ag.status === "REVOKED"
-                                ? "UNAVAILABLE"
-                                : ag.status === "PAPER"
-                                  ? "SIMULATED"
-                                  : "TESTNET"
-                            }
+                            status={ag.status === "REVOKED" ? "UNAVAILABLE" : "LIVE"}
                             label={ag.status}
                           />
                         </div>
@@ -1068,13 +1067,6 @@ export default function AgentsPage() {
                           </button>
                           <button
                             type="button"
-                            onClick={() => handleTestProposal(ag.id, 5)}
-                            className="px-3 py-1.5 rounded-full bg-[#0A0B0A] text-[#F5F4EE] font-medium"
-                          >
-                            Paper Test (5 USDC)
-                          </button>
-                          <button
-                            type="button"
                             onClick={() => handleTestProposal(ag.id, 999)}
                             className="px-3 py-1.5 rounded-full border border-[#9A6700]/35 bg-[#E9B85B]/15 text-[#9A6700] font-medium"
                           >
@@ -1087,13 +1079,23 @@ export default function AgentsPage() {
                           >
                             Pause
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => handleAction(ag.id, "revoke")}
-                            className="px-3 py-1.5 rounded-full border border-[#B42318]/30 bg-[#F16B70]/12 text-[#B42318] font-medium"
-                          >
-                            Emergency Revoke
-                          </button>
+                          {ag.status !== "REVOKED" ? (
+                            <button
+                              type="button"
+                              onClick={() => handleAction(ag.id, "revoke")}
+                              className="px-3 py-1.5 rounded-full border border-[#B42318]/30 bg-[#F16B70]/12 text-[#B42318] font-medium"
+                            >
+                              Revoke
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteAgent(ag.id)}
+                              className="px-3 py-1.5 rounded-full bg-[#B42318] text-white font-medium"
+                            >
+                              Delete Agent
+                            </button>
+                          )}
                         </div>
                       </div>
 
