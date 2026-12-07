@@ -782,7 +782,10 @@ export class PredictPmAmmProvider {
   /**
    * Prepares an unsigned transaction to create a new binary PREDICT pm-AMM market on Devnet.
    */
-  async listUserLpPositions(walletPublicKey: string): Promise<{
+  async listUserLpPositions(
+    walletPublicKey: string,
+    extraMarkets: Array<{ marketAddress: string; marketTitle: string }> = [],
+  ): Promise<{
     positions: Array<{
       marketAddress: string;
       marketTitle: string;
@@ -793,8 +796,22 @@ export class PredictPmAmmProvider {
   }> {
     const owner = new PublicKey(walletPublicKey);
     const { pools } = await this.listLiquidityPools(24);
+    const seen = new Set<string>();
+    const targets: Array<{ poolId: string; marketTitle: string }> = [];
+    for (const p of pools) {
+      if (!seen.has(p.poolId)) {
+        seen.add(p.poolId);
+        targets.push({ poolId: p.poolId, marketTitle: p.marketTitle });
+      }
+    }
+    for (const m of extraMarkets) {
+      if (m.marketAddress && !seen.has(m.marketAddress)) {
+        seen.add(m.marketAddress);
+        targets.push({ poolId: m.marketAddress, marketTitle: m.marketTitle });
+      }
+    }
     const results = await Promise.all(
-      pools.map(async (p) => {
+      targets.map(async (p) => {
         try {
           const marketPubkey = new PublicKey(p.poolId);
           const pos = await this.client.fetchLpPosition(marketPubkey, owner);

@@ -795,9 +795,9 @@ export function registerXRoutes(
         const replyText =
           autoExec.executed && autoExec.signature
             ? isCreate
-              ? `${author} Market created on Solana Devnet: "${autoExec.marketTitle}" (${autoExec.amountUsdc} mUSDC seed). Tx: ${autoExec.signature.slice(0, 14)}... ${receiptLink}`
-              : `${author} Position filled: ${autoExec.amountUsdc} mUSDC ${autoExec.side} on "${autoExec.marketTitle}". Tx: ${autoExec.signature.slice(0, 14)}... ${receiptLink}`
-            : `${author} Review & sign your Solana Devnet order on ORACLE: ${deepLink}`;
+              ? `Market created on Solana Devnet: "${autoExec.marketTitle}" (${autoExec.amountUsdc} mUSDC seed). Tx: ${autoExec.signature.slice(0, 14)}... ${receiptLink}`
+              : `Position filled: ${autoExec.amountUsdc} mUSDC ${autoExec.side} on "${autoExec.marketTitle}". Tx: ${autoExec.signature.slice(0, 14)}... ${receiptLink}`
+            : `Review & sign your Solana Devnet order on ORACLE: ${deepLink}`;
         const sent = await postXReply(tweetId, replyText);
         replyId = sent.id;
       }
@@ -934,9 +934,9 @@ export function registerXRoutes(
           const replyText =
             autoExec.executed && autoExec.signature
               ? isCreate
-                ? `${author} Market created on Solana Devnet: "${autoExec.marketTitle}" (${autoExec.amountUsdc} mUSDC seed). Tx: ${autoExec.signature.slice(0, 14)}... ${receiptLink}`
-                : `${author} Position filled: ${autoExec.amountUsdc} mUSDC ${autoExec.side} on "${autoExec.marketTitle}". Tx: ${autoExec.signature.slice(0, 14)}... ${receiptLink}`
-              : `${author} ${autoExec.reason ?? "Review & sign your Solana Devnet order on ORACLE:"} ${deepLink}`;
+                ? `Market created on Solana Devnet: "${autoExec.marketTitle}" (${autoExec.amountUsdc} mUSDC seed). Tx: ${autoExec.signature.slice(0, 14)}... ${receiptLink}`
+                : `Position filled: ${autoExec.amountUsdc} mUSDC ${autoExec.side} on "${autoExec.marketTitle}". Tx: ${autoExec.signature.slice(0, 14)}... ${receiptLink}`
+              : `${autoExec.reason ?? "Review & sign your Solana Devnet order on ORACLE:"} ${deepLink}`;
           replyResult = await postXReply(tw.id, replyText);
         }
 

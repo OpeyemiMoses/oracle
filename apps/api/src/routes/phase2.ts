@@ -439,8 +439,60 @@ export function registerPhase2Routes(
         error: { code: "WALLET_REQUIRED", message: "Query parameter ?wallet=<pubkey> is required." },
       });
     }
-    const res = await predictProvider.listUserLpPositions(wallet);
-    return reply.send(res);
+
+    // Also include any linked X Buying Key + markets created by either wallet
+    const xBindingRow = await prisma.auditLog
+      .findFirst({
+        where: { action: "X_HANDLE_BINDING", actorId: wallet },
+        orderBy: { createdAt: "desc" },
+      })
+      .catch(() => null);
+    const xMeta = (xBindingRow?.metadata ?? null) as
+      | { buyingKeyPublicKey?: string; handle?: string; revoked?: boolean }
+      | null;
+    const xBuyingKey =
+      xMeta && !xMeta.revoked && xMeta.buyingKeyPublicKey ? xMeta.buyingKeyPublicKey : null;
+    const xHandle = xMeta?.handle ?? "@x";
+
+    const creatorWallets = xBuyingKey ? [wallet, xBuyingKey] : [wallet];
+    const createdRows = await prisma.auditLog
+      .findMany({
+        where: {
+          action: "MARKET_VISIBILITY",
+          actorId: { in: creatorWallets },
+        },
+        orderBy: { createdAt: "desc" },
+        take: 40,
+      })
+      .catch(() => []);
+    const extraMarkets = createdRows
+      .map((r) => {
+        const meta = (r.metadata ?? {}) as { title?: string; marketAddress?: string };
+        return {
+          marketAddress: r.resourceId || meta.marketAddress || "",
+          marketTitle: meta.title || `PREDICT Market ${(r.resourceId || "").slice(0, 8)}...`,
+        };
+      })
+      .filter((m) => m.marketAddress.length >= 32);
+
+    const [ownerRes, xRes] = await Promise.all([
+      predictProvider.listUserLpPositions(wallet, extraMarkets),
+      xBuyingKey
+        ? predictProvider.listUserLpPositions(xBuyingKey, extraMarkets)
+        : Promise.resolve({ positions: [] }),
+    ]);
+
+    const positions = [
+      ...ownerRes.positions.map((p) => ({ ...p, isXKey: false, walletLabel: null as string | null })),
+      ...xRes.positions.map((p) => ({
+        ...p,
+        marketTitle: `${p.marketTitle} (${xHandle} Key)`,
+        isXKey: true,
+        walletLabel: `${xHandle} Key`,
+      })),
+    ];
+
+    return reply.send({ positions });
   });
 
   app.post("/api/v1/markets/liquidity/withdraw/prepare", async (req, reply) => {
