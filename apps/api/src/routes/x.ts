@@ -194,6 +194,27 @@ async function executeAutonomousXCommand(args: {
       })
       .catch(() => {});
 
+    await prisma.auditLog
+      .create({
+        data: {
+          actorType: "WALLET",
+          actorId: binding.ownerWallet ?? kp.publicKey.toBase58(),
+          action: "MARKET_VISIBILITY",
+          resourceType: "MARKET",
+          resourceId: bundle.marketAddress,
+          metadata: {
+            visibility: "PUBLIC",
+            creatorWallet: binding.ownerWallet ?? kp.publicKey.toBase58(),
+            name: cleanedTitle,
+            initialLiquidityMicro: Math.round(seedUsdc * 1_000_000),
+            durationSecs,
+            deleted: false,
+            source: "X_AUTONOMOUS",
+          },
+        },
+      })
+      .catch(() => {});
+
     return {
       executed: true,
       action: "CREATE_MARKET",

@@ -561,7 +561,27 @@ app.get("/api/v1/portfolio/summary", async (req, reply) => {
   const query = req.query as { wallet?: string };
   const wallet = SolanaPublicKeySchema.parse(query.wallet);
 
-  const [balances, positions, recentTransactions] = await Promise.all([
+  // Check if this wallet owns an active linked X Buying Key so X-autonomous positions show up in Unified Portfolio
+  const xBindings = await prisma.auditLog.findMany({
+    where: { action: "X_HANDLE_BINDING", resourceType: "X_HANDLE" },
+    orderBy: { createdAt: "desc" },
+    take: 30,
+  });
+  const latestByHandle = new Map<string, { ownerWallet?: string; buyingKeyPublicKey?: string; revoked?: boolean; handle?: string }>();
+  for (const row of xBindings) {
+    if (!row.resourceId || latestByHandle.has(row.resourceId)) continue;
+    latestByHandle.set(
+      row.resourceId,
+      (row.metadata ?? {}) as { ownerWallet?: string; buyingKeyPublicKey?: string; revoked?: boolean; handle?: string },
+    );
+  }
+  const linkedKeys = Array.from(latestByHandle.values())
+    .filter((b) => !b.revoked && b.ownerWallet === wallet && b.buyingKeyPublicKey)
+    .map((b) => ({ pubkey: b.buyingKeyPublicKey!, handle: b.handle ?? "@x" }));
+
+  const trackedWallets = [wallet, ...linkedKeys.map((k) => k.pubkey)];
+
+  const [balances, mainPositions, linkedPositionsArr, recentTransactions] = await Promise.all([
     getWalletBalances(
       solanaConnection,
       wallet,
@@ -570,13 +590,23 @@ app.get("/api/v1/portfolio/summary", async (req, reply) => {
       network,
     ),
     predictProvider.getUserPositions(wallet),
+    Promise.all(
+      linkedKeys.map(async (k) => {
+        const ps = await predictProvider.getUserPositions(k.pubkey).catch(() => []);
+        return ps.map((p) => ({
+          ...p,
+          marketTitle: `${p.marketTitle} (${k.handle} Key)`,
+        }));
+      }),
+    ),
     prisma.transaction.findMany({
-      where: { walletAddress: wallet, network },
+      where: { walletAddress: { in: trackedWallets }, network },
       orderBy: { createdAt: "desc" },
       take: 20,
     }),
   ]);
 
+  const positions = [...mainPositions, ...linkedPositionsArr.flat()];
   const totalPositionsMicro = positions.reduce((acc, p) => acc + Number(p.estimatedValueMicro), 0);
   const totalCollateralMicro = Number(balances.collateralMicro);
 

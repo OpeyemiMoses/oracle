@@ -505,35 +505,92 @@ export function registerPhase2Routes(
       });
     }
 
-    const rows = await prisma.auditLog.findMany({
-      where: {
-        action: "MARKET_VISIBILITY",
-        resourceType: "MARKET",
-        actorId: wallet,
-      },
-      orderBy: { createdAt: "desc" },
-      take: 40,
-    });
+    const [rows, xBindings] = await Promise.all([
+      prisma.auditLog.findMany({
+        where: {
+          action: "MARKET_VISIBILITY",
+          resourceType: "MARKET",
+          actorId: wallet,
+        },
+        orderBy: { createdAt: "desc" },
+        take: 40,
+      }),
+      prisma.auditLog.findMany({
+        where: { action: "X_HANDLE_BINDING", resourceType: "X_HANDLE" },
+        orderBy: { createdAt: "desc" },
+        take: 30,
+      }),
+    ]);
+
+    const linkedBuyingKeys = new Set<string>();
+    const seenHandles = new Set<string>();
+    for (const b of xBindings) {
+      if (!b.resourceId || seenHandles.has(b.resourceId)) continue;
+      seenHandles.add(b.resourceId);
+      const m = (b.metadata ?? {}) as { ownerWallet?: string; buyingKeyPublicKey?: string; revoked?: boolean };
+      if (!m.revoked && m.ownerWallet === wallet && m.buyingKeyPublicKey) {
+        linkedBuyingKeys.add(m.buyingKeyPublicKey);
+      }
+    }
+
+    const xCreatedTxs =
+      linkedBuyingKeys.size > 0
+        ? await prisma.transaction.findMany({
+            where: {
+              actionType: "PREDICT_CREATE_MARKET",
+              walletAddress: { in: Array.from(linkedBuyingKeys) },
+            },
+            orderBy: { createdAt: "desc" },
+            take: 20,
+          })
+        : [];
 
     // Latest record per marketAddress wins
-    const latestByMarket = new Map<string, (typeof rows)[number]>();
+    const latestByMarket = new Map<
+      string,
+      {
+        createdAt: Date;
+        metadata: {
+          visibility?: "PUBLIC" | "PRIVATE";
+          name?: string;
+          initialLiquidityMicro?: number;
+          deleted?: boolean;
+        };
+      }
+    >();
     for (const r of rows) {
       if (!r.resourceId) continue;
       if (!latestByMarket.has(r.resourceId)) {
-        latestByMarket.set(r.resourceId, r);
+        latestByMarket.set(r.resourceId, {
+          createdAt: r.createdAt,
+          metadata: (r.metadata ?? {}) as {
+            visibility?: "PUBLIC" | "PRIVATE";
+            name?: string;
+            initialLiquidityMicro?: number;
+            deleted?: boolean;
+          },
+        });
       }
+    }
+    for (const tx of xCreatedTxs) {
+      const m = (tx.metadata ?? {}) as { marketAddress?: string; marketTitle?: string; amountUsdc?: number };
+      if (!m.marketAddress || latestByMarket.has(m.marketAddress)) continue;
+      latestByMarket.set(m.marketAddress, {
+        createdAt: tx.createdAt,
+        metadata: {
+          visibility: "PUBLIC",
+          name: m.marketTitle,
+          initialLiquidityMicro: Math.round((m.amountUsdc ?? 5) * 1_000_000),
+          deleted: false,
+        },
+      });
     }
 
     const items = await Promise.all(
       Array.from(latestByMarket.entries())
-        .filter(([, r]) => !(r.metadata as { deleted?: boolean } | null)?.deleted)
+        .filter(([, r]) => !r.metadata.deleted)
         .map(async ([addr, r]) => {
-          const meta = (r.metadata ?? {}) as {
-            visibility?: "PUBLIC" | "PRIVATE";
-            name?: string;
-            initialLiquidityMicro?: number;
-            durationSecs?: number;
-          };
+          const meta = r.metadata;
           const [liveMarket, tradeCount] = await Promise.all([
             predictProvider.getMarket(addr).catch(() => null),
             prisma.transaction.count({
