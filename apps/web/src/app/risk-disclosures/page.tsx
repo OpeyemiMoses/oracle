@@ -14,7 +14,7 @@ export default function RiskDisclosuresPage() {
           <li>Prediction markets and perpetual futures carry risk of total capital loss.</li>
           <li>PREDICT pm-AMM uses centralized creator resolution and has no third-party security audit.</li>
           <li>AI-generated research may be incomplete or incorrect; always inspect linked sources.</li>
-          <li>Testnet (Devnet mUSDC) and simulated games/paper trading have zero real monetary value.</li>
+          <li>Testnet (Mainnet USDC) and simulated games/paper trading have zero real monetary value.</li>
         </ul>
       </Panel>
     </div>

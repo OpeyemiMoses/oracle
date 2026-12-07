@@ -22,7 +22,7 @@ export async function generateMetadata({
   const isNo = /\b(no|down|short)\b/i.test(cmd);
   const side = sp.side?.trim().toUpperCase() || (cmd ? (isNo ? "NO" : "YES") : "");
   const amtMatch = cmd.match(/(\d+(?:\.\d+)?)\s*(?:musdc|usdc|\$)?/i);
-  const amount = sp.amount?.trim() || (amtMatch ? `${amtMatch[1]} mUSDC` : "");
+  const amount = sp.amount?.trim() || (amtMatch ? `${amtMatch[1]} USDC` : "");
 
   const ogParams = new URLSearchParams();
   if (market) {
@@ -53,7 +53,7 @@ export async function generateMetadata({
     title: pageTitle,
     description: tx
       ? `Position filled (${side} ${amount}) on ${market || cmd}. Tx: ${tx}`
-      : "Connect your Solana Devnet wallet, link your X handle, and trade PREDICT markets straight from X.",
+      : "Connect your Solana Mainnet wallet, link your X handle, and trade PREDICT markets straight from X.",
     openGraph: {
       title: pageTitle,
       images: [{ url: ogImageUrl, width: 1200, height: 630, alt: pageTitle }],

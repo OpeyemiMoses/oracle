@@ -90,13 +90,13 @@ export default function MarketsPage() {
       });
       setPendingTx({
         status: "SIGNING",
-        label: `Quick 5 mUSDC ${side === "usdcToYes" ? "YES" : "NO"} on ${market.title.slice(0, 28)}`,
+        label: `Quick 5 USDC ${side === "usdcToYes" ? "YES" : "NO"} on ${market.title.slice(0, 28)}`,
       });
       const sig = await signAndSendPreparedTx(bundle.transactionBase64);
       setPendingTx({
         signature: sig,
         status: "PENDING",
-        label: "Submitted quick tap trade to Solana Devnet...",
+        label: "Submitted quick tap trade to Solana Mainnet...",
       });
       const rec = await oracleApi.reconcileTransaction({
         signature: sig,
@@ -155,8 +155,8 @@ export default function MarketsPage() {
         </div>
       </div>
 
-      <DisclosureBanner title="PREDICT pm-AMM Devnet Notice" tone="info">
-        All markets below are fetched directly from the PREDICT pm-AMM program on Solana Devnet.
+      <DisclosureBanner title="PREDICT pm-AMM Mainnet Notice" tone="info">
+        All markets below are fetched directly from the PREDICT pm-AMM program on Solana Mainnet.
         Resolution is controlled by each market&apos;s creator authority (no decentralized oracle).
       </DisclosureBanner>
 
@@ -229,7 +229,7 @@ export default function MarketsPage() {
           top={<div className="text-sm font-medium text-[#0A0B0A]">No matching markets</div>}
           bottom={
             <p className="text-xs text-[#5C615B]">
-              No {status.toLowerCase()} markets matched your filters on Solana Devnet. Try switching
+              No {status.toLowerCase()} markets matched your filters on Solana Mainnet. Try switching
               Status to <strong>All</strong> or clearing the search query.
             </p>
           }

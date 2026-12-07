@@ -115,7 +115,7 @@ export default function CreateMarketPage() {
       toast(
         visibility === "PRIVATE"
           ? "Private market created. Share the invite link below."
-          : "Public market created on Solana Devnet.",
+          : "Public market created on Solana Mainnet.",
         { title: "Create Market", tone: "success" },
       );
     } catch (err) {
@@ -142,7 +142,7 @@ export default function CreateMarketPage() {
           <h1 className="text-3xl font-semibold tracking-[-0.03em] text-[#0A0B0A]">
             Create Prediction Market
           </h1>
-          <StatusBadge status="TESTNET" label="PREDICT DEVNET BINARY" />
+          <StatusBadge status="LIVE" label="PREDICT MAINNET BINARY" />
         </div>
         <p className="text-xs text-[#5C615B] mt-1">
           Launch a public market (listed across ORACLE &amp; X) or a private market (unlisted,
@@ -170,7 +170,7 @@ export default function CreateMarketPage() {
                     : "PUBLIC MARKET CREATED"}
                 </span>
                 <a
-                  href={`https://solscan.io/tx/${createdResult.signature}?cluster=devnet`}
+                  href={`https://solscan.io/tx/${createdResult.signature}`}
                   target="_blank"
                   rel="noreferrer"
                   className="font-mono text-[#14F1D9] underline"
@@ -293,7 +293,7 @@ export default function CreateMarketPage() {
                 />
               </div>
               <div>
-                <label className="block text-[#5C615B] mb-1">Seed Liquidity (mUSDC)</label>
+                <label className="block text-[#5C615B] mb-1">Seed Liquidity (USDC)</label>
                 <input
                   type="number"
                   min="0"
@@ -310,12 +310,12 @@ export default function CreateMarketPage() {
               className="px-6 py-2.5 rounded-full text-sm font-medium bg-[#0A0B0A] text-[#F5F4EE] disabled:opacity-40"
             >
               {!isConnected
-                ? "Connect Devnet Wallet to Create"
+                ? "Connect Mainnet Wallet to Create"
                 : submitting
                   ? "Preparing & Signing..."
                   : visibility === "PRIVATE"
-                    ? "Create Private Market on Devnet"
-                    : "Create Public Market on Devnet"}
+                    ? "Create Private Market on Mainnet"
+                    : "Create Public Market on Mainnet"}
             </button>
           </form>
         }
@@ -354,7 +354,7 @@ export default function CreateMarketPage() {
 
                 {!isConnected ? (
                   <p className="text-xs text-[#5C615B]">
-                    Connect your Solana Devnet wallet to view and manage markets you have created.
+                    Connect your Solana Mainnet wallet to view and manage markets you have created.
                   </p>
                 ) : loadingMyMarkets ? (
                   <TableSkeleton rows={3} cols={2} />
@@ -384,7 +384,7 @@ export default function CreateMarketPage() {
                             />
                           </div>
                           <div className="text-[11px] text-[#5C615B]">
-                            Reserves: {m.liquidityUsdc} mUSDC · Trades: {m.tradeCount} · {m.status}
+                            Reserves: {m.liquidityUsdc} USDC · Trades: {m.tradeCount} · {m.status}
                           </div>
                         </div>
 

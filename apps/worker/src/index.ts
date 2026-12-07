@@ -23,7 +23,6 @@ export const txReconcileQueue = new Queue("oracle-tx-reconcile", { connection })
 const solanaConnection = createSolanaConnection();
 const predictProvider = new PredictPmAmmProvider({
   connection: solanaConnection,
-  network: "devnet",
 });
 
 // ---------------------------------------------------------------------------
@@ -139,7 +138,7 @@ async function runStrategyRunnerTick() {
           // Keep graceful HOLD if Groq is temporarily rate-limited
         }
 
-        // If model found actionable edge and owner has an active linked Buying Key, execute capped Devnet swap
+        // If model found actionable edge and owner has an active linked Buying Key, execute capped Mainnet swap
         if (decision !== "HOLD") {
           const ownerWalletRow = await prisma.wallet.findFirst({
             where: { userId: st.ownerUserId, isBurner: false },

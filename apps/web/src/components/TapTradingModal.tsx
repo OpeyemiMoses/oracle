@@ -63,26 +63,6 @@ export function TapTradingModal({ open, onClose }: TapTradingModalProps) {
     }
   };
 
-  const handleFundKey = async () => {
-    if (!activePublicKey) return;
-    setFunding(true);
-    try {
-      const res = await oracleApi.requestFaucet(activePublicKey);
-      toast(`Funded ${res.amount ?? 1000} mUSDC to Agent Buying Key`, {
-        title: "Funded",
-        tone: "success",
-      });
-      await loadBalances();
-    } catch (error) {
-      toast(error instanceof Error ? error.message : "Faucet rate-limited", {
-        title: "Faucet",
-        tone: "error",
-      });
-    } finally {
-      setFunding(false);
-    }
-  };
-
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-[#0A0B0A]/45 backdrop-blur-sm p-4"
@@ -98,14 +78,14 @@ export function TapTradingModal({ open, onClose }: TapTradingModalProps) {
         <div className="flex items-start justify-between gap-3">
           <div>
             <div className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-[#146C43]">
-              <Zap className="w-3.5 h-3.5" /> AGENT BUYING KEY · DEVNET
+              <Zap className="w-3.5 h-3.5" /> AGENT BUYING KEY · SOLANA MAINNET
             </div>
             <h2 className="text-lg font-semibold text-[#0A0B0A] mt-1">
               Fund &amp; Cap Your Agent Key
             </h2>
             <p className="text-xs text-[#5C615B] mt-0.5">
-              Agents trade only from this capped Devnet key, never from your main wallet. Fund it
-              with SOL + mUSDC and revoke anytime.
+              Agents trade only within your per-trade and daily USDC caps on Solana Mainnet.
+              Revoke anytime.
             </p>
           </div>
           <button
@@ -130,17 +110,17 @@ export function TapTradingModal({ open, onClose }: TapTradingModalProps) {
             <div className="flex items-center justify-between">
               <span className="text-[#7B807A]">LIVE BALANCE</span>
               <span className="text-[#146C43] font-semibold">
-                {balances ? `${balances.musdc} mUSDC · ${balances.sol} SOL` : "Checking..."}
+                {balances ? `${balances.musdc} USDC · ${balances.sol} SOL` : "Checking..."}
               </span>
             </div>
             <div className="pt-1 flex justify-end">
               <button
                 type="button"
                 disabled={funding}
-                onClick={handleFundKey}
+                onClick={() => void loadBalances()}
                 className="oracle-btn-secondary text-[11.5px] font-mono text-[#0B7A70]"
               >
-                {funding ? "Funding..." : "Fund Key via Devnet Faucet →"}
+                Refresh Balance
               </button>
             </div>
           </div>
@@ -153,11 +133,11 @@ export function TapTradingModal({ open, onClose }: TapTradingModalProps) {
                 <ShieldCheck className="w-3.5 h-3.5" /> KEY ARMED
               </span>
               <span>
-                {tapSession.spentTodayUsdc.toFixed(1)}/{tapSession.dailyCapUsdc} mUSDC today
+                {tapSession.spentTodayUsdc.toFixed(1)}/{tapSession.dailyCapUsdc} USDC today
               </span>
             </div>
             <div className="text-[#5C615B]">
-              Per-trade cap: {tapSession.perTapCapUsdc} mUSDC · Expires{" "}
+              Per-trade cap: {tapSession.perTapCapUsdc} USDC · Expires{" "}
               {new Date(tapSession.expiresAt).toLocaleTimeString()}
             </div>
           </div>
@@ -166,7 +146,7 @@ export function TapTradingModal({ open, onClose }: TapTradingModalProps) {
         <form onSubmit={handleArm} className="space-y-3 text-xs">
           <div className="grid grid-cols-3 gap-2.5">
             <div>
-              <label className="block text-[#5C615B] mb-1">Per Trade (mUSDC)</label>
+              <label className="block text-[#5C615B] mb-1">Per Trade (USDC)</label>
               <input
                 type="number"
                 min="0.5"

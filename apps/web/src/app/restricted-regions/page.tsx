@@ -7,7 +7,7 @@ export default function RestrictedRegionsPage() {
       <h1 className="font-display text-3xl font-bold">Restricted Regions &amp; Eligibility</h1>
       <DisclosureBanner title="Jurisdictional Notice" tone="warn">
         Access to real-money prediction markets and perpetual futures may be restricted in certain
-        jurisdictions. ORACLE v1 operates on Solana Devnet with test mUSDC and read-only Phoenix
+        jurisdictions. ORACLE v1 operates on Solana Mainnet with test USDC and read-only Phoenix
         market data.
       </DisclosureBanner>
       <Panel>

@@ -19,17 +19,17 @@ export async function GET(req: NextRequest) {
     searchParams.get("subtitle")?.slice(0, 120) ??
     "Solana Prediction Markets (PREDICT pm-AMM) · Live Phoenix Perps · Bounded AI Agents";
   const side = searchParams.get("side")?.toUpperCase() || null; // YES | NO
-  const amount = searchParams.get("amount") || null; // e.g. "5 mUSDC"
+  const amount = searchParams.get("amount") || null; // e.g. "5 USDC"
   const handle = searchParams.get("handle") || null; // e.g. "@trader"
   const tx = searchParams.get("tx") || null; // Solana tx signature
   const isCreated = searchParams.get("status")?.toUpperCase() === "CREATED";
   const isFilled =
     !isCreated && (Boolean(tx) || searchParams.get("status")?.toUpperCase() === "FILLED");
   const tag = isCreated
-    ? "MARKET CREATED · SOLANA DEVNET"
+    ? "MARKET CREATED · SOLANA MAINNET"
     : isFilled
-      ? "POSITION FILLED · SOLANA DEVNET"
-      : searchParams.get("tag") || "SOLANA DEVNET · LIVE";
+      ? "POSITION FILLED · SOLANA MAINNET"
+      : searchParams.get("tag") || "SOLANA MAINNET · LIVE";
 
   return new ImageResponse(
     (
@@ -207,7 +207,7 @@ export async function GET(req: NextRequest) {
               color: "rgba(245,244,238,0.75)",
             }}
           >
-            <span>PREDICT pm-AMM · Phoenix Perps · Solana Devnet</span>
+            <span>PREDICT pm-AMM · Phoenix Perps · Solana Mainnet</span>
             <span style={{ color: "#A3E635", fontWeight: 700 }}>@oracle_fun</span>
           </div>
         </div>
@@ -224,7 +224,7 @@ export async function GET(req: NextRequest) {
         >
           <span>oracle-web-production-3ab15170.up.railway.app</span>
           <span style={{ color: "#0A0B0A", fontWeight: 600 }}>
-            {tx ? "Verified On-Chain Receipt · Solscan" : "Solana Devnet"}
+            {tx ? "Verified On-Chain Receipt · Solscan" : "Solana Mainnet"}
           </span>
         </div>
       </div>

@@ -134,18 +134,6 @@ export const oracleApi = {
       body: JSON.stringify(input),
     }),
 
-  requestFaucet: (wallet: string) =>
-    apiFetch<{
-      ok: boolean;
-      signature?: string;
-      amount?: number;
-      sol?: number;
-      explorerUrl?: string | null;
-    }>("/api/v1/markets/faucet", {
-      method: "POST",
-      body: JSON.stringify({ wallet }),
-    }),
-
   reconcileTransaction: (input: {
     signature: string;
     walletPublicKey: string;

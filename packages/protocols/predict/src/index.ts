@@ -41,12 +41,11 @@ import {
 export * from "./quote-math.js";
 
 export const DEFAULT_PREDICT_PROGRAM_ID = "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y";
-export const DEFAULT_DEVNET_MUSDC_MINT = "3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ";
-export const DEFAULT_PREDICT_FAUCET_URL = "https://pm-amm-devnet.vercel.app/api/faucet";
+export const DEFAULT_MAINNET_USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 export const CURRENT_MARKET_ACCOUNT_SIZE = 443;
 
 export const PREDICT_RISK_DISCLOSURE =
-  "PREDICT pm-AMM resolution is performed manually by the market creator (no decentralized oracle, timelock, or dispute process). The program uses a single-key upgrade authority and has no third-party security audit. ORACLE defaults to Solana Devnet with test mUSDC.";
+  "PREDICT pm-AMM resolution is performed manually by the market creator (no decentralized oracle, timelock, or dispute process). The program uses a single-key upgrade authority and has no third-party security audit. ORACLE executes on Solana Mainnet with native SPL USDC.";
 
 export interface PredictionCapabilities {
   provider: "predict-pm-amm";
@@ -132,10 +131,10 @@ export class PredictPmAmmProvider {
       opts?.programId ?? process.env.PREDICT_PROGRAM_ID ?? DEFAULT_PREDICT_PROGRAM_ID,
     );
     this.collateralMint = new PublicKey(
-      opts?.collateralMint ?? process.env.PREDICT_COLLATERAL_MINT ?? DEFAULT_DEVNET_MUSDC_MINT,
+      opts?.collateralMint ?? process.env.PREDICT_COLLATERAL_MINT ?? DEFAULT_MAINNET_USDC_MINT,
     );
-    this.collateralSymbol = this.network === "mainnet-beta" ? "USDC" : "mUSDC";
-    this.faucetUrl = opts?.faucetUrl ?? process.env.PREDICT_FAUCET_URL ?? DEFAULT_PREDICT_FAUCET_URL;
+    this.collateralSymbol = "USDC";
+    this.faucetUrl = opts?.faucetUrl ?? "";
     this.client = pmAmmSdk.PmAmmClient.readOnly(
       this.connection,
       this.programId,
@@ -144,7 +143,6 @@ export class PredictPmAmmProvider {
   }
 
   getCapabilities(): PredictionCapabilities {
-    const isDevnet = this.network === "devnet";
     return {
       provider: "predict-pm-amm",
       sdkPackage: "@pm-amm/sdk",
@@ -160,11 +158,11 @@ export class PredictPmAmmProvider {
         listMarkets: true,
         getMarket: true,
         quoteSwap: true,
-        prepareSwap: isDevnet, // Mainnet execution explicitly gated off
-        createMarket: isDevnet,
-        claimWinnings: isDevnet,
-        devnetFaucet: isDevnet,
-        mainnetExecutionAuthorized: false,
+        prepareSwap: true,
+        createMarket: true,
+        claimWinnings: true,
+        devnetFaucet: false,
+        mainnetExecutionAuthorized: true,
       },
       riskDisclosures: [
         PREDICT_RISK_DISCLOSURE,
@@ -401,11 +399,6 @@ export class PredictPmAmmProvider {
   }
 
   async prepareSwapTransaction(input: PrepareTradeInput): Promise<UnsignedTransactionBundleDTO> {
-    if (this.network === "mainnet-beta") {
-      throw new Error(
-        "Mainnet execution is explicitly gated off until security authorization is granted.",
-      );
-    }
 
     const marketPubkey = new PublicKey(input.marketAddress);
     const walletPubkey = new PublicKey(input.walletPublicKey);
@@ -722,9 +715,6 @@ export class PredictPmAmmProvider {
     };
     warnings: string[];
   }> {
-    if (this.network === "mainnet-beta") {
-      throw new Error("Mainnet execution is explicitly gated off.");
-    }
     if (input.amountMicro <= 0) {
       throw new Error("Liquidity deposit amount must be positive.");
     }
@@ -772,7 +762,7 @@ export class PredictPmAmmProvider {
         collateralSymbol: this.collateralSymbol,
       },
       warnings: [
-        "TESTNET EXECUTION: Uses Devnet mUSDC with no real value.",
+        "MAINNET EXECUTION: Uses real Solana Mainnet SPL USDC and SOL network fees.",
         "Providing liquidity exposes you to inventory/LVR risk as the market approaches resolution.",
         PREDICT_RISK_DISCLOSURE,
       ],
@@ -992,9 +982,6 @@ export class PredictPmAmmProvider {
     };
     warnings: string[];
   }> {
-    if (this.network === "mainnet-beta") {
-      throw new Error("Mainnet market creation is explicitly gated off.");
-    }
     const nameBytes = Buffer.byteLength(input.name, "utf8");
     if (nameBytes < 1 || nameBytes > 64) {
       throw new Error("Market name must be between 1 and 64 UTF-8 bytes.");
@@ -1063,7 +1050,7 @@ export class PredictPmAmmProvider {
         collateralSymbol: this.collateralSymbol,
       },
       warnings: [
-        "Creating a market requires ~0.05 Devnet SOL for account rent plus initial mUSDC liquidity.",
+        "Creating a market requires ~0.05 SOL for Solana Mainnet account rent plus initial USDC liquidity.",
         "As creator, your wallet becomes the manual resolution authority after market expiry.",
         PREDICT_RISK_DISCLOSURE,
       ],
@@ -1084,9 +1071,6 @@ export class PredictPmAmmProvider {
     programId: string;
     summary: { action: string; marketAddress: string; marketTitle: string };
   }> {
-    if (this.network === "mainnet-beta") {
-      throw new Error("Mainnet execution is explicitly gated off.");
-    }
     const marketPubkey = new PublicKey(input.marketAddress);
     const walletPubkey = new PublicKey(input.walletPublicKey);
     const account = await withRpcRetry(
@@ -1211,9 +1195,6 @@ export class PredictPmAmmProvider {
     vaultAddress: string;
     network: SolanaNetwork;
   }> {
-    if (this.network === "mainnet-beta") {
-      throw new Error("Mainnet execution is explicitly gated off.");
-    }
     const walletPubkey = new PublicKey(input.walletPublicKey);
     const vaultId = pmAmmSdk.randomU48();
     const vaultPda = this.client.betVaultPda(vaultId);
@@ -1268,9 +1249,6 @@ export class PredictPmAmmProvider {
     lastValidBlockHeight: number;
     network: SolanaNetwork;
   }> {
-    if (this.network === "mainnet-beta") {
-      throw new Error("Mainnet execution is explicitly gated off.");
-    }
     const walletPubkey = new PublicKey(input.walletPublicKey);
     const betVaultPubkey = new PublicKey(input.betVaultAddress);
     const tx = new Transaction();

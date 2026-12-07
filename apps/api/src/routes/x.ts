@@ -7,6 +7,7 @@ import {
   Transaction,
   createSolanaConnection,
   getExplorerUrl,
+  getSolanaNetwork,
   getWalletBalances,
   reconcileSignature,
   sweepBuyingKeyToOwner,
@@ -102,7 +103,7 @@ async function executeAutonomousXCommand(args: {
 
   // -------------------------------------------------------------------------
   // Branch A: Autonomous Create Market from X
-  // Example: "@oracle_fun create market BTC > $100,000 in 24h with 5 mUSDC"
+  // Example: "@oracle_fun create market BTC > $100,000 in 24h with 5 USDC"
   // -------------------------------------------------------------------------
   if (/\b(create|launch|open|new)\s+(?:a\s+)?(?:private\s+|public\s+)?market\b/i.test(args.commandText)) {
     if (/\bprivate\b/i.test(args.commandText)) {
@@ -119,7 +120,7 @@ async function executeAutonomousXCommand(args: {
       return {
         executed: false,
         action: "CREATE_MARKET",
-        reason: `Requested ${seedUsdc} mUSDC seed liquidity exceeds Buying Key per-trade cap (${binding.perTradeCapUsdc} mUSDC).`,
+        reason: `Requested ${seedUsdc} USDC seed liquidity exceeds Buying Key per-trade cap (${binding.perTradeCapUsdc} USDC).`,
       };
     }
 
@@ -179,15 +180,15 @@ async function executeAutonomousXCommand(args: {
     const tx = Transaction.from(Buffer.from(bundle.transactionBase64, "base64"));
     tx.partialSign(kp);
     const signature = await conn.sendRawTransaction(tx.serialize(), { skipPreflight: false });
-    const rec = await reconcileSignature(conn, signature, "devnet");
-    const explorerUrl = getExplorerUrl(signature, "tx", "devnet");
+    const rec = await reconcileSignature(conn, signature, getSolanaNetwork());
+    const explorerUrl = getExplorerUrl(signature, "tx", getSolanaNetwork());
 
     await prisma.transaction
       .upsert({
-        where: { network_signature: { network: "devnet", signature } },
+        where: { network_signature: { network: getSolanaNetwork(), signature } },
         create: {
           walletAddress: kp.publicKey.toBase58(),
-          network: "devnet",
+          network: getSolanaNetwork(),
           actionType: "PREDICT_CREATE_MARKET",
           signature,
           status: rec.status,
@@ -248,7 +249,7 @@ async function executeAutonomousXCommand(args: {
   if (amountUsdc > binding.perTradeCapUsdc) {
     return {
       executed: false,
-      reason: `Requested ${amountUsdc} mUSDC exceeds Buying Key per-trade cap (${binding.perTradeCapUsdc} mUSDC).`,
+      reason: `Requested ${amountUsdc} USDC exceeds Buying Key per-trade cap (${binding.perTradeCapUsdc} USDC).`,
     };
   }
 
@@ -366,11 +367,11 @@ async function executeAutonomousXCommand(args: {
       .join(" or ");
     return {
       executed: false,
-      reason: `No active PREDICT Devnet market matched "${rawQuery}". Try: ${suggestions}`,
+      reason: `No active PREDICT Mainnet market matched "${rawQuery}". Try: ${suggestions}`,
     };
   }
   if (!market) {
-    return { executed: false, reason: "No active PREDICT Devnet market found." };
+    return { executed: false, reason: "No active PREDICT Mainnet market found." };
   }
 
   const kp = Keypair.fromSecretKey(decryptSecretKey(binding.encryptedSecret));
@@ -386,15 +387,15 @@ async function executeAutonomousXCommand(args: {
   const tx = Transaction.from(Buffer.from(bundle.transactionBase64, "base64"));
   tx.partialSign(kp);
   const signature = await conn.sendRawTransaction(tx.serialize(), { skipPreflight: false });
-  const rec = await reconcileSignature(conn, signature, "devnet");
-  const explorerUrl = getExplorerUrl(signature, "tx", "devnet");
+  const rec = await reconcileSignature(conn, signature, getSolanaNetwork());
+  const explorerUrl = getExplorerUrl(signature, "tx", getSolanaNetwork());
 
   await prisma.transaction
     .upsert({
-      where: { network_signature: { network: "devnet", signature } },
+      where: { network_signature: { network: getSolanaNetwork(), signature } },
       create: {
         walletAddress: kp.publicKey.toBase58(),
-        network: "devnet",
+        network: getSolanaNetwork(),
         actionType: "PREDICT_SWAP",
         signature,
         status: rec.status,
@@ -793,21 +794,21 @@ export function registerXRoutes(
               : `${cfg.publicUrl}/app/trade-from-x?${new URLSearchParams({
                   market: autoExec.marketTitle ?? text,
                   side: autoExec.side ?? "YES",
-                  amount: `${autoExec.amountUsdc ?? 2} mUSDC`,
+                  amount: `${autoExec.amountUsdc ?? 2} USDC`,
                   handle: author,
                   tx: autoExec.signature,
                 }).toString()}`
             : deepLink;
         const solscanUrl =
           autoExec.executed && autoExec.signature
-            ? autoExec.explorerUrl ?? `https://solscan.io/tx/${autoExec.signature}?cluster=devnet`
+            ? autoExec.explorerUrl ?? `https://solscan.io/tx/${autoExec.signature}`
             : null;
         const replyText =
           autoExec.executed && autoExec.signature
             ? isCreate
-              ? `Market created on Solana Devnet: "${autoExec.marketTitle}" (${autoExec.amountUsdc} mUSDC seed)\nSolscan: ${solscanUrl}\nTrade: ${receiptLink}`
-              : `Position filled: ${autoExec.amountUsdc} mUSDC ${autoExec.side} on "${autoExec.marketTitle}"\nSolscan: ${solscanUrl}\nReceipt: ${receiptLink}`
-            : `Review & sign your Solana Devnet order on ORACLE: ${deepLink}`;
+              ? `Market created on Solana Mainnet: "${autoExec.marketTitle}" (${autoExec.amountUsdc} USDC seed)\nSolscan: ${solscanUrl}\nTrade: ${receiptLink}`
+              : `Position filled: ${autoExec.amountUsdc} USDC ${autoExec.side} on "${autoExec.marketTitle}"\nSolscan: ${solscanUrl}\nReceipt: ${receiptLink}`
+            : `Review & sign your Solana Mainnet order on ORACLE: ${deepLink}`;
         const sent = await postXReply(tweetId, replyText);
         replyId = sent.id;
       }
@@ -936,21 +937,21 @@ export function registerXRoutes(
                 : `${cfg.publicUrl}/app/trade-from-x?${new URLSearchParams({
                     market: autoExec.marketTitle ?? tw.text,
                     side: autoExec.side ?? "YES",
-                    amount: `${autoExec.amountUsdc ?? 2} mUSDC`,
+                    amount: `${autoExec.amountUsdc ?? 2} USDC`,
                     handle: author,
                     tx: autoExec.signature,
                   }).toString()}`
               : deepLink;
           const solscanUrl =
             autoExec.executed && autoExec.signature
-              ? autoExec.explorerUrl ?? `https://solscan.io/tx/${autoExec.signature}?cluster=devnet`
+              ? autoExec.explorerUrl ?? `https://solscan.io/tx/${autoExec.signature}`
               : null;
           const replyText =
             autoExec.executed && autoExec.signature
               ? isCreate
-                ? `Market created on Solana Devnet: "${autoExec.marketTitle}" (${autoExec.amountUsdc} mUSDC seed)\nSolscan: ${solscanUrl}\nTrade: ${receiptLink}`
-                : `Position filled: ${autoExec.amountUsdc} mUSDC ${autoExec.side} on "${autoExec.marketTitle}"\nSolscan: ${solscanUrl}\nReceipt: ${receiptLink}`
-              : `${autoExec.reason ?? "Review & sign your Solana Devnet order on ORACLE:"} ${deepLink}`;
+                ? `Market created on Solana Mainnet: "${autoExec.marketTitle}" (${autoExec.amountUsdc} USDC seed)\nSolscan: ${solscanUrl}\nTrade: ${receiptLink}`
+                : `Position filled: ${autoExec.amountUsdc} USDC ${autoExec.side} on "${autoExec.marketTitle}"\nSolscan: ${solscanUrl}\nReceipt: ${receiptLink}`
+              : `${autoExec.reason ?? "Review & sign your Solana Mainnet order on ORACLE:"} ${deepLink}`;
           replyResult = await postXReply(tw.id, replyText);
         }
 
@@ -1161,15 +1162,15 @@ export function registerXRoutes(
     const tx = Transaction.from(Buffer.from(bundle.transactionBase64, "base64"));
     tx.partialSign(kp);
     const signature = await conn.sendRawTransaction(tx.serialize(), { skipPreflight: false });
-    const rec = await reconcileSignature(conn, signature, "devnet");
-    const explorerUrl = getExplorerUrl(signature, "tx", "devnet");
+    const rec = await reconcileSignature(conn, signature, getSolanaNetwork());
+    const explorerUrl = getExplorerUrl(signature, "tx", getSolanaNetwork());
 
     await prisma.transaction
       .upsert({
-        where: { network_signature: { network: "devnet", signature } },
+        where: { network_signature: { network: getSolanaNetwork(), signature } },
         create: {
           walletAddress: kp.publicKey.toBase58(),
-          network: "devnet",
+          network: getSolanaNetwork(),
           actionType:
             input.action === "CLAIM"
               ? "PREDICT_CLAIM"
@@ -1194,7 +1195,7 @@ export function registerXRoutes(
     return reply.send({ ok: true, signature, explorerUrl, status: rec.status });
   });
 
-  // 7. Withdraw mUSDC + Excess SOL from Linked X Buying Key Back to Verified Owner Wallet
+  // 7. Withdraw USDC + Excess SOL from Linked X Buying Key Back to Verified Owner Wallet
   app.post("/api/v1/x/withdraw-to-owner", async (req, reply) => {
     const input = z
       .object({
@@ -1227,15 +1228,15 @@ export function registerXRoutes(
       collateralMintAddress: predictProvider.collateralMint.toBase58(),
       collateralDecimals: predictProvider.collateralDecimals,
     });
-    const rec = await reconcileSignature(conn, res.signature, "devnet");
-    const explorerUrl = getExplorerUrl(res.signature, "tx", "devnet");
+    const rec = await reconcileSignature(conn, res.signature, getSolanaNetwork());
+    const explorerUrl = getExplorerUrl(res.signature, "tx", getSolanaNetwork());
 
     await prisma.transaction
       .upsert({
-        where: { network_signature: { network: "devnet", signature: res.signature } },
+        where: { network_signature: { network: getSolanaNetwork(), signature: res.signature } },
         create: {
           walletAddress: kp.publicKey.toBase58(),
-          network: "devnet",
+          network: getSolanaNetwork(),
           actionType: "X_KEY_WITHDRAW",
           signature: res.signature,
           status: rec.status,
@@ -1328,15 +1329,15 @@ export function registerXRoutes(
     tx.partialSign(kp);
     const conn = createSolanaConnection();
     const signature = await conn.sendRawTransaction(tx.serialize(), { skipPreflight: false });
-    const rec = await reconcileSignature(conn, signature, "devnet");
-    const explorerUrl = getExplorerUrl(signature, "tx", "devnet");
+    const rec = await reconcileSignature(conn, signature, getSolanaNetwork());
+    const explorerUrl = getExplorerUrl(signature, "tx", getSolanaNetwork());
 
     await prisma.transaction
       .upsert({
-        where: { network_signature: { network: "devnet", signature } },
+        where: { network_signature: { network: getSolanaNetwork(), signature } },
         create: {
           walletAddress: kp.publicKey.toBase58(),
-          network: "devnet",
+          network: getSolanaNetwork(),
           actionType: "PREDICT_REMOVE_LP",
           signature,
           status: rec.status,

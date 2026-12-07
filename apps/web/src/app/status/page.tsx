@@ -46,7 +46,7 @@ export default function StatusPage() {
         </div>
         <p className="text-xs font-mono text-[#5C615B] mt-1">
           Live infrastructure &amp; protocol verification · Network: Solana{" "}
-          {health?.network ?? "devnet"}
+          {health?.network ?? "mainnet-beta"}
         </p>
       </div>
 
@@ -84,7 +84,7 @@ export default function StatusPage() {
         top={
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 font-mono text-xs">
             <div>
-              <div className="text-[#F5F4EE]/55">PREDICT pm-AMM (Solana Devnet)</div>
+              <div className="text-[#F5F4EE]/55">PREDICT pm-AMM (Solana Mainnet)</div>
               <div className="text-xl font-semibold text-[#A3E635] mt-1">
                 {marketsCount !== null ? `${marketsCount.toLocaleString()} Active Markets` : "Checking..."}
               </div>

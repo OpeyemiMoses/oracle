@@ -41,7 +41,7 @@ const PRIMARY_NAV = [
 
 const EXPLORE_NAV = [
   { href: "/reels", label: "Market Reels", desc: "Swipe-ready vertical market feed" },
-  { href: "/app/parlay", label: "Parlay Builder", desc: "Multi-leg PREDICT Devnet combos" },
+  { href: "/app/parlay", label: "Parlay Builder", desc: "Multi-leg PREDICT Mainnet combos" },
   { href: "/app/trade-from-x", label: "Trade from X", desc: "@oracle_fun command parser & quote" },
   { href: "/app/games", label: "Games & Arena", desc: "Candle Hop, Line Rider, Swipe & Duels" },
   { href: "/app/earn", label: "Earn & Liquidity", desc: "PREDICT pm-AMM pools" },
@@ -137,8 +137,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {!isLanding && !scrolled && (
               <span className="hidden sm:inline-flex">
                 <StatusBadge
-                  status={network === "devnet" ? "TESTNET" : "LIVE"}
-                  label={network.toUpperCase()}
+                  status="LIVE"
+                  label={network === "mainnet-beta" ? "MAINNET" : network.toUpperCase()}
                 />
               </span>
             )}

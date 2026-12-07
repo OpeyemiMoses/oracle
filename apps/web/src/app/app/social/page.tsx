@@ -155,7 +155,7 @@ export default function SocialPage() {
                 <p className="text-[11.5px] text-[#F5F4EE]/65">{methodology}</p>
                 {leaderboard.length === 0 ? (
                   <p className="text-xs text-[#F5F4EE]/60">
-                    No confirmed devnet transactions recorded yet. ORACLE never fabricates rankings.
+                    No confirmed Solana Mainnet transactions recorded yet. ORACLE never fabricates rankings.
                   </p>
                 ) : (
                   <div className="space-y-2 text-xs font-mono">

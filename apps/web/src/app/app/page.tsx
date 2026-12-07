@@ -47,18 +47,6 @@ export default function AppOverviewPage() {
     loadPortfolio();
   }, [loadPortfolio]);
 
-  const handleFaucet = async () => {
-    if (!activePublicKey) return;
-    setStatusMsg("Requesting devnet mUSDC + SOL drip...");
-    try {
-      const res = await oracleApi.requestFaucet(activePublicKey);
-      setStatusMsg(`Received ${res.amount ?? 1000} mUSDC${res.sol ? ` + ${res.sol} SOL` : ""}.`);
-      await loadPortfolio();
-    } catch (e) {
-      setStatusMsg(e instanceof Error ? e.message : "Faucet failed");
-    }
-  };
-
   const handleVerifySession = async () => {
     setStatusMsg("Requesting wallet signature for session verification...");
     try {
@@ -121,7 +109,7 @@ export default function AppOverviewPage() {
       setPendingTx({
         signature: sig,
         status: "PENDING",
-        label: `Redeem Pair to mUSDC: ${marketTitle.slice(0, 26)}`,
+        label: `Redeem Pair to USDC: ${marketTitle.slice(0, 26)}`,
       });
       await oracleApi
         .reconcileTransaction({
@@ -131,7 +119,7 @@ export default function AppOverviewPage() {
           actionType: "PREDICT_CLAIM",
         })
         .catch(() => {});
-      toast(`Redeemed YES+NO pair to mUSDC (${sig.slice(0, 10)}...)`, {
+      toast(`Redeemed YES+NO pair to USDC (${sig.slice(0, 10)}...)`, {
         title: "Redeemed",
         tone: "success",
       });
@@ -202,7 +190,7 @@ export default function AppOverviewPage() {
               <div className="space-y-2 text-center sm:text-left">
                 <div className="text-lg font-semibold text-[#0A0B0A]">Connect a Solana Wallet</div>
                 <p className="text-sm text-[#5C615B] leading-relaxed">
-                  Connect your Solana Devnet wallet in the navigation bar to view real on-chain
+                  Connect your Solana Mainnet wallet in the navigation bar to view real on-chain
                   balances and reconciled PREDICT positions. ORACLE never displays fabricated
                   zero-value accounts.
                 </p>
@@ -211,7 +199,7 @@ export default function AppOverviewPage() {
           }
           bottom={
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="text-xs font-mono text-[#5C615B]">Non-custodial · Devnet mUSDC</span>
+              <span className="text-xs font-mono text-[#5C615B]">Non-custodial · Mainnet USDC</span>
             </div>
           }
         />
@@ -227,7 +215,7 @@ export default function AppOverviewPage() {
             <h1 className="text-3xl font-semibold tracking-[-0.03em] text-[#0A0B0A]">
               Unified Portfolio
             </h1>
-            <StatusBadge status="TESTNET" label="DEVNET ON-CHAIN" />
+            <StatusBadge status="LIVE" label="SOLANA MAINNET" />
           </div>
           <p className="text-xs font-mono text-[#5C615B] mt-1">
             Wallet: {activePublicKey}
@@ -245,13 +233,6 @@ export default function AppOverviewPage() {
               Verify Wallet Session
             </button>
           )}
-          <button
-            type="button"
-            onClick={handleFaucet}
-            className="px-4 py-2 text-xs font-medium rounded-full bg-[#0A0B0A] text-[#F5F4EE]"
-          >
-            Faucet: +1,000 mUSDC
-          </button>
           <button
             type="button"
             onClick={loadPortfolio}
@@ -272,7 +253,7 @@ export default function AppOverviewPage() {
             <ReceiptCard
               top={
                 <div>
-                  <div className="text-xs text-[#5C615B]">Devnet mUSDC Collateral</div>
+                  <div className="text-xs text-[#5C615B]">Mainnet USDC Collateral</div>
                   <div className="text-3xl font-mono font-semibold text-[#0A0B0A] mt-2">
                     {portfolio.balances.collateralHuman}
                   </div>
@@ -283,7 +264,7 @@ export default function AppOverviewPage() {
             <ReceiptCard
               top={
                 <div>
-                  <div className="text-xs text-[#5C615B]">Devnet SOL (Gas &amp; Rent)</div>
+                  <div className="text-xs text-[#5C615B]">Mainnet SOL (Gas &amp; Rent)</div>
                   <div className="text-3xl font-mono font-semibold text-[#0A0B0A] mt-2">
                     {portfolio.balances.solHuman} SOL
                   </div>
@@ -299,7 +280,7 @@ export default function AppOverviewPage() {
                     PREDICT Positions ({portfolio.predictions.count})
                   </div>
                   <div className="text-3xl font-mono font-semibold text-[#A3E635] mt-2">
-                    {portfolio.predictions.estimatedValueHuman} mUSDC
+                    {portfolio.predictions.estimatedValueHuman} USDC
                   </div>
                 </div>
               }
@@ -317,7 +298,7 @@ export default function AppOverviewPage() {
                   <p className="text-sm text-[#5C615B]">
                     No open PREDICT outcome token balances found on-chain for this wallet.{" "}
                     <Link href="/markets" className="underline text-[#146C43] font-medium">
-                      Browse active devnet markets →
+                      Browse active Mainnet markets →
                     </Link>
                   </p>
                 ) : (
@@ -351,7 +332,7 @@ export default function AppOverviewPage() {
                               </td>
                               <td className="py-2.5 pr-3">{(Number(pos.yesBalanceMicro) / 1_000_000).toFixed(4)}</td>
                               <td className="py-2.5 pr-3">{(Number(pos.noBalanceMicro) / 1_000_000).toFixed(4)}</td>
-                              <td className="py-2.5 pr-3">{(Number(pos.estimatedValueMicro) / 1_000_000).toFixed(2)} mUSDC</td>
+                              <td className="py-2.5 pr-3">{(Number(pos.estimatedValueMicro) / 1_000_000).toFixed(2)} USDC</td>
                               <td className="py-2.5 pr-3">{pos.status}</td>
                               <td className="py-2.5">
                                 <div className="flex flex-wrap items-center gap-2">
@@ -411,7 +392,7 @@ export default function AppOverviewPage() {
                                         >
                                           {claimingMarket === `${pos.marketAddress}-REDEEM_PAIR`
                                             ? "Redeeming..."
-                                            : `Redeem ${(Number(pairMicro) / 1_000_000).toFixed(2)} mUSDC (X Key)`}
+                                            : `Redeem ${(Number(pairMicro) / 1_000_000).toFixed(2)} USDC (X Key)`}
                                         </button>
                                       )}
                                       {pos.status === "RESOLVED" && (
@@ -454,7 +435,7 @@ export default function AppOverviewPage() {
                                         >
                                           {claimingMarket === pos.marketAddress
                                             ? "Redeeming..."
-                                            : `Redeem ${(Number(pairMicro) / 1_000_000).toFixed(2)} mUSDC`}
+                                            : `Redeem ${(Number(pairMicro) / 1_000_000).toFixed(2)} USDC`}
                                         </button>
                                       )}
                                       <Link

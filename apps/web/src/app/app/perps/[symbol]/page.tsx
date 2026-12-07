@@ -8,6 +8,9 @@ import { ReceiptCard } from "@/components/ReceiptCard";
 import { LiveDepthChart } from "@/components/LiveDepthChart";
 import { AssetIcon } from "@/components/AssetIcon";
 import { TableSkeleton } from "@/components/Skeleton";
+import { useOracleWallet } from "@/components/WalletProvider";
+import { useToast } from "@/components/ToastProvider";
+import { oracleApi } from "@/lib/api";
 
 interface OrderbookResponse {
   symbol: string;
@@ -26,10 +29,112 @@ const QUICK_SYMBOLS = ["SOL", "BTC", "ETH", "AAVE", "LTC", "COIN", "SPY"];
 export default function PerpsSymbolTerminalPage() {
   const params = useParams<{ symbol: string }>();
   const symbol = (params?.symbol ?? "SOL").toUpperCase();
+  const { activePublicKey, isConnected, signAndSendPreparedTx, setPendingTx } = useOracleWallet();
+  const { toast } = useToast();
 
   const [book, setBook] = useState<OrderbookResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const [ticketTab, setTicketTab] = useState<"ORDER" | "MARGIN">("ORDER");
+  const [side, setSide] = useState<"LONG" | "SHORT">("LONG");
+  const [orderType, setOrderType] = useState<"MARKET" | "LIMIT">("MARKET");
+  const [baseUnits, setBaseUnits] = useState("0.05");
+  const [limitPrice, setLimitPrice] = useState("");
+  const [marginUsdc, setMarginUsdc] = useState("5");
+  const [submitting, setSubmitting] = useState(false);
+
+  const handlePlaceOrder = async () => {
+    if (!activePublicKey) {
+      toast("Connect your Solana Mainnet wallet first.", { title: "Wallet Required", tone: "error" });
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const resp = await fetch("/api/v1/perps/order/prepare", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          walletPublicKey: activePublicKey,
+          symbol,
+          side,
+          orderType,
+          baseUnits,
+          priceUsd: orderType === "LIMIT" && limitPrice ? limitPrice : undefined,
+        }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data?.error?.message ?? "Failed to prepare Phoenix order");
+      const sig = await signAndSendPreparedTx(data.transactionBase64);
+      setPendingTx({
+        signature: sig,
+        status: "PENDING",
+        label: `Phoenix ${side} ${baseUnits} ${symbol}-PERP`,
+      });
+      await oracleApi
+        .reconcileTransaction({
+          signature: sig,
+          walletPublicKey: activePublicKey,
+          actionType: "PHOENIX_PERP_ORDER",
+        })
+        .catch(() => {});
+      toast(`${side} ${baseUnits} ${symbol}-PERP sent (${sig.slice(0, 10)}...)`, {
+        title: "Phoenix Mainnet",
+        tone: "success",
+      });
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Order failed or cancelled", {
+        title: "Phoenix Perps",
+        tone: "error",
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleMarginAction = async (kind: "deposit" | "withdraw") => {
+    if (!activePublicKey) {
+      toast("Connect your Solana Mainnet wallet first.", { title: "Wallet Required", tone: "error" });
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const resp = await fetch(`/api/v1/perps/${kind}/prepare`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          walletPublicKey: activePublicKey,
+          amountUsdc: Number(marginUsdc),
+        }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data?.error?.message ?? `Failed to prepare margin ${kind}`);
+      const sig = await signAndSendPreparedTx(data.transactionBase64);
+      setPendingTx({
+        signature: sig,
+        status: "PENDING",
+        label: `Phoenix Margin ${kind === "deposit" ? "Deposit" : "Withdraw"} ${marginUsdc} USDC`,
+      });
+      await oracleApi
+        .reconcileTransaction({
+          signature: sig,
+          walletPublicKey: activePublicKey,
+          actionType: kind === "deposit" ? "PHOENIX_PERP_DEPOSIT" : "PHOENIX_PERP_WITHDRAW",
+        })
+        .catch(() => {});
+      toast(`Margin ${kind} sent (${sig.slice(0, 10)}...)`, {
+        title: "Phoenix Margin",
+        tone: "success",
+      });
+    } catch (e) {
+      toast(e instanceof Error ? e.message : `Margin ${kind} failed`, {
+        title: "Phoenix Margin",
+        tone: "error",
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   const loadBook = useCallback(async () => {
     try {
@@ -73,7 +178,7 @@ export default function PerpsSymbolTerminalPage() {
               {symbol}-PERP
             </h1>
           </div>
-          <StatusBadge status="LIVE" label="PHOENIX L2 · MAINNET READ-ONLY" />
+          <StatusBadge status="LIVE" label="PHOENIX L2 · SOLANA MAINNET" />
         </div>
 
         <div className="flex flex-wrap gap-1.5">
@@ -134,10 +239,10 @@ export default function PerpsSymbolTerminalPage() {
                 <div className="pt-2 border-t border-[#F5F4EE]/10">
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-[11px] font-mono text-[#F5F4EE]/55">
-                      Candlestick Structure Preview
+                      Live L2 Cumulative Depth
                     </span>
                     <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#181B18] border border-[#14F1D9]/35 text-[#14F1D9]">
-                      DEMO CHART · LIVE L2 BOOK ON RIGHT
+                      LIVE PHOENIX CLOB DEPTH
                     </span>
                   </div>
                   <LiveDepthChart
@@ -160,11 +265,169 @@ export default function PerpsSymbolTerminalPage() {
             }
           />
 
-          <DisclosureBanner title="Phoenix Perps Execution Gated (Mainnet-Beta)" tone="warn">
-            Live L2 orderbooks are streamed directly from Phoenix on Solana (
-            <code>perp-api.phoenix.trade</code>). Order entry is intentionally disabled until
-            Phoenix trader onboarding and mainnet execution authorization are completed.
-          </DisclosureBanner>
+          <ReceiptCard
+            top={
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="text-base font-semibold text-[#0A0B0A]">
+                      Phoenix Perpetuals Execution · {symbol}-PERP
+                    </h2>
+                    <p className="text-xs text-[#5C615B]">
+                      Real Solana Mainnet transactions built via @ellipsis-labs/rise and signed by
+                      your wallet.
+                    </p>
+                  </div>
+                  <div className="inline-flex rounded-full bg-[#F5F4EE] p-1 text-xs font-mono">
+                    <button
+                      type="button"
+                      onClick={() => setTicketTab("ORDER")}
+                      className={`px-3 py-1 rounded-full ${
+                        ticketTab === "ORDER" ? "bg-[#0A0B0A] text-[#F5F4EE]" : "text-[#5C615B]"
+                      }`}
+                    >
+                      Trade
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setTicketTab("MARGIN")}
+                      className={`px-3 py-1 rounded-full ${
+                        ticketTab === "MARGIN" ? "bg-[#0A0B0A] text-[#F5F4EE]" : "text-[#5C615B]"
+                      }`}
+                    >
+                      USDC Margin
+                    </button>
+                  </div>
+                </div>
+
+                {ticketTab === "ORDER" ? (
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setSide("LONG")}
+                        className={`py-2 rounded-full text-xs font-mono font-semibold border ${
+                          side === "LONG"
+                            ? "bg-[#7BCB45] text-[#0A0B0A] border-[#7BCB45]"
+                            : "bg-white text-[#5C615B] border-[#0A0B0A]/12"
+                        }`}
+                      >
+                        LONG / BUY {symbol}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSide("SHORT")}
+                        className={`py-2 rounded-full text-xs font-mono font-semibold border ${
+                          side === "SHORT"
+                            ? "bg-[#F16B70] text-white border-[#F16B70]"
+                            : "bg-white text-[#5C615B] border-[#0A0B0A]/12"
+                        }`}
+                      >
+                        SHORT / SELL {symbol}
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-mono">
+                      <label className="space-y-1">
+                        <span className="text-[#5C615B]">Order Type</span>
+                        <select
+                          value={orderType}
+                          onChange={(e) => setOrderType(e.target.value as "MARKET" | "LIMIT")}
+                          className="w-full rounded-xl bg-[#F5F4EE] border border-[#0A0B0A]/12 px-3 py-2 text-[#0A0B0A]"
+                        >
+                          <option value="MARKET">Market (IOC)</option>
+                          <option value="LIMIT">Limit</option>
+                        </select>
+                      </label>
+                      <label className="space-y-1">
+                        <span className="text-[#5C615B]">Size ({symbol})</span>
+                        <input
+                          type="number"
+                          step="0.01"
+                          min="0.001"
+                          value={baseUnits}
+                          onChange={(e) => setBaseUnits(e.target.value)}
+                          className="w-full rounded-xl bg-[#F5F4EE] border border-[#0A0B0A]/12 px-3 py-2 text-[#0A0B0A]"
+                        />
+                      </label>
+                      {orderType === "LIMIT" ? (
+                        <label className="space-y-1">
+                          <span className="text-[#5C615B]">Limit Price (USD)</span>
+                          <input
+                            type="number"
+                            step="0.01"
+                            placeholder={book?.midPrice ? book.midPrice.toFixed(2) : "0.00"}
+                            value={limitPrice}
+                            onChange={(e) => setLimitPrice(e.target.value)}
+                            className="w-full rounded-xl bg-[#F5F4EE] border border-[#0A0B0A]/12 px-3 py-2 text-[#0A0B0A]"
+                          />
+                        </label>
+                      ) : (
+                        <div className="space-y-1">
+                          <span className="text-[#5C615B]">Est. Notional</span>
+                          <div className="rounded-xl bg-[#F5F4EE] border border-[#0A0B0A]/10 px-3 py-2 text-[#0A0B0A]">
+                            {book?.midPrice
+                              ? `$${(Number(baseUnits || 0) * book.midPrice).toFixed(2)}`
+                              : "--"}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={submitting || !isConnected}
+                      onClick={() => void handlePlaceOrder()}
+                      className="w-full py-2.5 rounded-full bg-[#0A0B0A] text-[#F5F4EE] text-xs font-mono font-semibold disabled:opacity-45"
+                    >
+                      {!isConnected
+                        ? "Connect Solana Mainnet Wallet to Trade"
+                        : submitting
+                          ? "Signing Phoenix Mainnet Transaction..."
+                          : `Place ${side} ${orderType} Order on Phoenix Mainnet`}
+                    </button>
+                  </div>
+                ) : (
+                  <div className="space-y-3 text-xs font-mono">
+                    <label className="block space-y-1">
+                      <span className="text-[#5C615B]">USDC Margin Amount</span>
+                      <input
+                        type="number"
+                        step="1"
+                        min="1"
+                        value={marginUsdc}
+                        onChange={(e) => setMarginUsdc(e.target.value)}
+                        className="w-full rounded-xl bg-[#F5F4EE] border border-[#0A0B0A]/12 px-3 py-2 text-[#0A0B0A]"
+                      />
+                    </label>
+                    <div className="grid grid-cols-2 gap-3">
+                      <button
+                        type="button"
+                        disabled={submitting || !isConnected}
+                        onClick={() => void handleMarginAction("deposit")}
+                        className="py-2.5 rounded-full bg-[#7BCB45] text-[#0A0B0A] font-semibold disabled:opacity-45"
+                      >
+                        {submitting ? "Signing..." : `Deposit ${marginUsdc} USDC`}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={submitting || !isConnected}
+                        onClick={() => void handleMarginAction("withdraw")}
+                        className="py-2.5 rounded-full bg-[#0A0B0A] text-[#F5F4EE] font-semibold disabled:opacity-45"
+                      >
+                        {submitting ? "Signing..." : `Withdraw ${marginUsdc} USDC`}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            }
+            bottom={
+              <div className="text-[11px] font-mono text-[#5C615B]">
+                Deposit USDC margin first if trading Phoenix Perps for the first time · Non-custodial Solana Mainnet execution
+              </div>
+            }
+          />
         </div>
 
         {/* Right 5 cols: Live L2 Orderbook Receipt */}

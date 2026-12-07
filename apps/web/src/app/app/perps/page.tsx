@@ -36,19 +36,13 @@ export default function PerpsReadOnlyPage() {
           <h1 className="text-3xl font-semibold tracking-[-0.03em] text-[#0A0B0A]">
             Perpetuals, Phoenix on Solana
           </h1>
-          <StatusBadge status={freshness} label={`${freshness} · MAINNET READ-ONLY`} />
+          <StatusBadge status={freshness} label={`${freshness} · SOLANA MAINNET`} />
         </div>
         <p className="text-xs font-mono text-[#5C615B] mt-1">
-          Source: perp-api.phoenix.trade (Ellipsis Labs) · Showing {markets.length} live markets
+          Source: perp-api.phoenix.trade (Ellipsis Labs · @ellipsis-labs/rise) · Showing {markets.length} live markets
           {observedAt ? ` · Observed ${new Date(observedAt).toLocaleTimeString()}` : ""}
         </p>
       </div>
-
-      <DisclosureBanner title="Trading Gated (Mainnet Read-Only Preview)" tone="warn">
-        Phoenix Perps on Solana is live on Mainnet-Beta with <code>gated: true</code> (requires
-        trader referral or builder onboarding). Order submission is disabled rather than fabricating
-        execution.
-      </DisclosureBanner>
 
       {error && <DisclosureBanner title="Provider Unavailable" tone="danger">{error}</DisclosureBanner>}
 

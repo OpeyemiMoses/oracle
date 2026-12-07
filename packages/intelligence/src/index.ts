@@ -262,7 +262,7 @@ function buildFallbackResearch(
     whatIsKnown.push(
       `On-chain PREDICT pm-AMM market "${m.title}" currently prices YES at ${(m.yesPrice * 100).toFixed(2)}% and NO at ${(m.noPrice * 100).toFixed(2)}% (observed ${m.observedAt}).`,
     );
-    whatIsKnown.push(`Pool liquidity is ${m.liquidityHuman} mUSDC and market closes at ${m.closeAt}.`);
+    whatIsKnown.push(`Pool liquidity is ${m.liquidityHuman} USDC and market closes at ${m.closeAt}.`);
   }
   if (sources.length > 0) {
     whatIsKnown.push(`Retrieved ${sources.length} external evidence item(s) from approved sources.`);
@@ -278,12 +278,12 @@ function buildFallbackResearch(
     supportingEvidence: sources.slice(0, 3).map((s) => `${s.publisher}: ${s.title} (${s.url})`),
     counterEvidence: ["Model synthesis unavailable; manual review of counter-evidence is required."],
     marketImpliedProbability: m
-      ? { yesPrice: m.yesPrice, source: "PREDICT pm-AMM (Solana Devnet)", observedAt: m.observedAt }
+      ? { yesPrice: m.yesPrice, source: "PREDICT pm-AMM (Solana Mainnet)", observedAt: m.observedAt }
       : null,
     modelEstimate: null,
     keyUncertainties: [
       "LLM synthesis failed or was unconfigured; no model probability estimate was generated.",
-      "Market prices reflect devnet liquidity and may not represent real-money consensus.",
+      "Market prices reflect live Solana Mainnet PREDICT pm-AMM pool liquidity.",
     ],
     riskConsiderations: m
       ? [m.resolutionDisclosure]

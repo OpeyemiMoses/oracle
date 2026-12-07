@@ -24,8 +24,8 @@ interface SwipeRecord {
 
 /**
  * Tinder-style Swipe Deck:
- * Toggle between zero-stake Practice Mode and Live Devnet Mode (executes real PREDICT pm-AMM swaps
- * in mUSDC on every right/left swipe via the connected Solana Devnet wallet).
+ * Toggle between zero-stake Practice Mode and Live Mainnet Mode (executes real PREDICT pm-AMM swaps
+ * in USDC on every right/left swipe via the connected Solana Mainnet wallet).
  */
 export function PracticeSwipeGame({ onFinish }: PracticeSwipeProps) {
   const { activePublicKey, isConnected, signAndSendPreparedTx, setPendingTx } = useOracleWallet();
@@ -74,7 +74,7 @@ export function PracticeSwipeGame({ onFinish }: PracticeSwipeProps) {
 
     if (liveMode) {
       if (!isConnected || !activePublicKey) {
-        toast("Connect a Solana Devnet wallet to use Live Swipe Mode.", {
+        toast("Connect a Solana Mainnet wallet to use Live Swipe Mode.", {
           title: "Swipe Trade",
           tone: "error",
         });
@@ -95,7 +95,7 @@ export function PracticeSwipeGame({ onFinish }: PracticeSwipeProps) {
         setPendingTx({
           signature,
           status: "PENDING",
-          label: `Swipe ${side} (${parsedStake} mUSDC) on ${current.title.slice(0, 26)}`,
+          label: `Swipe ${side} (${parsedStake} USDC) on ${current.title.slice(0, 26)}`,
         });
         oracleApi
           .reconcileTransaction({
@@ -169,12 +169,12 @@ export function PracticeSwipeGame({ onFinish }: PracticeSwipeProps) {
         <div className="text-center space-y-1">
           <div className="text-2xl font-mono font-bold text-[#A3E635]">
             {liveTrades > 0
-              ? `${liveTrades} Live Devnet Swaps Sent`
+              ? `${liveTrades} Live Mainnet Swaps Sent`
               : `${wins} / ${history.length} Calls Landed`}
           </div>
           <p className="text-xs text-[#F5F4EE]/65">
             {liveTrades > 0
-              ? "Each live swipe executed a real PREDICT Devnet swap."
+              ? "Each live swipe executed a real PREDICT Mainnet swap."
               : "Practice round complete · zero stake risked"}
           </p>
         </div>
@@ -187,12 +187,12 @@ export function PracticeSwipeGame({ onFinish }: PracticeSwipeProps) {
               <span className="truncate text-[#F5F4EE]/85">{h.title}</span>
               {h.signature ? (
                 <a
-                  href={`https://solscan.io/tx/${h.signature}?cluster=devnet`}
+                  href={`https://solscan.io/tx/${h.signature}`}
                   target="_blank"
                   rel="noreferrer"
                   className="text-[#14F1D9] underline shrink-0"
                 >
-                  {h.userSide} {h.stakeUsdc} mUSDC · {h.signature.slice(0, 8)}... ↗
+                  {h.userSide} {h.stakeUsdc} USDC · {h.signature.slice(0, 8)}... ↗
                 </a>
               ) : (
                 <span className={h.userWon ? "text-[#A3E635] shrink-0" : "text-[#F16B70] shrink-0"}>
@@ -236,7 +236,7 @@ export function PracticeSwipeGame({ onFinish }: PracticeSwipeProps) {
               liveMode ? "bg-[#A3E635] text-[#0A0B0A]" : "bg-[#181B18] text-[#F5F4EE]/65"
             }`}
           >
-            Live Devnet Trade
+            Live Mainnet Trade
           </button>
         </div>
 
@@ -254,7 +254,7 @@ export function PracticeSwipeGame({ onFinish }: PracticeSwipeProps) {
                     : "bg-[#181B18] text-[#F5F4EE]/70"
                 }`}
               >
-                {amt} mUSDC
+                {amt} USDC
               </button>
             ))}
           </div>
@@ -303,12 +303,12 @@ export function PracticeSwipeGame({ onFinish }: PracticeSwipeProps) {
               swipeHint === "YES" ? "bg-[#A3E635] text-[#0A0B0A]" : "bg-[#F16B70] text-white"
             }`}
           >
-            {liveMode ? `${swipeHint} · ${stakeUsdc} mUSDC` : swipeHint}
+            {liveMode ? `${swipeHint} · ${stakeUsdc} USDC` : swipeHint}
           </div>
         )}
 
         <div className="text-[11px] font-mono text-[#14F1D9]">
-          {current!.category} · {liveMode ? "Live Devnet Execution" : "Live PREDICT Odds"}
+          {current!.category} · {liveMode ? "Live Mainnet Execution" : "Live PREDICT Odds"}
         </div>
         <div className="flex items-start gap-3">
           <AssetIcon asset={current!.title} size={32} className="mt-0.5" />
@@ -339,9 +339,9 @@ export function PracticeSwipeGame({ onFinish }: PracticeSwipeProps) {
           className="py-3 rounded-full bg-[#F16B70] text-white text-xs font-bold hover:opacity-90 disabled:opacity-45"
         >
           {submitting
-            ? "Signing on Devnet..."
+            ? "Signing on Mainnet..."
             : liveMode
-              ? `← Buy NO (${stakeUsdc} mUSDC)`
+              ? `← Buy NO (${stakeUsdc} USDC)`
               : "← Swipe NO"}
         </button>
         <button
@@ -351,9 +351,9 @@ export function PracticeSwipeGame({ onFinish }: PracticeSwipeProps) {
           className="py-3 rounded-full bg-[#A3E635] text-[#0A0B0A] text-xs font-bold hover:bg-[#8fdc5a] disabled:opacity-45"
         >
           {submitting
-            ? "Signing on Devnet..."
+            ? "Signing on Mainnet..."
             : liveMode
-              ? `Buy YES (${stakeUsdc} mUSDC) →`
+              ? `Buy YES (${stakeUsdc} USDC) →`
               : "Swipe YES →"}
         </button>
       </div>

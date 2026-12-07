@@ -15,7 +15,7 @@ export default function SettingsProfilePage() {
       <div>
         <div className="flex items-center gap-2">
           <h1 className="font-display text-2xl font-bold">Settings</h1>
-          <StatusBadge status="TESTNET" label={network.toUpperCase()} />
+          <StatusBadge status="LIVE" label={network.toUpperCase()} />
         </div>
         <p className="text-xs text-[var(--oracle-text-muted)] mt-1">
           Manage profile visibility, connected Solana wallets, and session verification.
@@ -31,7 +31,7 @@ export default function SettingsProfilePage() {
               {activePublicKey ?? "Not connected"}
             </span>
           </div>
-          <div>Type: {isBurner ? "Devnet Burner (localStorage)" : "Solana Wallet Standard"}</div>
+          <div>Type: {isBurner ? "Mainnet Burner (localStorage)" : "Solana Wallet Standard"}</div>
           <div>Session Verified: {isAuthenticated ? "Yes (ed25519)" : "Not yet signed"}</div>
         </div>
         {activePublicKey && !isAuthenticated && (

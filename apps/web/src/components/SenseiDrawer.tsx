@@ -104,7 +104,7 @@ export function SenseiDrawer({ open, onClose, market }: SenseiDrawerProps) {
               NO {(market.outcomes[1].price * 100).toFixed(1)}%
             </span>
             <span className="text-[#5C615B]">
-              Pool {(Number(market.liquidityMicro) / 1_000_000).toFixed(1)} mUSDC
+              Pool {(Number(market.liquidityMicro) / 1_000_000).toFixed(1)} USDC
             </span>
           </div>
         </div>

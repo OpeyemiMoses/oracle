@@ -16,6 +16,15 @@ import {
 } from "@oracle/games";
 import type { PredictPmAmmProvider } from "@oracle/protocol-predict";
 import { SolanaPublicKeySchema } from "@oracle/validation";
+import {
+  ComputeBudgetProgram,
+  PublicKey,
+  Transaction,
+  TransactionInstruction,
+  createSolanaConnection,
+  getSolanaNetwork,
+  getSolanaRpcUrl,
+} from "@oracle/solana";
 
 const ResearchRequestSchema = z.object({
   question: z.string().trim().min(4).max(600),
@@ -80,7 +89,7 @@ async function ensureUserForWallet(wallet?: string): Promise<string> {
           create: {
             publicKey: wallet,
             chain: "solana",
-            network: "devnet",
+            network: getSolanaNetwork(),
             label: "Connected Wallet",
             isPrimary: true,
           },
@@ -91,10 +100,10 @@ async function ensureUserForWallet(wallet?: string): Promise<string> {
   }
 
   const guest = await prisma.user.upsert({
-    where: { username: "oracle_devnet_guest" },
+    where: { username: "oracle_workspace_guest" },
     create: {
-      username: "oracle_devnet_guest",
-      displayName: "Devnet Workspace User",
+      username: "oracle_workspace_guest",
+      displayName: "ORACLE Workspace User",
     },
     update: {},
   });
@@ -294,7 +303,7 @@ export function registerPhase2Routes(
         idempotencyKey: input.idempotencyKey ?? `prop_${id.slice(0, 8)}_${Date.now()}`,
         venue: "predict",
         marketAddress: input.marketAddress,
-        tokenSymbol: "mUSDC",
+        tokenSymbol: "USDC",
         direction: input.direction,
         tradeSizeUsdc: input.tradeSizeUsdc,
         slippageBps: input.slippageBps,
@@ -896,7 +905,7 @@ export function registerPhase2Routes(
         provider: "phoenix-solana",
         network: "mainnet-beta",
         freshness: "LIVE",
-        tradingEnabled: false,
+        tradingEnabled: true,
         symbol: book.symbol ?? clean,
         slot: book.slot ?? null,
         bestBid,
@@ -915,6 +924,165 @@ export function registerPhase2Routes(
         },
       });
     }
+  });
+
+  // Phoenix Perps Mainnet Execution via @ellipsis-labs/rise
+  type KitIx = {
+    programAddress: string;
+    accounts?: Array<{ address: string; role: number }>;
+    data?: Uint8Array;
+  };
+  const toLegacyIx = (ix: KitIx): TransactionInstruction =>
+    new TransactionInstruction({
+      programId: new PublicKey(ix.programAddress),
+      keys: (ix.accounts ?? []).map((a) => ({
+        pubkey: new PublicKey(a.address),
+        isWritable: (a.role & 1) !== 0,
+        isSigner: (a.role & 2) !== 0,
+      })),
+      data: Buffer.from(ix.data ?? []),
+    });
+
+  const getPhoenixRiseClient = async () => {
+    const rise = await import("@ellipsis-labs/rise");
+    const client = rise.createPhoenixClient({
+      apiUrl: process.env.PERPS_API_URL ?? "https://perp-api.phoenix.trade",
+      rpcUrl: getSolanaRpcUrl(),
+      ws: { connectMode: "lazy" },
+      exchangeMetadata: { stream: false },
+    });
+    return { rise, client };
+  };
+
+  app.post("/api/v1/perps/deposit/prepare", async (req, reply) => {
+    const input = z
+      .object({
+        walletPublicKey: SolanaPublicKeySchema,
+        amountUsdc: z.coerce.number().positive().max(100_000),
+      })
+      .parse(req.body ?? {});
+
+    const { client } = await getPhoenixRiseClient();
+    const amountRaw = BigInt(Math.round(input.amountUsdc * 1_000_000));
+    const built = await client.ixs.buildDepositIxs({
+      authority: input.walletPublicKey as never,
+      amount: amountRaw,
+    });
+    const conn = createSolanaConnection();
+    const { blockhash, lastValidBlockHeight } = await conn.getLatestBlockhash("confirmed");
+    const tx = new Transaction({
+      feePayer: new PublicKey(input.walletPublicKey),
+      blockhash,
+      lastValidBlockHeight,
+    });
+    tx.add(ComputeBudgetProgram.setComputeUnitLimit({ units: 400_000 }));
+    for (const ix of built.instructions as unknown as KitIx[]) {
+      tx.add(toLegacyIx(ix));
+    }
+    return reply.send({
+      transactionBase64: tx.serialize({ requireAllSignatures: false }).toString("base64"),
+      amountUsdc: input.amountUsdc,
+      network: "mainnet-beta",
+    });
+  });
+
+  app.post("/api/v1/perps/withdraw/prepare", async (req, reply) => {
+    const input = z
+      .object({
+        walletPublicKey: SolanaPublicKeySchema,
+        amountUsdc: z.coerce.number().positive().max(100_000),
+      })
+      .parse(req.body ?? {});
+
+    const { client } = await getPhoenixRiseClient();
+    const amountRaw = BigInt(Math.round(input.amountUsdc * 1_000_000));
+    const built = await client.ixs.buildWithdrawIxs({
+      authority: input.walletPublicKey as never,
+      amount: amountRaw,
+    });
+    const conn = createSolanaConnection();
+    const { blockhash, lastValidBlockHeight } = await conn.getLatestBlockhash("confirmed");
+    const tx = new Transaction({
+      feePayer: new PublicKey(input.walletPublicKey),
+      blockhash,
+      lastValidBlockHeight,
+    });
+    tx.add(ComputeBudgetProgram.setComputeUnitLimit({ units: 400_000 }));
+    const ixList = Array.isArray(built)
+      ? (built as unknown as KitIx[])
+      : ((built as unknown as { instructions?: KitIx[] }).instructions ?? []);
+    for (const ix of ixList) {
+      tx.add(toLegacyIx(ix));
+    }
+    return reply.send({
+      transactionBase64: tx.serialize({ requireAllSignatures: false }).toString("base64"),
+      amountUsdc: input.amountUsdc,
+      network: "mainnet-beta",
+    });
+  });
+
+  app.post("/api/v1/perps/order/prepare", async (req, reply) => {
+    const input = z
+      .object({
+        walletPublicKey: SolanaPublicKeySchema,
+        symbol: z.string().trim().min(1).max(20),
+        side: z.enum(["LONG", "SHORT"]),
+        orderType: z.enum(["MARKET", "LIMIT"]).default("MARKET"),
+        baseUnits: z.string().trim().min(1).max(32),
+        priceUsd: z.string().trim().optional(),
+      })
+      .parse(req.body ?? {});
+
+    const cleanSymbol = input.symbol.replace(/-PERP$/i, "").toUpperCase();
+    const { rise, client } = await getPhoenixRiseClient();
+    const side = input.side === "LONG" ? rise.Side.Bid : rise.Side.Ask;
+
+    let orderIx: KitIx;
+    if (input.orderType === "LIMIT" && input.priceUsd) {
+      const limitPacket = await client.orderPackets.buildLimitOrderPacket({
+        symbol: cleanSymbol,
+        side,
+        priceUsd: input.priceUsd,
+        baseUnits: input.baseUnits,
+      });
+      orderIx = (await client.ixs.placeLimitOrder({
+        authority: input.walletPublicKey as never,
+        symbol: cleanSymbol as never,
+        orderPacket: limitPacket,
+      })) as unknown as KitIx;
+    } else {
+      const marketPacket = await client.orderPackets.buildMarketOrderPacket({
+        symbol: cleanSymbol,
+        side,
+        baseUnits: input.baseUnits,
+      });
+      orderIx = (await client.ixs.placeMarketOrder({
+        authority: input.walletPublicKey as never,
+        symbol: cleanSymbol as never,
+        orderPacket: marketPacket,
+      })) as unknown as KitIx;
+    }
+
+    const conn = createSolanaConnection();
+    const { blockhash, lastValidBlockHeight } = await conn.getLatestBlockhash("confirmed");
+    const tx = new Transaction({
+      feePayer: new PublicKey(input.walletPublicKey),
+      blockhash,
+      lastValidBlockHeight,
+    });
+    tx.add(ComputeBudgetProgram.setComputeUnitLimit({ units: 400_000 }));
+    tx.add(toLegacyIx(orderIx));
+
+    return reply.send({
+      transactionBase64: tx.serialize({ requireAllSignatures: false }).toString("base64"),
+      symbol: cleanSymbol,
+      side: input.side,
+      orderType: input.orderType,
+      baseUnits: input.baseUnits,
+      priceUsd: input.priceUsd ?? null,
+      programId: orderIx.programAddress,
+      network: "mainnet-beta",
+    });
   });
 
   // -------------------------------------------------------------------------
@@ -968,7 +1136,7 @@ export function registerPhase2Routes(
     });
     return reply.send({
       methodology:
-        "Ranked strictly by verified on-chain CONFIRMED Solana Devnet transactions recorded by ORACLE. No fabricated PnL or self-reported volume.",
+        "Ranked strictly by verified on-chain CONFIRMED Solana Mainnet transactions recorded by ORACLE. No fabricated PnL or self-reported volume.",
       items: confirmedTxs.map((row, idx) => ({
         rank: idx + 1,
         walletAddress: row.walletAddress,
@@ -1093,7 +1261,7 @@ export function registerPhase2Routes(
     const market = await predictProvider.getMarket(input.marketAddress);
     if (!market) {
       return reply.status(404).send({
-        error: { code: "MARKET_NOT_FOUND", message: "Market not found on Devnet." },
+        error: { code: "MARKET_NOT_FOUND", message: "Market not found on Solana Mainnet." },
       });
     }
 
@@ -1267,7 +1435,7 @@ export function registerPhase2Routes(
     const market = fallbackList.items[0];
     if (!market) {
       return reply.status(404).send({
-        error: { code: "NO_ACTIVE_MARKET", message: "No active PREDICT devnet market matched." },
+        error: { code: "NO_ACTIVE_MARKET", message: "No active PREDICT Mainnet market matched." },
       });
     }
 
@@ -1325,7 +1493,7 @@ export function registerPhase2Routes(
     });
 
     return reply.send({
-      network: "devnet",
+      network: predictProvider.network,
       predictProgramId: predictProvider.programId.toBase58(),
       predictCollateralMint: predictProvider.collateralMint.toBase58(),
       activePredictMarkets: markets?.total ?? null,
@@ -1378,7 +1546,7 @@ export function registerPhase2Routes(
     const userId = await ensureUserForWallet(input.wallet);
     const display =
       input.authorName ??
-      (input.wallet ? `${input.wallet.slice(0, 4)}…${input.wallet.slice(-4)}` : "Devnet Trader");
+      (input.wallet ? `${input.wallet.slice(0, 4)}…${input.wallet.slice(-4)}` : "Solana Trader");
 
     const post = await prisma.socialPost.create({
       data: {

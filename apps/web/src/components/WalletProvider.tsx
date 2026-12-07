@@ -18,10 +18,10 @@ if (typeof window !== "undefined" && !(window as unknown as { Buffer?: typeof Bu
   (window as unknown as { Buffer: typeof Buffer }).Buffer = Buffer;
 }
 
-const BURNER_STORAGE_KEY = "oracle_devnet_burner_secret_v1";
+const BURNER_STORAGE_KEY = "oracle_burner_secret_v1";
 const TAP_SESSION_KEY = "oracle_tap_session_v1";
-const NETWORK = process.env.NEXT_PUBLIC_SOLANA_NETWORK ?? "devnet";
-const RPC_URL = process.env.NEXT_PUBLIC_SOLANA_RPC_URL ?? "https://api.devnet.solana.com";
+const NETWORK = process.env.NEXT_PUBLIC_SOLANA_NETWORK ?? "mainnet-beta";
+const RPC_URL = process.env.NEXT_PUBLIC_SOLANA_RPC_URL ?? "https://api.mainnet-beta.solana.com";
 const BURNER_ENABLED = false;
 
 export interface PendingTxState {
@@ -95,17 +95,11 @@ function OracleWalletInner({ children }: { children: React.ReactNode }) {
 
   const enableDevnetBurner = useCallback(async () => {
     if (!BURNER_ENABLED) {
-      throw new Error("Burner wallets are strictly disabled outside Solana Devnet.");
+      throw new Error("Burner wallets are disabled on Solana Mainnet.");
     }
     const kp = Keypair.generate();
     window.localStorage.setItem(BURNER_STORAGE_KEY, bs58.encode(kp.secretKey));
     setBurnerKeypair(kp);
-    // Auto-fund via PREDICT devnet faucet (non-fatal if rate-limited)
-    try {
-      await oracleApi.requestFaucet(kp.publicKey.toBase58());
-    } catch {
-      // User can retry faucet manually from portfolio or trade panel
-    }
   }, []);
 
   const disableDevnetBurner = useCallback(() => {
@@ -121,7 +115,7 @@ function OracleWalletInner({ children }: { children: React.ReactNode }) {
   const armTapSession = useCallback(
     async (caps: { perTapCapUsdc: number; dailyCapUsdc: number; expiresInHours: number }) => {
       if (!standardPubkey) {
-        throw new Error("Connect your Solana Devnet wallet first to arm an Agent Buying Key.");
+        throw new Error("Connect your Solana Mainnet wallet first to arm an Agent Buying Key.");
       }
       const next: TapSessionState = {
         armed: true,
@@ -221,7 +215,7 @@ function OracleWalletInner({ children }: { children: React.ReactNode }) {
       publicKey: activePublicKey,
       nonce,
       signature: bs58.encode(sigBytes),
-      label: isBurner ? "Devnet Burner Wallet" : standardWallet.wallet?.adapter.name,
+      label: isBurner ? "Mainnet Burner Wallet" : standardWallet.wallet?.adapter.name,
     });
     setIsAuthenticated(true);
   }, [activePublicKey, burnerKeypair, isBurner, standardPubkey, standardWallet]);

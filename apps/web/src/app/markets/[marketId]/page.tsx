@@ -21,10 +21,10 @@ import { AssetIcon } from "@/components/AssetIcon";
 import { CardSkeleton, Skeleton } from "@/components/Skeleton";
 
 const DIRECTIONS: Array<{ value: SwapDirection; label: string; inputSymbol: string; outputSymbol: string }> = [
-  { value: "usdcToYes", label: "Buy YES (mUSDC → YES)", inputSymbol: "mUSDC", outputSymbol: "YES" },
-  { value: "usdcToNo", label: "Buy NO (mUSDC → NO)", inputSymbol: "mUSDC", outputSymbol: "NO" },
-  { value: "yesToUsdc", label: "Sell YES (YES → mUSDC)", inputSymbol: "YES", outputSymbol: "mUSDC" },
-  { value: "noToUsdc", label: "Sell NO (NO → mUSDC)", inputSymbol: "NO", outputSymbol: "mUSDC" },
+  { value: "usdcToYes", label: "Buy YES (USDC → YES)", inputSymbol: "USDC", outputSymbol: "YES" },
+  { value: "usdcToNo", label: "Buy NO (USDC → NO)", inputSymbol: "USDC", outputSymbol: "NO" },
+  { value: "yesToUsdc", label: "Sell YES (YES → USDC)", inputSymbol: "YES", outputSymbol: "USDC" },
+  { value: "noToUsdc", label: "Sell NO (NO → USDC)", inputSymbol: "NO", outputSymbol: "USDC" },
   { value: "yesToNo", label: "Swap YES → NO (0% fee)", inputSymbol: "YES", outputSymbol: "NO" },
   { value: "noToYes", label: "Swap NO → YES (0% fee)", inputSymbol: "NO", outputSymbol: "YES" },
 ];
@@ -57,7 +57,6 @@ export default function MarketDetailPage() {
   const [prepared, setPrepared] = useState<UnsignedTransactionBundleDTO | null>(null);
   const [executing, setExecuting] = useState(false);
   const [tradeMessage, setTradeMessage] = useState<string | null>(null);
-  const [faucetMsg, setFaucetMsg] = useState<string | null>(null);
   const [senseiOpen, setSenseiOpen] = useState(false);
   const [userBalances, setUserBalances] = useState<{
     usdc: number;
@@ -177,7 +176,7 @@ export default function MarketDetailPage() {
       setPendingTx({
         signature,
         status: "PENDING",
-        label: "Submitted to Solana Devnet, verifying on-chain...",
+        label: "Submitted to Solana Mainnet, verifying on-chain...",
       });
 
       let finalStatus: "PENDING" | "CONFIRMED" | "FAILED" | "UNKNOWN" = "PENDING";
@@ -203,7 +202,7 @@ export default function MarketDetailPage() {
         status: finalStatus,
         label:
           finalStatus === "CONFIRMED"
-            ? "Swap confirmed on Solana Devnet"
+            ? "Swap confirmed on Solana Mainnet"
             : finalStatus === "FAILED"
               ? "Transaction failed on-chain"
               : "Transaction status still pending/unknown, verify on explorer",
@@ -230,17 +229,6 @@ export default function MarketDetailPage() {
       setTradeMessage(msg);
     } finally {
       setExecuting(false);
-    }
-  };
-
-  const handleFaucet = async () => {
-    if (!activePublicKey) return;
-    setFaucetMsg("Requesting 1,000 mUSDC + devnet SOL drip...");
-    try {
-      const res = await oracleApi.requestFaucet(activePublicKey);
-      setFaucetMsg(`Funded ${res.amount ?? 1000} mUSDC${res.sol ? ` + ${res.sol} SOL` : ""}.`);
-    } catch (e) {
-      setFaucetMsg(e instanceof Error ? e.message : "Faucet rate-limited or unavailable");
     }
   };
 
@@ -382,7 +370,7 @@ export default function MarketDetailPage() {
                 <div className="flex items-center justify-between">
                   <h2 className="text-sm font-semibold text-[#F5F4EE]">Trade Ticket · PREDICT</h2>
                   <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-[#181B18] border border-[#A3E635]/40 text-[#A3E635]">
-                    DEVNET mUSDC
+                    MAINNET USDC
                   </span>
                 </div>
 
@@ -495,7 +483,7 @@ export default function MarketDetailPage() {
                           </div>
                           <div className="flex justify-between">
                             <span className="text-[#F5F4EE]/60">Fee ({quote.feeBps / 100}%)</span>
-                            <span>{(Number(quote.feeMicro) / 1_000_000).toFixed(4)} mUSDC</span>
+                            <span>{(Number(quote.feeMicro) / 1_000_000).toFixed(4)} USDC</span>
                           </div>
                         </>
                       )}
@@ -510,7 +498,7 @@ export default function MarketDetailPage() {
                   <>
                     {!isConnected ? (
                       <p className="text-xs text-[#F5F4EE]/65">
-                        Connect your Solana Devnet wallet in the header to sign trades.
+                        Connect your Solana Mainnet wallet in the header to sign trades.
                       </p>
                     ) : !prepared ? (
                       <button
@@ -523,11 +511,11 @@ export default function MarketDetailPage() {
                       </button>
                     ) : (
                       <div className="space-y-2.5 text-xs">
-                        <div className="font-semibold text-[#14F1D9]">Confirm Devnet Signature</div>
+                        <div className="font-semibold text-[#14F1D9]">Confirm Mainnet Signature</div>
                         <div className="font-mono text-[#F5F4EE]/75 space-y-1">
                           <div>Spend: {prepared.summary.inputAmountHuman} {prepared.summary.inputSymbol}</div>
                           <div>Est. Receive: {prepared.summary.expectedOutputHuman} {prepared.summary.outputSymbol}</div>
-                          <div>Signer: {isBurner ? "Devnet Burner" : "Connected Wallet"}</div>
+                          <div>Signer: {isBurner ? "Mainnet Burner" : "Connected Wallet"}</div>
                         </div>
                         <div className="flex gap-2">
                           <button
@@ -547,19 +535,6 @@ export default function MarketDetailPage() {
                             Cancel
                           </button>
                         </div>
-                      </div>
-                    )}
-
-                    {isConnected && (
-                      <div className="pt-2 border-t border-[#F5F4EE]/12">
-                        <button
-                          type="button"
-                          onClick={handleFaucet}
-                          className="text-xs underline text-[#14F1D9] hover:text-white"
-                        >
-                          Request 1,000 Devnet mUSDC Faucet
-                        </button>
-                        {faucetMsg && <p className="text-xs font-mono text-[#F5F4EE]/75 mt-1">{faucetMsg}</p>}
                       </div>
                     )}
 

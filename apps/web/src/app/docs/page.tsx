@@ -99,7 +99,7 @@ export default function DocsPage() {
             ORACLE is a Solana prediction market, perpetuals, and AI trading workspace built for the
             Solana Perps and Prediction Markets Hackathon. It connects live{" "}
             <strong className="text-[#0A0B0A]">PREDICT pm-AMM</strong> binary markets on Solana
-            Devnet with live <strong className="text-[#0A0B0A]">Phoenix on Solana</strong> mainnet
+            Mainnet with live <strong className="text-[#0A0B0A]">Phoenix on Solana</strong> mainnet
             perpetual orderbooks, cited Groq market research, bounded AI agents, fullscreen arcade
             games, and X trading via <code className="font-mono text-[#0A0B0A]">@oracle_fun</code>.
           </p>
@@ -118,26 +118,21 @@ export default function DocsPage() {
           <h2 className="text-2xl font-semibold tracking-[-0.03em] text-[#0A0B0A]">Quickstart</h2>
           <ol className="space-y-3 text-[14.5px] text-[#5C615B] list-decimal pl-5">
             <li>
-              <strong className="text-[#0A0B0A]">Connect a Solana Devnet wallet:</strong> Click{" "}
+              <strong className="text-[#0A0B0A]">Connect a Solana Mainnet wallet:</strong> Click{" "}
               <code className="font-mono text-[#0A0B0A]">Select Wallet</code> in the top bar
-              (Phantom, Solflare, Backpack, or any Solana Wallet Standard adapter set to Devnet).
+              (Phantom, Solflare, Backpack, or any Solana Wallet Standard adapter set to Mainnet).
             </li>
             <li>
-              <strong className="text-[#0A0B0A]">Fund Devnet SOL &amp; mUSDC:</strong> Drip Devnet
-              SOL from{" "}
-              <a
-                href="https://faucet.solana.com"
-                target="_blank"
-                rel="noreferrer"
-                className="underline text-[#0A0B0A]"
-              >
-                faucet.solana.com
-              </a>{" "}
-              and request Devnet <code className="font-mono text-[#0A0B0A]">mUSDC</code> inside{" "}
+              <strong className="text-[#0A0B0A]">Hold Solana Mainnet SOL &amp; USDC:</strong>{" "}
+              Ensure your connected wallet holds native{" "}
+              <code className="font-mono text-[#0A0B0A]">SOL</code> for transaction fees and SPL{" "}
+              <code className="font-mono text-[#0A0B0A]">USDC</code> (
+              <code className="font-mono text-xs text-[#0A0B0A]">EPjFWdd5...TDt1v</code>) for
+              trading, LP deposits, and market creation. View live balances in{" "}
               <Link href="/app" className="underline text-[#0A0B0A]">
                 Portfolio
-              </Link>{" "}
-              (subject to PREDICT&apos;s daily faucet cap).
+              </Link>
+              .
             </li>
             <li>
               <strong className="text-[#0A0B0A]">Trade or swipe a market:</strong> Open{" "}
@@ -197,7 +192,7 @@ export default function DocsPage() {
           </h2>
           <p className="text-[14.5px] leading-relaxed text-[#5C615B]">
             ORACLE integrates directly with <code className="font-mono text-[#0A0B0A]">@pm-amm/sdk</code>{" "}
-            on Solana Devnet. Quotes account for time-decaying liquidity (<code className="font-mono">L_eff</code>)
+            on Solana Mainnet. Quotes account for time-decaying liquidity (<code className="font-mono">L_eff</code>)
             and the 2% USDC-leg fee (0% on YES/NO swaps). Every market page includes a live{" "}
             <strong className="text-[#0A0B0A]">Phoenix Perps Reference &amp; Hedge Panel</strong>,
             contextual <strong className="text-[#0A0B0A]">Ask Oracle</strong> AI drawer, a
@@ -236,7 +231,7 @@ export default function DocsPage() {
             The 4-Stage Agent Builder lets you define an agent thesis, set hard per-trade, total
             exposure, and daily loss caps, run a live Groq{" "}
             <code className="font-mono text-[#0A0B0A]">BUY_YES / BUY_NO / HOLD</code> test read
-            against real Devnet odds, and either deploy privately or publish to the Public Strategy
+            against real Mainnet odds, and either deploy privately or publish to the Public Strategy
             Catalogue. Followers inspect real decision memory before granting separate per-follower
             copy consent and can revoke anytime in one click.
           </p>
@@ -251,19 +246,19 @@ export default function DocsPage() {
             Trade from X (@oracle_fun)
           </h2>
           <p className="text-[14.5px] leading-relaxed text-[#5C615B]">
-            Connect your Solana Devnet wallet on{" "}
+            Connect your Solana Mainnet wallet on{" "}
             <Link href="/app/trade-from-x" className="underline text-[#0A0B0A]">
               Trade from X
             </Link>{" "}
-            to link your X handle to a dedicated, capped Devnet Buying Key (encrypted with
+            to link your X handle to a dedicated, capped Mainnet Buying Key (encrypted with
             AES-256-GCM). Tagging <code className="font-mono text-[#0A0B0A]">@oracle_fun</code>{" "}
-            parses your command, checks your per-trade and daily caps, executes on Devnet, and
+            parses your command, checks your per-trade and daily caps, executes on Mainnet, and
             generates a receipt link with a dynamic{" "}
             <code className="font-mono text-[#0A0B0A]">POSITION FILLED</code> preview card showing
             the full market title and transaction hash.
           </p>
           <pre className="rounded-2xl bg-[#0A0B0A] text-[#A3E635] p-4 text-xs font-mono overflow-x-auto">
-            {`@oracle_fun buy 5 mUSDC YES on Solana`}
+            {`@oracle_fun buy 5 USDC YES on Solana`}
           </pre>
         </section>
 
@@ -298,7 +293,7 @@ export default function DocsPage() {
             Earn &amp; Liquidity
           </h2>
           <p className="text-[14.5px] leading-relaxed text-[#5C615B]">
-            Supply Devnet <code className="font-mono text-[#0A0B0A]">mUSDC</code> directly into
+            Supply Mainnet <code className="font-mono text-[#0A0B0A]">USDC</code> directly into
             verified PREDICT pm-AMM pools on{" "}
             <Link href="/app/earn" className="underline text-[#0A0B0A]">
               Earn
@@ -328,13 +323,13 @@ export default function DocsPage() {
               <tbody className="divide-y divide-[#0A0B0A]/8 text-[#0A0B0A]">
                 <tr>
                   <td className="p-3 font-semibold">PREDICT pm-AMM Program</td>
-                  <td className="p-3">Solana Devnet</td>
+                  <td className="p-3">Solana Mainnet</td>
                   <td className="p-3 break-all">GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y</td>
                 </tr>
                 <tr>
-                  <td className="p-3 font-semibold">PREDICT mUSDC Collateral (6 dec)</td>
-                  <td className="p-3">Solana Devnet</td>
-                  <td className="p-3 break-all">3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ</td>
+                  <td className="p-3 font-semibold">PREDICT USDC Collateral (6 dec)</td>
+                  <td className="p-3">Solana Mainnet</td>
+                  <td className="p-3 break-all">EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-semibold">Phoenix Perpetuals API</td>
@@ -357,7 +352,7 @@ export default function DocsPage() {
           <ul className="space-y-2 text-[14.5px] text-[#5C615B] list-disc pl-5">
             <li>Main wallet private keys never leave your browser wallet extension.</li>
             <li>
-              Optional Agent and X Buying Keys are strictly isolated Devnet keypairs encrypted at
+              Optional Agent and X Buying Keys are strictly isolated Mainnet keypairs encrypted at
               rest with AES-256-GCM, capped by per-trade and daily limits, and revocable in one
               click.
             </li>
@@ -378,8 +373,8 @@ export default function DocsPage() {
           </h2>
           <p className="text-[14.5px] leading-relaxed text-[#5C615B]">
             PREDICT pm-AMM charges a 2% fee on USDC-leg swaps (split 50% DAO / 50% market creator)
-            and 0% on direct YES/NO swaps. ORACLE charges 0% extra interface fee on Devnet. Note
-            that PREDICT Devnet markets currently use centralized creator resolution authority,
+            and 0% on direct YES/NO swaps. ORACLE charges 0% extra interface fee on Mainnet. Note
+            that PREDICT Mainnet markets currently use centralized creator resolution authority,
             single-key upgrade authority, and have no third-party security audit.
           </p>
         </section>

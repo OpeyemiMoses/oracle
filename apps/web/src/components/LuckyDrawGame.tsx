@@ -7,8 +7,8 @@ import { useOracleWallet } from "./WalletProvider";
 
 /**
  * Animated Lucky Draw Slot Spinner:
- * Spins through real active PREDICT Devnet markets, lands on a market + YES/NO side + live quote,
- * and lets the user choose whether to sign & place the actual Devnet order.
+ * Spins through real active PREDICT Mainnet markets, lands on a market + YES/NO side + live quote,
+ * and lets the user choose whether to sign & place the actual Mainnet order.
  */
 export function LuckyDrawGame() {
   const { activePublicKey, isConnected, signAndSendPreparedTx } = useOracleWallet();
@@ -91,7 +91,7 @@ export function LuckyDrawGame() {
         actionType: "PREDICT_SWAP",
       });
       setReceiptSig(sig);
-      setReceiptMsg(`Order ${rec.status} on Devnet (${sig.slice(0, 10)}...)`);
+      setReceiptMsg(`Order ${rec.status} on Mainnet (${sig.slice(0, 10)}...)`);
     } catch (err) {
       setReceiptMsg(err instanceof Error ? err.message : "Order cancelled");
     } finally {
@@ -127,7 +127,7 @@ export function LuckyDrawGame() {
         </div>
 
         <div className="flex items-center gap-3">
-          <label className="text-[#F5F4EE]/65 shrink-0">Stake (mUSDC)</label>
+          <label className="text-[#F5F4EE]/65 shrink-0">Stake (USDC)</label>
           <input
             type="number"
             min="0.5"
@@ -151,7 +151,7 @@ export function LuckyDrawGame() {
         <div className="rounded-2xl bg-[#181B18] border border-[#A3E635]/30 p-4 space-y-3">
           <div className="flex items-center justify-between font-mono">
             <span className="text-[#A3E635] font-semibold">
-              Draw: {stakeUsdc} mUSDC on {landed.side}
+              Draw: {stakeUsdc} USDC on {landed.side}
             </span>
             {landed.quote && (
               <span className="text-[#F5F4EE]">
@@ -162,10 +162,10 @@ export function LuckyDrawGame() {
           </div>
           <p className="text-[11px] text-[#F5F4EE]/60">
             Spinning never places a trade automatically. Review the live quote and choose whether to
-            place the real Devnet order below.
+            place the real Mainnet order below.
           </p>
           {!isConnected ? (
-            <div className="text-[#F5F4EE]/65">Connect a Solana Devnet wallet to place this order.</div>
+            <div className="text-[#F5F4EE]/65">Connect a Solana Mainnet wallet to place this order.</div>
           ) : (
             <button
               type="button"
@@ -173,7 +173,7 @@ export function LuckyDrawGame() {
               onClick={handlePlaceOrder}
               className="w-full py-2.5 rounded-full bg-[#A3E635] text-[#0A0B0A] font-semibold disabled:opacity-45"
             >
-              {placing ? "Signing on Devnet..." : `Place ${landed.side} Order (${stakeUsdc} mUSDC)`}
+              {placing ? "Signing on Mainnet..." : `Place ${landed.side} Order (${stakeUsdc} USDC)`}
             </button>
           )}
           {receiptMsg && (
@@ -181,7 +181,7 @@ export function LuckyDrawGame() {
               <span>{receiptMsg}</span>
               {receiptSig && (
                 <a
-                  href={`https://solscan.io/tx/${receiptSig}?cluster=devnet`}
+                  href={`https://solscan.io/tx/${receiptSig}`}
                   target="_blank"
                   rel="noreferrer"
                   className="underline text-[#A3E635]"

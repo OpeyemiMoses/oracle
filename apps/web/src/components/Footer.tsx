@@ -81,7 +81,7 @@ export function OracleFooter() {
         <div className="py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-[12.5px] text-[#5C615B]">
           <span>© {new Date().getFullYear()} ORACLE. See the market differently.</span>
           <span className="font-mono text-[12px]">
-            PREDICT pm-AMM (Solana Devnet) · Phoenix Perps (Mainnet Read-Only)
+            PREDICT pm-AMM (Solana Mainnet) · Phoenix Perps (Mainnet Read-Only)
           </span>
         </div>
       </div>

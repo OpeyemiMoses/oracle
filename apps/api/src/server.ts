@@ -403,7 +403,7 @@ app.get("/api/v1/me", async (req, reply) => {
 });
 
 // ---------------------------------------------------------------------------
-// PREDICT pm-AMM Markets, Quotes, Unsigned Trade Preparation & Faucet
+// PREDICT pm-AMM Markets, Quotes & Unsigned Trade Preparation
 // ---------------------------------------------------------------------------
 
 app.get("/api/v1/markets", async (req, reply) => {
@@ -466,24 +466,6 @@ app.post("/api/v1/markets/trade/prepare", async (req, reply) => {
   const input = PrepareTradeInputSchema.parse(req.body);
   const bundle = await predictProvider.prepareSwapTransaction(input);
   return reply.send(bundle);
-});
-
-app.post("/api/v1/markets/faucet", async (req, reply) => {
-  const input = FaucetRequestSchema.parse(req.body);
-  const res = await predictProvider.requestDevnetFaucet(input.wallet);
-  if (!res.ok) {
-    return reply.status(429).send({
-      error: {
-        code: "FAUCET_UNAVAILABLE",
-        message: res.error ?? "Faucet request rejected.",
-        details: { retryAfter: res.retryAfter },
-      },
-    });
-  }
-  return reply.send({
-    ...res,
-    explorerUrl: res.signature ? getExplorerUrl(res.signature, "tx", network) : null,
-  });
 });
 
 // ---------------------------------------------------------------------------
@@ -627,7 +609,7 @@ app.get("/api/v1/portfolio/summary", async (req, reply) => {
       collateralPlusPredictionsMicro: String(totalCollateralMicro + totalPositionsMicro),
       collateralPlusPredictionsHuman: ((totalCollateralMicro + totalPositionsMicro) / 1_000_000).toFixed(2),
       currency: predictProvider.collateralSymbol,
-      note: "SOL balance is reported separately from mUSDC collateral and prediction positions (no unpriced conversion).",
+      note: "SOL balance is reported separately from USDC collateral and prediction positions (no unpriced conversion).",
     },
     recentTransactions: recentTransactions.map((t) => ({
       id: t.id,

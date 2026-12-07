@@ -12,7 +12,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { marketId } = await params;
   let marketTitle = `PREDICT Market ${marketId.slice(0, 8)}...`;
-  let subtitle = "Live Solana Devnet prediction market on PREDICT pm-AMM · Trade YES or NO";
+  let subtitle = "Live Solana Mainnet prediction market on PREDICT pm-AMM · Trade YES or NO";
 
   try {
     const resp = await fetch(`${API_URL.replace(/\/$/, "")}/api/v1/markets/${encodeURIComponent(marketId)}`, {
@@ -27,9 +27,9 @@ export async function generateMetadata({
       if (m.title) marketTitle = m.title;
       const yesPct = m.outcomes?.[0] ? `${(m.outcomes[0].price * 100).toFixed(1)}%` : null;
       const noPct = m.outcomes?.[1] ? `${(m.outcomes[1].price * 100).toFixed(1)}%` : null;
-      const liq = m.liquidityMicro ? `${(Number(m.liquidityMicro) / 1_000_000).toFixed(2)} mUSDC` : null;
+      const liq = m.liquidityMicro ? `${(Number(m.liquidityMicro) / 1_000_000).toFixed(2)} USDC` : null;
       if (yesPct && noPct) {
-        subtitle = `YES ${yesPct} · NO ${noPct}${liq ? ` · Liquidity ${liq}` : ""} · PREDICT Devnet`;
+        subtitle = `YES ${yesPct} · NO ${noPct}${liq ? ` · Liquidity ${liq}` : ""} · PREDICT Mainnet`;
       }
     }
   } catch {
@@ -39,7 +39,7 @@ export async function generateMetadata({
   const ogQuery = new URLSearchParams({
     market: marketTitle,
     subtitle,
-    tag: "PREDICT DEVNET MARKET",
+    tag: "PREDICT MAINNET MARKET",
   });
   const ogUrl = `/api/og?${ogQuery.toString()}`;
 

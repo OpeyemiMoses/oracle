@@ -39,7 +39,7 @@ function extractTargetPrice(title: string): number | null {
 
 /**
  * Perps × Prediction Markets Bridge:
- * Pulls live Phoenix Mainnet perp orderbook alongside a PREDICT Devnet binary market,
+ * Pulls live Phoenix Mainnet perp orderbook alongside a PREDICT Mainnet binary market,
  * computing distance-to-target and delta-hedge sizing so traders see both venues together.
  */
 export function PhoenixHedgePanel({
@@ -225,7 +225,7 @@ export function PhoenixHedgePanel({
       bottom={
         <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[#5C615B]">
           <span>
-            Offsetting a {safeStake.toFixed(1)} mUSDC binary stake (~${hedgeNotional.toFixed(2)}{" "}
+            Offsetting a {safeStake.toFixed(1)} USDC binary stake (~${hedgeNotional.toFixed(2)}{" "}
             notional) · Phoenix Mainnet Read-Only
           </span>
           <div className="flex flex-wrap items-center gap-4">

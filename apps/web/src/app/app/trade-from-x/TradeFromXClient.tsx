@@ -72,7 +72,7 @@ function TradeFromXInner() {
 
   // Command composer state
   const [senderHandle, setSenderHandle] = useState("");
-  const [commandText, setCommandText] = useState("@oracle_fun buy 2 mUSDC YES on Solana");
+  const [commandText, setCommandText] = useState("@oracle_fun buy 2 USDC YES on Solana");
   const [parsing, setParsing] = useState(false);
   const [autoRunning, setAutoRunning] = useState(false);
   const [result, setResult] = useState<ParsedXResponse | null>(null);
@@ -91,7 +91,7 @@ function TradeFromXInner() {
         const s = d as XStatusResponse;
         setXStatus(s);
         if (!searchParams.get("cmd") && s.handle) {
-          setCommandText(`${s.handle} buy 2 mUSDC YES on Solana`);
+          setCommandText(`${s.handle} buy 2 USDC YES on Solana`);
         }
       })
       .catch(() => {});
@@ -124,7 +124,7 @@ function TradeFromXInner() {
   const handleLinkXAccount = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isConnected || !activePublicKey) {
-      toast("Connect your Solana Devnet wallet first before linking your X handle.", {
+      toast("Connect your Solana Mainnet wallet first before linking your X handle.", {
         title: "Wallet Required",
         tone: "error",
       });
@@ -148,7 +148,7 @@ function TradeFromXInner() {
       setLinkedInfo({ linked: true, ...body });
       setSenderHandle(body.handle);
       setEditingLink(false);
-      toast(`Linked ${body.handle} to a capped Devnet Buying Key.`, {
+      toast(`Linked ${body.handle} to a capped Mainnet Buying Key.`, {
         title: "X Account Linked",
         tone: "success",
       });
@@ -159,20 +159,14 @@ function TradeFromXInner() {
     }
   };
 
-  const handleFundLinkedKey = async () => {
-    if (!linkedInfo?.buyingKeyPublicKey) return;
+  const handleRefreshLinkedKey = async () => {
+    if (!activePublicKey) return;
     setFundingKey(true);
     try {
-      const res = await oracleApi.requestFaucet(linkedInfo.buyingKeyPublicKey);
-      toast(`Funded ${res.amount ?? 1000} mUSDC to ${linkedInfo.handle}'s Buying Key`, {
-        title: "Funded",
-        tone: "success",
-      });
       await checkLinkedForWallet(activePublicKey);
-    } catch (err) {
-      toast(err instanceof Error ? err.message : "Faucet rate-limited", {
-        title: "Faucet",
-        tone: "error",
+      toast("Buying Key balance refreshed from Solana Mainnet.", {
+        title: "Balance Updated",
+        tone: "success",
       });
     } finally {
       setFundingKey(false);
@@ -194,7 +188,7 @@ function TradeFromXInner() {
       const data = await resp.json();
       if (!resp.ok) throw new Error(data?.error?.message ?? "Withdraw failed");
       toast(
-        `Withdrew ${data.sweptCollateralHuman} mUSDC + ${data.sweptSolHuman} SOL to your main wallet!`,
+        `Withdrew ${data.sweptCollateralHuman} USDC + ${data.sweptSolHuman} SOL to your main wallet!`,
         { title: "Withdrawn", tone: "success" },
       );
       await checkLinkedForWallet(activePublicKey);
@@ -341,7 +335,7 @@ function TradeFromXInner() {
         status: rec.status,
         explorerUrl: rec.explorerUrl,
       });
-      toast(`Swap ${rec.status} on Devnet`, { title: "Trade Confirmed", tone: "success" });
+      toast(`Swap ${rec.status} on Mainnet`, { title: "Trade Confirmed", tone: "success" });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Transaction rejected or failed");
     } finally {
@@ -351,9 +345,9 @@ function TradeFromXInner() {
 
   const botHandle = xStatus?.handle ?? "@oracle_fun";
   const exampleCommands = [
-    `${botHandle} buy 2 mUSDC YES on Solana`,
-    `${botHandle} buy 5 mUSDC NO on Bitcoin`,
-    `${botHandle} create market SOL > $200 in 24h with 5 mUSDC`,
+    `${botHandle} buy 2 USDC YES on Solana`,
+    `${botHandle} buy 5 USDC NO on Bitcoin`,
+    `${botHandle} create market SOL > $200 in 24h with 5 USDC`,
     `${botHandle} create market BTC > $100,000 by Dec 14 20:00 UTC`,
   ];
 
@@ -362,7 +356,7 @@ function TradeFromXInner() {
       ? `https://oracle-web-production-3ab15170.up.railway.app/app/trade-from-x?${new URLSearchParams({
           market: result.parsed.matchedMarketTitle,
           side: result.parsed.side,
-          amount: `${result.parsed.amountUsdc} mUSDC`,
+          amount: `${result.parsed.amountUsdc} USDC`,
           handle: senderHandle || botHandle,
           tx: txReceipt.signature,
         }).toString()}`
@@ -371,7 +365,7 @@ function TradeFromXInner() {
   const shareTweetUrl =
     txReceipt && result && shareReceiptLink
       ? `https://x.com/intent/tweet?text=${encodeURIComponent(
-          `Position filled: ${result.parsed.amountUsdc} mUSDC ${result.parsed.side} on "${result.parsed.matchedMarketTitle}" via ${botHandle}.\nTx: ${txReceipt.signature.slice(0, 14)}…\n${shareReceiptLink}`,
+          `Position filled: ${result.parsed.amountUsdc} USDC ${result.parsed.side} on "${result.parsed.matchedMarketTitle}" via ${botHandle}.\nTx: ${txReceipt.signature.slice(0, 14)}…\n${shareReceiptLink}`,
         )}`
       : null;
 
@@ -385,11 +379,11 @@ function TradeFromXInner() {
             </h1>
             <StatusBadge
               status={xStatus?.canReadMentions ? "LIVE" : "TESTNET"}
-              label={xStatus?.canReadMentions ? `${botHandle} LIVE` : "DEVNET READY"}
+              label={xStatus?.canReadMentions ? `${botHandle} LIVE` : "MAINNET READY"}
             />
           </div>
           <p className="text-xs text-[#5C615B] mt-1 max-w-2xl">
-            Link your X handle to a funded, capped Devnet Buying Key so tweeting{" "}
+            Link your X handle to a funded, capped Mainnet Buying Key so tweeting{" "}
             <span className="font-mono font-semibold text-[#0A0B0A]">{botHandle}</span> executes
             automatically on-chain and replies with your Solscan receipt, or sign manually below.
           </p>
@@ -404,7 +398,7 @@ function TradeFromXInner() {
         </button>
       </div>
 
-      {/* Step 1: Link X Handle -> Capped Devnet Buying Key */}
+      {/* Step 1: Link X Handle -> Capped Mainnet Buying Key */}
       <ReceiptCard
         top={
           <form onSubmit={handleLinkXAccount} className="space-y-4">
@@ -414,7 +408,7 @@ function TradeFromXInner() {
                   AUTONOMOUS TWEET TRADING · LINK YOUR X HANDLE
                 </div>
                 <p className="text-xs text-[#5C615B] mt-0.5">
-                  Binds your X handle to a dedicated capped Devnet Buying Key. Tweets from this
+                  Binds your X handle to a dedicated capped Mainnet Buying Key. Tweets from this
                   handle execute directly within your per-trade &amp; daily limits.
                 </p>
               </div>
@@ -445,7 +439,7 @@ function TradeFromXInner() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[#5C615B] mb-1">Per-Trade Cap (mUSDC)</label>
+                  <label className="block text-[#5C615B] mb-1">Per-Trade Cap (USDC)</label>
                   <input
                     type="number"
                     min="0.5"
@@ -456,7 +450,7 @@ function TradeFromXInner() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[#5C615B] mb-1">Daily Cap (mUSDC)</label>
+                  <label className="block text-[#5C615B] mb-1">Daily Cap (USDC)</label>
                   <input
                     type="number"
                     min="1"
@@ -517,20 +511,20 @@ function TradeFromXInner() {
                     Balance:{" "}
                     <span className="text-[#146C43] font-semibold">
                       {linkedInfo.balances
-                        ? `${linkedInfo.balances.collateralHuman} mUSDC · ${linkedInfo.balances.solHuman} SOL`
-                        : "0.00 mUSDC"}
+                        ? `${linkedInfo.balances.collateralHuman} USDC · ${linkedInfo.balances.solHuman} SOL`
+                        : "0.00 USDC"}
                     </span>{" "}
-                    · Cap: {linkedInfo.perTradeCapUsdc} mUSDC/tweet · {linkedInfo.dailyCapUsdc} mUSDC/day
+                    · Cap: {linkedInfo.perTradeCapUsdc} USDC/tweet · {linkedInfo.dailyCapUsdc} USDC/day
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-4">
                   <button
                     type="button"
                     disabled={fundingKey}
-                    onClick={handleFundLinkedKey}
+                    onClick={handleRefreshLinkedKey}
                     className="oracle-btn-secondary text-xs font-mono text-[#0B7A70]"
                   >
-                    {fundingKey ? "Funding..." : "Fund Buying Key (Faucet) →"}
+                    {fundingKey ? "Refreshing..." : "Refresh Balance"}
                   </button>
                   <button
                     type="button"
@@ -552,7 +546,7 @@ function TradeFromXInner() {
             </div>
           ) : (
             <div className="text-[11.5px] font-mono text-[#7B807A]">
-              Link your X handle above to generate a funded Devnet Buying Key for autonomous tweet
+              Link your X handle above to generate a funded Mainnet Buying Key for autonomous tweet
               execution.
             </div>
           )
@@ -663,7 +657,7 @@ function TradeFromXInner() {
             }
             bottom={
               <div className="text-[11px] font-mono text-[#7B807A]">
-                Syntax: {botHandle} buy &lt;amount&gt; mUSDC &lt;YES|NO&gt; on &lt;topic&gt;
+                Syntax: {botHandle} buy &lt;amount&gt; USDC &lt;YES|NO&gt; on &lt;topic&gt;
               </div>
             }
           />
@@ -713,7 +707,7 @@ function TradeFromXInner() {
                       <div className="p-2.5 rounded-xl bg-[#181B18] border border-[#F5F4EE]/12">
                         <div className="text-[10px] text-[#F5F4EE]/55">SPEND</div>
                         <div className="text-sm font-semibold text-[#F5F4EE]">
-                          {result.parsed.amountUsdc} mUSDC
+                          {result.parsed.amountUsdc} USDC
                         </div>
                       </div>
                       <div className="p-2.5 rounded-xl bg-[#181B18] border border-[#F5F4EE]/12">
@@ -732,7 +726,7 @@ function TradeFromXInner() {
                 {result &&
                   (!isConnected ? (
                     <div className="text-xs text-[#F5F4EE]/65">
-                      Connect your Solana Devnet wallet in the header to sign this order.
+                      Connect your Solana Mainnet wallet in the header to sign this order.
                     </div>
                   ) : (
                     <button
@@ -741,7 +735,7 @@ function TradeFromXInner() {
                       disabled={executing}
                       className="w-full py-2.5 rounded-full bg-[#A3E635] text-[#0A0B0A] text-xs font-semibold disabled:opacity-40"
                     >
-                      {executing ? "Signing on Devnet..." : "Sign with Connected Wallet"}
+                      {executing ? "Signing on Mainnet..." : "Sign with Connected Wallet"}
                     </button>
                   ))}
 

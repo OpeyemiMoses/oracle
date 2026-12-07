@@ -121,10 +121,10 @@ export default function ParlayPage() {
             <h1 className="text-3xl font-semibold tracking-[-0.03em] text-[#0A0B0A]">
               Parlay Combo Builder
             </h1>
-            <StatusBadge status="TESTNET" label="PREDICT DEVNET · SEQUENTIAL LEGS" />
+            <StatusBadge status="LIVE" label="PREDICT MAINNET · SEQUENTIAL LEGS" />
           </div>
           <p className="text-xs text-[#5C615B] mt-1">
-            Combine 2 to 4 active PREDICT Devnet markets into one combo ticket. Each leg executes as
+            Combine 2 to 4 active PREDICT Mainnet markets into one combo ticket. Each leg executes as
             an independent on-chain pm-AMM swap signed by your wallet.
           </p>
         </div>
@@ -145,7 +145,7 @@ export default function ParlayPage() {
           {loading ? (
             <ReceiptCard
               top={<CardSkeleton lines={4} />}
-              bottom={<div className="text-[11px] font-mono text-[#7B807A]">SOLANA DEVNET</div>}
+              bottom={<div className="text-[11px] font-mono text-[#7B807A]">SOLANA MAINNET</div>}
             />
           ) : (
             markets.map((m) => {
@@ -218,7 +218,7 @@ export default function ParlayPage() {
 
                 {legs.length === 0 ? (
                   <p className="text-xs text-[#F5F4EE]/60">
-                    Pick 2 to 4 markets on the left to compute combined odds and build a Devnet
+                    Pick 2 to 4 markets on the left to compute combined odds and build a Mainnet
                     combo ticket.
                   </p>
                 ) : (
@@ -267,7 +267,7 @@ export default function ParlayPage() {
                 </div>
 
                 <div className="text-xs">
-                  <label className="block text-[#F5F4EE]/60 mb-1">Stake per Leg (mUSDC)</label>
+                  <label className="block text-[#F5F4EE]/60 mb-1">Stake per Leg (USDC)</label>
                   <input
                     type="number"
                     min="0.5"
@@ -277,7 +277,7 @@ export default function ParlayPage() {
                     className="w-full px-3 py-2 rounded-xl border border-[#F5F4EE]/15 bg-[#181B18] text-[#F5F4EE] font-mono"
                   />
                   <div className="text-[11px] font-mono text-[#F5F4EE]/55 mt-1">
-                    Total allocation: {totalStake.toFixed(2)} mUSDC across {legs.length} legs
+                    Total allocation: {totalStake.toFixed(2)} USDC across {legs.length} legs
                   </div>
                 </div>
               </div>
@@ -286,7 +286,7 @@ export default function ParlayPage() {
               <div className="space-y-3">
                 {!isConnected ? (
                   <p className="text-xs text-[#F5F4EE]/65">
-                    Connect a Solana Devnet wallet above to sign this parlay.
+                    Connect a Solana Mainnet wallet above to sign this parlay.
                   </p>
                 ) : (
                   <button
@@ -299,7 +299,7 @@ export default function ParlayPage() {
                       ? "Signing & Reconciling Legs..."
                       : legs.length < 2
                         ? "Select at least 2 legs"
-                        : `Sign ${legs.length} Devnet Legs (${totalStake.toFixed(1)} mUSDC)`}
+                        : `Sign ${legs.length} Mainnet Legs (${totalStake.toFixed(1)} USDC)`}
                   </button>
                 )}
 

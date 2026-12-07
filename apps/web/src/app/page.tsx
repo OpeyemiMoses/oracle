@@ -82,7 +82,7 @@ export default function LandingPage() {
           </div>
           <div className="hidden md:flex items-center gap-2 text-[12.5px] text-[#5C615B]">
             <CheckCircle2 className="w-3.5 h-3.5 text-[#146C43]" />
-            <span>Live on Solana Devnet · PREDICT pm-AMM &amp; Phoenix Read-Only</span>
+            <span>Live on Solana Mainnet · PREDICT pm-AMM &amp; Phoenix Read-Only</span>
           </div>
         </ScrollReveal>
 
@@ -172,7 +172,7 @@ export default function LandingPage() {
                       <span className="text-[13.5px] font-medium text-[#5C615B]">
                         Live Market Receipt · PREDICT pm-AMM
                       </span>
-                      <StatusBadge status="TESTNET" label="SOLANA DEVNET" />
+                      <StatusBadge status="LIVE" label="SOLANA MAINNET" />
                     </div>
 
                     <div className="text-xl sm:text-2xl font-semibold tracking-[-0.025em] text-[#0A0B0A] leading-snug">
@@ -200,7 +200,7 @@ export default function LandingPage() {
                         <div className="text-[12.5px] text-[#5C615B]">Pool Liquidity</div>
                         <div className="mt-1 font-mono text-2xl font-semibold text-[#0A0B0A]">
                           {heroMarket
-                            ? `${(Number(heroMarket.liquidityMicro) / 1_000_000).toFixed(1)} mUSDC`
+                            ? `${(Number(heroMarket.liquidityMicro) / 1_000_000).toFixed(1)} USDC`
                             : "--"}
                         </div>
                       </div>
@@ -416,7 +416,7 @@ export default function LandingPage() {
               </div>
             </ScrollReveal>
             <h2 className="text-[32px] sm:text-[44px] font-semibold tracking-[-0.035em] leading-[1.08] text-[#0A0B0A]">
-              <TextReveal text="Live PREDICT pm-AMM markets on Solana Devnet." delay={0.08} />
+              <TextReveal text="Live PREDICT pm-AMM markets on Solana Mainnet." delay={0.08} />
             </h2>
           </div>
           <ScrollReveal delay={0.2}>
@@ -441,7 +441,7 @@ export default function LandingPage() {
                         <span className="text-xs font-mono text-[#7B807A]">
                           {m.category} · #{m.marketId}
                         </span>
-                        <StatusBadge status="TESTNET" label={m.status} />
+                        <StatusBadge status="LIVE" label={m.status} />
                       </div>
                       <div className="text-[17px] font-semibold text-[#0A0B0A] mb-4 leading-snug">
                         {m.title}
@@ -468,7 +468,7 @@ export default function LandingPage() {
                         YES {(m.outcomes[0].price * 100).toFixed(1)}%
                       </span>
                       <span className="text-[#5C615B]">
-                        Pool {(Number(m.liquidityMicro) / 1_000_000).toFixed(1)} mUSDC
+                        Pool {(Number(m.liquidityMicro) / 1_000_000).toFixed(1)} USDC
                       </span>
                       <span className="text-[#B42318] font-semibold">
                         NO {(m.outcomes[1].price * 100).toFixed(1)}%
@@ -639,7 +639,7 @@ export default function LandingPage() {
               badge: "RECONCILED",
               badgeStatus: "TESTNET" as const,
               title: "Unified Portfolio",
-              desc: "Separates SOL gas, mUSDC collateral, open prediction tokens, and reconciled transactions directly from Solana state.",
+              desc: "Separates SOL gas, USDC collateral, open prediction tokens, and reconciled transactions directly from Solana state.",
               href: "/app",
               cta: "Open Portfolio →",
             },
@@ -723,7 +723,7 @@ export default function LandingPage() {
           bottom={
             <div className="flex flex-wrap items-center justify-between gap-4">
               <span className="text-[13px] font-mono text-[#5C615B]">
-                PREDICT Devnet mUSDC · Non-custodial signing · Zero fabricated data
+                PREDICT Mainnet USDC · Non-custodial signing · Zero fabricated data
               </span>
               <div className="flex flex-wrap gap-3">
                 <Link

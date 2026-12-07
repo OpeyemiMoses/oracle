@@ -101,7 +101,7 @@ export default function EarnPage() {
       setPendingTx({
         signature: sig,
         status: "PENDING",
-        label: `LP Deposit ${depositAmt} mUSDC into ${pool.marketTitle.slice(0, 28)}`,
+        label: `LP Deposit ${depositAmt} USDC into ${pool.marketTitle.slice(0, 28)}`,
       });
       await oracleApi
         .reconcileTransaction({
@@ -196,18 +196,18 @@ export default function EarnPage() {
             <h1 className="text-3xl font-semibold tracking-[-0.03em] text-[#0A0B0A]">
               Earn &amp; Liquidity Pools
             </h1>
-            <StatusBadge status="TESTNET" label="PREDICT DEVNET pm-AMM LP" />
+            <StatusBadge status="LIVE" label="PREDICT MAINNET pm-AMM LP" />
           </div>
           <p className="text-xs text-[#5C615B] mt-1">
-            Provide mUSDC liquidity directly into live PREDICT prediction market pools on Solana
-            Devnet to earn a share of the 2% swap fee, or withdraw your LP shares anytime.
+            Provide USDC liquidity directly into live PREDICT prediction market pools on Solana
+            Mainnet to earn a share of the 2% swap fee, or withdraw your LP shares anytime.
           </p>
         </div>
         <Link
           href="/app/markets/create"
           className="px-5 py-2.5 rounded-full text-xs font-semibold bg-[#0A0B0A] text-[#F5F4EE]"
         >
-          + Create Devnet Market
+          + Create Mainnet Market
         </Link>
       </div>
 
@@ -252,7 +252,7 @@ export default function EarnPage() {
                             {pos.marketTitle}
                           </Link>
                           <div className="text-[11px] text-[#F5F4EE]/60">
-                            Deposited: {pos.depositedUsdc} mUSDC · LP Shares:{" "}
+                            Deposited: {pos.depositedUsdc} USDC · LP Shares:{" "}
                             {(Number(pos.sharesMicro) / 1_000_000).toFixed(4)}
                           </div>
                         </div>
@@ -300,7 +300,7 @@ export default function EarnPage() {
         top={
           <div>
             <div className="flex items-center gap-3 mb-4 text-xs">
-              <span className="text-[#5C615B] font-medium">Deposit amount (mUSDC):</span>
+              <span className="text-[#5C615B] font-medium">Deposit amount (USDC):</span>
               <input
                 type="number"
                 min="1"
@@ -359,7 +359,7 @@ export default function EarnPage() {
                               onClick={() => handleDeposit(p)}
                               className="px-3 py-1.5 rounded-full bg-[#0A0B0A] text-[#F5F4EE] disabled:opacity-35"
                             >
-                              {isConnected ? `Deposit ${depositAmt} mUSDC` : "Connect Wallet"}
+                              {isConnected ? `Deposit ${depositAmt} USDC` : "Connect Wallet"}
                             </button>
                           </td>
                         </tr>

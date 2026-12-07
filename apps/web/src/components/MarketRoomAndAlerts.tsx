@@ -184,7 +184,7 @@ export function MarketRoomAndAlerts({
                   <span className="text-[11px] font-mono text-[#7B807A] ml-auto">
                     {isConnected && activePublicKey
                       ? `Posting as ${activePublicKey.slice(0, 4)}…${activePublicKey.slice(-4)}`
-                      : "Posting as Devnet Guest"}
+                      : "Posting as Mainnet Guest"}
                   </span>
                 </div>
                 <div className="flex gap-2">

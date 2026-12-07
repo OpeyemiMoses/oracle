@@ -70,7 +70,7 @@ export default function ActivityPage() {
     const lines = filteredTxs
       .filter((t) => t.signature)
       .map((t) => {
-        const cluster = t.network === "devnet" ? "?cluster=devnet" : "";
+        const cluster = t.network === "devnet" ? "" : "";
         return `${t.actionType} (${t.network}): https://solscan.io/tx/${t.signature}${cluster}`;
       });
     if (lines.length === 0) return;
@@ -135,7 +135,7 @@ export default function ActivityPage() {
             ) : (
               <div className="space-y-2 text-xs font-mono">
                 {filteredTxs.map((t) => {
-                  const cluster = t.network === "devnet" ? "?cluster=devnet" : "";
+                  const cluster = t.network === "devnet" ? "" : "";
                   const solscanUrl = t.signature
                     ? `https://solscan.io/tx/${t.signature}${cluster}`
                     : null;

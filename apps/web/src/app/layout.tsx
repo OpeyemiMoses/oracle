@@ -54,7 +54,7 @@ export const metadata: Metadata = {
     creator: "@oracle_fun",
     title: "ORACLE | Call the Market on Solana",
     description:
-      "Call the market. Play the move. Run an agent. Tweet the trade. Live on Solana Devnet.",
+      "Call the market. Play the move. Run an agent. Tweet the trade. Live on Solana Mainnet.",
     images: ["/api/og"],
   },
 };

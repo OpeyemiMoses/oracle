@@ -96,7 +96,7 @@ export default function AgentsPage() {
   // 4-Stage Builder state
   const [name, setName] = useState("Solana Catalyst Divergence Bot");
   const [description, setDescription] = useState(
-    "Scans active PREDICT Devnet markets for probability mispricings vs cited news catalysts.",
+    "Scans active PREDICT Mainnet markets for probability mispricings vs cited news catalysts.",
   );
   const [strategyType, setStrategyType] = useState("PROBABILITY_DIVERGENCE");
   const [approvalMode, setApprovalMode] = useState("PAPER");
@@ -200,7 +200,7 @@ export default function AgentsPage() {
   const handleRunTestRead = async () => {
     const targetAddr = selectedMarketAddress || markets[0]?.address;
     if (!targetAddr) {
-      setStatusMsg("No active PREDICT Devnet market loaded yet.");
+      setStatusMsg("No active PREDICT Mainnet market loaded yet.");
       return;
     }
     setTestReading(true);
@@ -305,7 +305,7 @@ export default function AgentsPage() {
       const body = await resp.json();
       if (!resp.ok) throw new Error(body?.error?.message ?? "Copy consent failed");
       setStatusMsg(
-        `Copy consent active: ${copyBudget} mUSDC budget, ${copyPerTrade} mUSDC max/trade, ${copyDays}d expiry.`,
+        `Copy consent active: ${copyBudget} USDC budget, ${copyPerTrade} USDC max/trade, ${copyDays}d expiry.`,
       );
       setCopyStrategyId(null);
       await loadAll();
@@ -333,7 +333,7 @@ export default function AgentsPage() {
         direction: "usdcToYes",
         tradeSizeUsdc: sizeUsdc,
         slippageBps: 100,
-        reasoningSummary: `Policy engine test proposal (${sizeUsdc} mUSDC) on ${targetMarket.title}`,
+        reasoningSummary: `Policy engine test proposal (${sizeUsdc} USDC) on ${targetMarket.title}`,
       }),
     });
     const body = await resp.json();
@@ -353,19 +353,19 @@ export default function AgentsPage() {
 
   /**
    * Autonomous Capped Execution via Armed Buying Key:
-   * Live Groq Read -> Buying Key Cap Check -> Server Policy Gate -> Real PREDICT Devnet Swap -> Solscan Proof
+   * Live Groq Read -> Buying Key Cap Check -> Server Policy Gate -> Real PREDICT Mainnet Swap -> Solscan Proof
    */
   const handleRunLiveCappedTrade = async (ag: AgentRecord) => {
     if (!tapSession?.armed) {
       setBuyingKeyModalOpen(true);
-      toast("Arm your Limited Buying Key first to let this agent sign Devnet swaps.", {
+      toast("Arm your Limited Buying Key first to let this agent sign Mainnet swaps.", {
         title: "Buying Key Required",
         tone: "info",
       });
       return;
     }
     if (!activePublicKey) {
-      toast("Connect your Solana Devnet wallet first.", { title: "Wallet Required", tone: "error" });
+      toast("Connect your Solana Mainnet wallet first.", { title: "Wallet Required", tone: "error" });
       return;
     }
     const targetMarket = markets[0];
@@ -418,7 +418,7 @@ export default function AgentsPage() {
         return;
       }
 
-      // 3. Prepare, sign & reconcile real PREDICT Devnet swap
+      // 3. Prepare, sign & reconcile real PREDICT Mainnet swap
       const bundle = await oracleApi.prepareTrade({
         marketAddress: targetMarket.address,
         direction: side,
@@ -438,11 +438,11 @@ export default function AgentsPage() {
       setPendingTx({
         signature: sig,
         status: rec.status,
-        label: `Agent "${ag.name}" executed ${tradeSize} mUSDC on Devnet`,
+        label: `Agent "${ag.name}" executed ${tradeSize} USDC on Mainnet`,
         explorerUrl: rec.explorerUrl,
       });
-      toast(`Agent executed ${tradeSize} mUSDC swap (${rec.status})`, {
-        title: "Live Devnet Execution",
+      toast(`Agent executed ${tradeSize} USDC swap (${rec.status})`, {
+        title: "Live Mainnet Execution",
         tone: "success",
       });
       await loadAll();
@@ -512,7 +512,7 @@ export default function AgentsPage() {
               [
                 { n: 1, title: "1. Identity", sub: "Name & thesis" },
                 { n: 2, title: "2. Behavior", sub: "Risk & edge limits" },
-                { n: 3, title: "3. Live Test Read", sub: "Groq vs Devnet odds" },
+                { n: 3, title: "3. Live Test Read", sub: "Groq vs Mainnet odds" },
                 { n: 4, title: "4. Publish / Deploy", sub: "Bounded or Public" },
               ] as const
             ).map((s) => {
@@ -623,7 +623,7 @@ export default function AgentsPage() {
                         />
                       </div>
                       <div>
-                        <label className="block text-[#5C615B] mb-1">Max Trade Size (mUSDC)</label>
+                        <label className="block text-[#5C615B] mb-1">Max Trade Size (USDC)</label>
                         <input
                           type="number"
                           value={maxTradeSize}
@@ -632,7 +632,7 @@ export default function AgentsPage() {
                         />
                       </div>
                       <div>
-                        <label className="block text-[#5C615B] mb-1">Max Total Exposure (mUSDC)</label>
+                        <label className="block text-[#5C615B] mb-1">Max Total Exposure (USDC)</label>
                         <input
                           type="number"
                           value={maxExposure}
@@ -641,7 +641,7 @@ export default function AgentsPage() {
                         />
                       </div>
                       <div>
-                        <label className="block text-[#5C615B] mb-1">Daily Loss Limit (mUSDC)</label>
+                        <label className="block text-[#5C615B] mb-1">Daily Loss Limit (USDC)</label>
                         <input
                           type="number"
                           value={dailyLossLimit}
@@ -659,7 +659,7 @@ export default function AgentsPage() {
                         </div>
                         <div className="text-[11.5px] text-[#5C615B]">
                           {tapSession?.armed
-                            ? `Armed: up to ${tapSession.perTapCapUsdc} mUSDC/trade · ${tapSession.dailyCapUsdc} mUSDC/day · expires ${new Date(tapSession.expiresAt).toLocaleTimeString()}`
+                            ? `Armed: up to ${tapSession.perTapCapUsdc} USDC/trade · ${tapSession.dailyCapUsdc} USDC/day · expires ${new Date(tapSession.expiresAt).toLocaleTimeString()}`
                             : "Optional: authorize a capped browser key so your agent can execute within your limits without holding your main wallet."}
                         </div>
                       </div>
@@ -695,7 +695,7 @@ export default function AgentsPage() {
                             Stage 3 · Live Model Test Read
                           </h2>
                           <p className="text-xs text-[#5C615B]">
-                            Run your strategy live against an active PREDICT Devnet market. Choosing{" "}
+                            Run your strategy live against an active PREDICT Mainnet market. Choosing{" "}
                             <span className="font-mono font-semibold text-[#0A0B0A]">HOLD</span> when edge is
                             below {minEdgeBps} bps is a valid risk-managed output.
                           </p>
@@ -753,7 +753,7 @@ export default function AgentsPage() {
 
                         <div className="grid grid-cols-2 gap-3 text-xs font-mono">
                           <div className="p-3 rounded-xl bg-[#181B18] border border-[#F5F4EE]/10">
-                            <div className="text-[#F5F4EE]/55">Devnet Market YES</div>
+                            <div className="text-[#F5F4EE]/55">Mainnet Market YES</div>
                             <div className="text-lg font-semibold text-[#F5F4EE] mt-0.5">
                               {(testRead.marketYesPrice * 100).toFixed(2)}%
                             </div>
@@ -791,7 +791,7 @@ export default function AgentsPage() {
                       <div>
                         <div className="text-[#7B807A]">Caps</div>
                         <div className="text-[#0A0B0A] mt-0.5">
-                          {maxTradeSize} / {maxExposure} mUSDC
+                          {maxTradeSize} / {maxExposure} USDC
                         </div>
                       </div>
                       <div>
@@ -852,7 +852,7 @@ export default function AgentsPage() {
         <div className="space-y-4">
           <DisclosureBanner title="Separate Follower Copy Consent" tone="info">
             Subscribing to a published strategy never grants unrestricted wallet access. Each
-            follower sets their own total mUSDC budget, per-trade cap, and expiry, and can revoke
+            follower sets their own total USDC budget, per-trade cap, and expiry, and can revoke
             immediately in one click.
           </DisclosureBanner>
 
@@ -893,7 +893,7 @@ export default function AgentsPage() {
                             <div className="text-[11px] font-mono text-[#7B807A] mt-0.5">
                               {st.configuration?.strategyType ?? "CUSTOM"} · Min Edge{" "}
                               {st.configuration?.minEdgeBps ?? 250} bps · Ref Size{" "}
-                              {st.configuration?.maxTradeSize ?? 10} mUSDC
+                              {st.configuration?.maxTradeSize ?? 10} USDC
                             </div>
                           </div>
                           <StatusBadge
@@ -910,8 +910,8 @@ export default function AgentsPage() {
                       <div className="space-y-3">
                         {activeSub && (
                           <div className="text-[11px] font-mono text-[#146C43] bg-[#7BCB45]/12 border border-[#146C43]/25 rounded-xl px-3 py-2">
-                            Active Consent: {activeSub.riskLimits?.totalBudgetUsdc ?? 25} mUSDC
-                            budget · {activeSub.riskLimits?.perTradeCapUsdc ?? 5} mUSDC/trade
+                            Active Consent: {activeSub.riskLimits?.totalBudgetUsdc ?? 25} USDC
+                            budget · {activeSub.riskLimits?.perTradeCapUsdc ?? 5} USDC/trade
                           </div>
                         )}
 
@@ -920,7 +920,7 @@ export default function AgentsPage() {
                             <div className="grid grid-cols-3 gap-2">
                               <div>
                                 <label className="block text-[10.5px] text-[#5C615B] mb-1">
-                                  Budget (mUSDC)
+                                  Budget (USDC)
                                 </label>
                                 <input
                                   type="number"
@@ -1071,7 +1071,7 @@ export default function AgentsPage() {
                             onClick={() => handleTestProposal(ag.id, 5)}
                             className="px-3 py-1.5 rounded-full bg-[#0A0B0A] text-[#F5F4EE] font-medium"
                           >
-                            Paper Test (5 mUSDC)
+                            Paper Test (5 USDC)
                           </button>
                           <button
                             type="button"
@@ -1193,7 +1193,7 @@ export default function AgentsPage() {
                     )}
                     {Boolean(memoryData.strategy.configuration?.maxTradeSize) && (
                       <span className="px-2.5 py-1 rounded-full bg-[#F5F4EE] text-[#0A0B0A]">
-                        Ref Size {String(memoryData.strategy.configuration.maxTradeSize)} mUSDC
+                        Ref Size {String(memoryData.strategy.configuration.maxTradeSize)} USDC
                       </span>
                     )}
                   </div>
@@ -1277,12 +1277,12 @@ export default function AgentsPage() {
                             )}
                             {m.execution?.signature && (
                               <a
-                                href={`https://solscan.io/tx/${m.execution.signature}?cluster=devnet`}
+                                href={`https://solscan.io/tx/${m.execution.signature}`}
                                 target="_blank"
                                 rel="noreferrer"
                                 className="inline-block text-[10.5px] text-[#A3E635] underline"
                               >
-                                Executed on Devnet: {m.execution.signature.slice(0, 14)}... ↗
+                                Executed on Mainnet: {m.execution.signature.slice(0, 14)}... ↗
                               </a>
                             )}
                           </div>

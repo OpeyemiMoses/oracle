@@ -12,7 +12,7 @@ import { AssetIcon } from "@/components/AssetIcon";
 import { SenseiDrawer } from "@/components/SenseiDrawer";
 
 /**
- * The Reel (/reels): Short-form vertical swipe feed of live PREDICT Devnet markets.
+ * The Reel (/reels): Short-form vertical swipe feed of live PREDICT Mainnet markets.
  * One live market per card, keyboard Up/Down navigation, 1-tap YES/NO trade,
  * and contextual Oracle Intelligence drawer right over the active card.
  */
@@ -59,10 +59,10 @@ export default function ReelsPage() {
       });
       setPendingTx({
         status: "SIGNING",
-        label: `Reel 5 mUSDC ${direction === "usdcToYes" ? "YES" : "NO"} · ${current.title.slice(0, 28)}`,
+        label: `Reel 5 USDC ${direction === "usdcToYes" ? "YES" : "NO"} · ${current.title.slice(0, 28)}`,
       });
       const sig = await signAndSendPreparedTx(bundle.transactionBase64);
-      setPendingTx({ signature: sig, status: "PENDING", label: "Verifying Reel call on Devnet..." });
+      setPendingTx({ signature: sig, status: "PENDING", label: "Verifying Reel call on Mainnet..." });
       const rec = await oracleApi.reconcileTransaction({
         signature: sig,
         walletPublicKey: activePublicKey,
@@ -93,7 +93,7 @@ export default function ReelsPage() {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-2xl font-semibold tracking-[-0.03em] text-[#0A0B0A]">The Reel</h1>
-            <StatusBadge status="TESTNET" label="LIVE SWIPE FEED" />
+            <StatusBadge status="LIVE" label="LIVE SWIPE FEED" />
           </div>
           <p className="text-xs font-mono text-[#5C615B]">
             Card {markets.length ? index + 1 : 0} of {markets.length} · Use ↑ / ↓ keys or buttons
@@ -182,7 +182,7 @@ export default function ReelsPage() {
               </div>
 
               <div className="flex justify-between text-xs font-mono text-[#5C615B]">
-                <span>Pool: {(Number(current.liquidityMicro) / 1_000_000).toFixed(2)} mUSDC</span>
+                <span>Pool: {(Number(current.liquidityMicro) / 1_000_000).toFixed(2)} USDC</span>
                 <Link href={`/markets/${current.address}`} className="underline text-[#0A0B0A]">
                   Full Market Detail →
                 </Link>
@@ -199,7 +199,7 @@ export default function ReelsPage() {
                     onClick={() => handleTap("usdcToYes")}
                     className="py-3 rounded-full text-sm font-semibold bg-[#7BCB45] text-[#0A0B0A] hover:bg-[#A3E635] transition-colors disabled:opacity-40"
                   >
-                    {busySide === "usdcToYes" ? "Signing..." : "Buy 5 mUSDC YES"}
+                    {busySide === "usdcToYes" ? "Signing..." : "Buy 5 USDC YES"}
                   </button>
                   <button
                     type="button"
@@ -207,12 +207,12 @@ export default function ReelsPage() {
                     onClick={() => handleTap("usdcToNo")}
                     className="py-3 rounded-full text-sm font-semibold bg-[#F16B70] text-white hover:opacity-90 transition-opacity disabled:opacity-40"
                   >
-                    {busySide === "usdcToNo" ? "Signing..." : "Buy 5 mUSDC NO"}
+                    {busySide === "usdcToNo" ? "Signing..." : "Buy 5 USDC NO"}
                   </button>
                 </div>
               ) : (
                 <p className="text-xs text-center text-[#5C615B]">
-                  Connect a Solana Devnet wallet in the header to 1-tap trade.
+                  Connect a Solana Mainnet wallet in the header to 1-tap trade.
                 </p>
               )}
             </div>

@@ -164,9 +164,9 @@ export default function GamesPage() {
       setPendingTx({
         signature: sig,
         status: "PENDING",
-        label: `Commit 5 mUSDC ${side.toUpperCase()} to Duel`,
+        label: `Commit 5 USDC ${side.toUpperCase()} to Duel`,
       });
-      toast(`Committed 5 mUSDC ${side.toUpperCase()}`, { title: "Duel", tone: "success" });
+      toast(`Committed 5 USDC ${side.toUpperCase()}`, { title: "Duel", tone: "success" });
     } catch (err) {
       toast(err instanceof Error ? err.message : "Commit failed", {
         title: "Duel",
@@ -335,7 +335,7 @@ export default function GamesPage() {
               <form onSubmit={handleCreateDuel} className="flex flex-wrap items-end gap-3">
                 <div className="flex-1 min-w-[240px]">
                   <label className="block text-xs text-[#5C615B] mb-1">
-                    Create On-Chain PREDICT Duel (Devnet mUSDC)
+                    Create On-Chain PREDICT Duel (Mainnet USDC)
                   </label>
                   <input
                     maxLength={64}
@@ -406,8 +406,8 @@ export default function GamesPage() {
                         </div>
                         <div className="text-base font-semibold text-[#0A0B0A]">{v.name}</div>
                         <div className="text-xs font-mono text-[#5C615B]">
-                          YES: {(Number(v.yesTotalMicro) / 1_000_000).toFixed(2)} mUSDC · NO:{" "}
-                          {(Number(v.noTotalMicro) / 1_000_000).toFixed(2)} mUSDC
+                          YES: {(Number(v.yesTotalMicro) / 1_000_000).toFixed(2)} USDC · NO:{" "}
+                          {(Number(v.noTotalMicro) / 1_000_000).toFixed(2)} USDC
                         </div>
                       </div>
                     }

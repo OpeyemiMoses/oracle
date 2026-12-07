@@ -24,7 +24,7 @@ export const CreateAgentInputSchema = z.object({
   strategyType: AgentStrategyTypeSchema,
   venue: z.enum(["predict", "perps", "both"]).default("predict"),
   marketAllowlist: z.array(z.string().trim().min(1)).default([]),
-  tokenAllowlist: z.array(z.string().trim().min(1)).default(["mUSDC"]),
+  tokenAllowlist: z.array(z.string().trim().min(1)).default(["USDC"]),
   maxTradeSize: z.coerce.number().positive().max(100_000).default(10),
   maxExposure: z.coerce.number().positive().max(500_000).default(50),
   dailyLossLimit: z.coerce.number().positive().max(100_000).default(20),

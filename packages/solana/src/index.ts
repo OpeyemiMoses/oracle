@@ -1,12 +1,14 @@
 import {
+  ComputeBudgetProgram,
   Connection,
   Keypair,
   PublicKey,
   SystemProgram,
   Transaction,
+  TransactionInstruction,
   type Commitment,
 } from "@solana/web3.js";
-export { Keypair, Transaction };
+export { ComputeBudgetProgram, Keypair, PublicKey, Transaction, TransactionInstruction };
 import {
   createAssociatedTokenAccountIdempotentInstruction,
   createTransferInstruction,
@@ -14,18 +16,19 @@ import {
 } from "@solana/spl-token";
 import type { SolanaNetwork } from "@oracle/validation";
 
-export const DEFAULT_DEVNET_RPC = "https://api.devnet.solana.com";
+export const DEFAULT_MAINNET_RPC = "https://api.mainnet-beta.solana.com";
+export const DEFAULT_DEVNET_RPC = DEFAULT_MAINNET_RPC;
 
 export function getSolanaNetwork(): SolanaNetwork {
-  const raw = process.env.SOLANA_NETWORK ?? process.env.NEXT_PUBLIC_SOLANA_NETWORK ?? "devnet";
+  const raw = process.env.SOLANA_NETWORK ?? process.env.NEXT_PUBLIC_SOLANA_NETWORK ?? "mainnet-beta";
   if (raw === "mainnet-beta" || raw === "devnet" || raw === "testnet" || raw === "localnet") {
     return raw;
   }
-  return "devnet";
+  return "mainnet-beta";
 }
 
 export function getSolanaRpcUrl(): string {
-  return process.env.SOLANA_RPC_URL ?? process.env.NEXT_PUBLIC_SOLANA_RPC_URL ?? DEFAULT_DEVNET_RPC;
+  return process.env.SOLANA_RPC_URL ?? process.env.NEXT_PUBLIC_SOLANA_RPC_URL ?? DEFAULT_MAINNET_RPC;
 }
 
 export function createSolanaConnection(
