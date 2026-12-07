@@ -9,6 +9,7 @@ import {
   getExplorerUrl,
   getWalletBalances,
   reconcileSignature,
+  sweepBuyingKeyToOwner,
 } from "@oracle/solana";
 import type { PredictPmAmmProvider } from "@oracle/protocol-predict";
 
@@ -1002,7 +1003,75 @@ export function registerXRoutes(
     return reply.send({ ok: true, signature, explorerUrl, status: rec.status });
   });
 
-  // 7. Execute Autonomous Tweet Command using Linked Buying Key
+  // 7. Withdraw mUSDC + Excess SOL from Linked X Buying Key Back to Verified Owner Wallet
+  app.post("/api/v1/x/withdraw-to-owner", async (req, reply) => {
+    const input = z
+      .object({
+        ownerWallet: z.string().trim().min(32).max(64),
+        handle: z.string().trim().min(2).max(40),
+      })
+      .parse(req.body ?? {});
+
+    const binding = await getLatestXBinding(input.handle);
+    if (!binding || binding.revoked) {
+      return reply.status(404).send({
+        error: { code: "BINDING_NOT_FOUND", message: "No active linked Buying Key for this X handle." },
+      });
+    }
+    if (binding.ownerWallet !== input.ownerWallet) {
+      return reply.status(403).send({
+        error: {
+          code: "FORBIDDEN",
+          message: "Only the wallet that linked this X handle can withdraw funds from its Buying Key.",
+        },
+      });
+    }
+
+    const kp = Keypair.fromSecretKey(decryptSecretKey(binding.encryptedSecret));
+    const conn = createSolanaConnection();
+    const res = await sweepBuyingKeyToOwner({
+      connection: conn,
+      buyingKeypair: kp,
+      ownerWalletAddress: input.ownerWallet,
+      collateralMintAddress: predictProvider.collateralMint.toBase58(),
+      collateralDecimals: predictProvider.collateralDecimals,
+    });
+    const rec = await reconcileSignature(conn, res.signature, "devnet");
+    const explorerUrl = getExplorerUrl(res.signature, "tx", "devnet");
+
+    await prisma.transaction
+      .upsert({
+        where: { network_signature: { network: "devnet", signature: res.signature } },
+        create: {
+          walletAddress: kp.publicKey.toBase58(),
+          network: "devnet",
+          actionType: "X_KEY_WITHDRAW",
+          signature: res.signature,
+          status: rec.status,
+          metadata: {
+            source: "X_KEY_WITHDRAW",
+            ownerWallet: input.ownerWallet,
+            senderHandle: binding.handle,
+            sweptCollateralHuman: res.sweptCollateralHuman,
+            sweptSolHuman: res.sweptSolHuman,
+            explorerUrl,
+          },
+        },
+        update: { status: rec.status },
+      })
+      .catch(() => {});
+
+    return reply.send({
+      ok: true,
+      signature: res.signature,
+      explorerUrl,
+      status: rec.status,
+      sweptCollateralHuman: res.sweptCollateralHuman,
+      sweptSolHuman: res.sweptSolHuman,
+    });
+  });
+
+  // 8. Execute Autonomous Tweet Command using Linked Buying Key
   app.post("/api/v1/x/execute-tweet", async (req, reply) => {
     const input = z
       .object({

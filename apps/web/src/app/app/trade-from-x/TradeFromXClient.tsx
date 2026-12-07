@@ -64,6 +64,7 @@ function TradeFromXInner() {
   const [dailyCap, setDailyCap] = useState("25");
   const [linking, setLinking] = useState(false);
   const [fundingKey, setFundingKey] = useState(false);
+  const [withdrawingKey, setWithdrawingKey] = useState(false);
   const [copiedKey, setCopiedKey] = useState(false);
   const [linkedInfo, setLinkedInfo] = useState<LinkedHandleState | null>(null);
 
@@ -172,6 +173,35 @@ function TradeFromXInner() {
       });
     } finally {
       setFundingKey(false);
+    }
+  };
+
+  const handleWithdrawToMain = async () => {
+    if (!activePublicKey || !linkedInfo?.handle) return;
+    setWithdrawingKey(true);
+    try {
+      const resp = await fetch("/api/v1/x/withdraw-to-owner", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          ownerWallet: activePublicKey,
+          handle: linkedInfo.handle,
+        }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data?.error?.message ?? "Withdraw failed");
+      toast(
+        `Withdrew ${data.sweptCollateralHuman} mUSDC + ${data.sweptSolHuman} SOL to your main wallet!`,
+        { title: "Withdrawn", tone: "success" },
+      );
+      await checkLinkedForWallet(activePublicKey);
+    } catch (err) {
+      toast(err instanceof Error ? err.message : "Withdraw failed", {
+        title: "Withdraw",
+        tone: "error",
+      });
+    } finally {
+      setWithdrawingKey(false);
     }
   };
 
@@ -478,7 +508,7 @@ function TradeFromXInner() {
                     · Cap: {linkedInfo.perTradeCapUsdc} mUSDC/tweet · {linkedInfo.dailyCapUsdc} mUSDC/day
                   </div>
                 </div>
-                <div className="flex items-center gap-4">
+                <div className="flex flex-wrap items-center gap-4">
                   <button
                     type="button"
                     disabled={fundingKey}
@@ -486,6 +516,14 @@ function TradeFromXInner() {
                     className="oracle-btn-secondary text-xs font-mono text-[#0B7A70]"
                   >
                     {fundingKey ? "Funding..." : "Fund Buying Key (Faucet) →"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={withdrawingKey || !activePublicKey}
+                    onClick={handleWithdrawToMain}
+                    className="oracle-btn-secondary text-xs font-mono text-[#146C43]"
+                  >
+                    {withdrawingKey ? "Withdrawing..." : "Withdraw to Main Wallet"}
                   </button>
                   <button
                     type="button"

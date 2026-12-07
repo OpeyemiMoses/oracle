@@ -201,36 +201,6 @@ export default function ActivityPage() {
         }
         bottom={<div className="text-xs font-mono text-[#5C615B]">Authoritative Solana signature ledger</div>}
       />
-
-      <ReceiptCard
-        top={
-          <div>
-            <h2 className="text-sm font-semibold text-[#0A0B0A] mb-3">
-              Security &amp; Action Audit Log
-            </h2>
-            {loading ? (
-              <TableSkeleton rows={3} cols={2} />
-            ) : !data || data.auditLogs.length === 0 ? (
-              <p className="text-xs text-[#5C615B]">No audit events recorded yet.</p>
-            ) : (
-              <div className="space-y-2 text-xs font-mono">
-                {data.auditLogs.slice(0, 15).map((a) => (
-                  <div
-                    key={a.id}
-                    className="flex flex-wrap justify-between gap-2 p-2.5 rounded-xl bg-[#F5F4EE] border border-[#0A0B0A]/8"
-                  >
-                    <span className="text-[#0A0B0A]">
-                      {a.action} · {a.resourceType} ({a.actorType})
-                    </span>
-                    <span className="text-[#7B807A]">{new Date(a.createdAt).toLocaleString()}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        }
-        bottom={<div className="text-xs font-mono text-[#5C615B]">Append-only PostgreSQL AuditLog</div>}
-      />
     </div>
   );
 }

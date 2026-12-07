@@ -1,6 +1,17 @@
-import { Connection, Keypair, PublicKey, Transaction, type Commitment } from "@solana/web3.js";
+import {
+  Connection,
+  Keypair,
+  PublicKey,
+  SystemProgram,
+  Transaction,
+  type Commitment,
+} from "@solana/web3.js";
 export { Keypair, Transaction };
-import { getAssociatedTokenAddressSync } from "@solana/spl-token";
+import {
+  createAssociatedTokenAccountIdempotentInstruction,
+  createTransferInstruction,
+  getAssociatedTokenAddressSync,
+} from "@solana/spl-token";
 import type { SolanaNetwork } from "@oracle/validation";
 
 export const DEFAULT_DEVNET_RPC = "https://api.devnet.solana.com";
@@ -244,5 +255,83 @@ export async function reconcileSignature(
     error: null,
     explorerUrl,
     checkedAt,
+  };
+}
+
+/**
+ * Sweeps all SPL collateral (mUSDC) and excess SOL (leaving a 0.005 SOL gas reserve)
+ * from a linked Buying Key directly back to its verified owner wallet in one atomic tx.
+ */
+export async function sweepBuyingKeyToOwner(args: {
+  connection: Connection;
+  buyingKeypair: Keypair;
+  ownerWalletAddress: string;
+  collateralMintAddress: string;
+  collateralDecimals?: number;
+}): Promise<{
+  signature: string;
+  sweptCollateralMicro: string;
+  sweptCollateralHuman: string;
+  sweptSolLamports: number;
+  sweptSolHuman: string;
+}> {
+  const { connection, buyingKeypair, ownerWalletAddress, collateralMintAddress } = args;
+  const decimals = args.collateralDecimals ?? 6;
+  const ownerPubkey = new PublicKey(ownerWalletAddress);
+  const mintPubkey = new PublicKey(collateralMintAddress);
+  const sourceAta = getAssociatedTokenAddressSync(mintPubkey, buyingKeypair.publicKey);
+  const destAta = getAssociatedTokenAddressSync(mintPubkey, ownerPubkey);
+
+  const [lamports, tokenBalResp] = await Promise.all([
+    connection.getBalance(buyingKeypair.publicKey, "confirmed"),
+    connection.getTokenAccountBalance(sourceAta, "confirmed").catch(() => null),
+  ]);
+
+  const tokenAmountBigInt = BigInt(tokenBalResp?.value?.amount ?? "0");
+  // Leave 0.005 SOL (5,000,000 lamports) so the Buying Key stays rent/gas-viable if reused
+  const reserveLamports = 5_000_000;
+  const excessLamports = Math.max(0, lamports - reserveLamports);
+
+  if (tokenAmountBigInt === 0n && excessLamports === 0) {
+    throw new Error("Buying Key has no withdrawable mUSDC or excess SOL (above 0.005 SOL gas reserve).");
+  }
+
+  const tx = new Transaction();
+  if (tokenAmountBigInt > 0n) {
+    tx.add(
+      createAssociatedTokenAccountIdempotentInstruction(
+        buyingKeypair.publicKey,
+        destAta,
+        ownerPubkey,
+        mintPubkey,
+      ),
+    );
+    tx.add(
+      createTransferInstruction(sourceAta, destAta, buyingKeypair.publicKey, tokenAmountBigInt),
+    );
+  }
+  if (excessLamports > 0) {
+    tx.add(
+      SystemProgram.transfer({
+        fromPubkey: buyingKeypair.publicKey,
+        toPubkey: ownerPubkey,
+        lamports: excessLamports,
+      }),
+    );
+  }
+
+  const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash("confirmed");
+  tx.recentBlockhash = blockhash;
+  tx.lastValidBlockHeight = lastValidBlockHeight;
+  tx.feePayer = buyingKeypair.publicKey;
+  tx.partialSign(buyingKeypair);
+
+  const signature = await connection.sendRawTransaction(tx.serialize(), { skipPreflight: false });
+  return {
+    signature,
+    sweptCollateralMicro: tokenAmountBigInt.toString(),
+    sweptCollateralHuman: (Number(tokenAmountBigInt) / 10 ** decimals).toFixed(2),
+    sweptSolLamports: excessLamports,
+    sweptSolHuman: (excessLamports / 1_000_000_000).toFixed(4),
   };
 }
