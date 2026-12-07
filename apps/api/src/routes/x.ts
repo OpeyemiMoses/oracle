@@ -598,14 +598,20 @@ async function refreshOAuth2AccessToken(): Promise<string | null> {
 }
 
 function fitTweetText(raw: string): string {
-  // X counts every URL as 23 chars via t.co shortening, so never truncate the trailing URL.
-  const urlMatch = raw.match(/(https?:\/\/\S+)$/);
-  const url = urlMatch?.[1];
-  if (!url) return raw.slice(0, 280);
-  const prose = raw.slice(0, raw.length - url.length).trimEnd();
-  const maxProse = 280 - 24; // 1 space + 23-char t.co URL
-  const trimmedProse = prose.length > maxProse ? `${prose.slice(0, maxProse - 1)}…` : prose;
-  return `${trimmedProse} ${url}`;
+  // X counts every URL as 23 chars via t.co shortening, so never truncate URLs.
+  const urls = raw.match(/https?:\/\/\S+/g) ?? [];
+  if (urls.length === 0) return raw.slice(0, 280);
+  const nonUrlChars = raw.replace(/https?:\/\/\S+/g, "").length;
+  const effectiveLen = nonUrlChars + urls.length * 23;
+  if (effectiveLen <= 280) return raw;
+  // Trim only the first line (prose) if over 280 effective chars
+  const lines = raw.split("\n");
+  const excess = effectiveLen - 280;
+  if (lines[0] && lines[0].length > excess + 4) {
+    lines[0] = `${lines[0].slice(0, lines[0].length - excess - 1)}…`;
+    return lines.join("\n");
+  }
+  return raw;
 }
 
 async function postXReply(replyToTweetId: string, text: string): Promise<{ id?: string; error?: string }> {
@@ -792,11 +798,15 @@ export function registerXRoutes(
                   tx: autoExec.signature,
                 }).toString()}`
             : deepLink;
+        const solscanUrl =
+          autoExec.executed && autoExec.signature
+            ? autoExec.explorerUrl ?? `https://solscan.io/tx/${autoExec.signature}?cluster=devnet`
+            : null;
         const replyText =
           autoExec.executed && autoExec.signature
             ? isCreate
-              ? `Market created on Solana Devnet: "${autoExec.marketTitle}" (${autoExec.amountUsdc} mUSDC seed). Tx: ${autoExec.signature.slice(0, 14)}... ${receiptLink}`
-              : `Position filled: ${autoExec.amountUsdc} mUSDC ${autoExec.side} on "${autoExec.marketTitle}". Tx: ${autoExec.signature.slice(0, 14)}... ${receiptLink}`
+              ? `Market created on Solana Devnet: "${autoExec.marketTitle}" (${autoExec.amountUsdc} mUSDC seed)\nSolscan: ${solscanUrl}\nTrade: ${receiptLink}`
+              : `Position filled: ${autoExec.amountUsdc} mUSDC ${autoExec.side} on "${autoExec.marketTitle}"\nSolscan: ${solscanUrl}\nReceipt: ${receiptLink}`
             : `Review & sign your Solana Devnet order on ORACLE: ${deepLink}`;
         const sent = await postXReply(tweetId, replyText);
         replyId = sent.id;
@@ -931,11 +941,15 @@ export function registerXRoutes(
                     tx: autoExec.signature,
                   }).toString()}`
               : deepLink;
+          const solscanUrl =
+            autoExec.executed && autoExec.signature
+              ? autoExec.explorerUrl ?? `https://solscan.io/tx/${autoExec.signature}?cluster=devnet`
+              : null;
           const replyText =
             autoExec.executed && autoExec.signature
               ? isCreate
-                ? `Market created on Solana Devnet: "${autoExec.marketTitle}" (${autoExec.amountUsdc} mUSDC seed). Tx: ${autoExec.signature.slice(0, 14)}... ${receiptLink}`
-                : `Position filled: ${autoExec.amountUsdc} mUSDC ${autoExec.side} on "${autoExec.marketTitle}". Tx: ${autoExec.signature.slice(0, 14)}... ${receiptLink}`
+                ? `Market created on Solana Devnet: "${autoExec.marketTitle}" (${autoExec.amountUsdc} mUSDC seed)\nSolscan: ${solscanUrl}\nTrade: ${receiptLink}`
+                : `Position filled: ${autoExec.amountUsdc} mUSDC ${autoExec.side} on "${autoExec.marketTitle}"\nSolscan: ${solscanUrl}\nReceipt: ${receiptLink}`
               : `${autoExec.reason ?? "Review & sign your Solana Devnet order on ORACLE:"} ${deepLink}`;
           replyResult = await postXReply(tw.id, replyText);
         }
