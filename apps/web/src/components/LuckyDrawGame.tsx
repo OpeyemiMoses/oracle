@@ -11,8 +11,7 @@ import { useOracleWallet } from "./WalletProvider";
  * and lets the user choose whether to sign & place the actual Devnet order.
  */
 export function LuckyDrawGame() {
-  const { activePublicKey, isConnected, burnerEnabled, enableDevnetBurner, signAndSendPreparedTx } =
-    useOracleWallet();
+  const { activePublicKey, isConnected, signAndSendPreparedTx } = useOracleWallet();
 
   const [markets, setMarkets] = useState<PredictionMarketDTO[]>([]);
   const [stakeUsdc, setStakeUsdc] = useState("2");
@@ -26,6 +25,7 @@ export function LuckyDrawGame() {
   } | null>(null);
   const [placing, setPlacing] = useState(false);
   const [receiptMsg, setReceiptMsg] = useState<string | null>(null);
+  const [receiptSig, setReceiptSig] = useState<string | null>(null);
 
   useEffect(() => {
     oracleApi
@@ -90,7 +90,8 @@ export function LuckyDrawGame() {
         marketAddress: landed.market.address,
         actionType: "PREDICT_SWAP",
       });
-      setReceiptMsg(`Order ${rec.status} on Devnet (${sig.slice(0, 10)}…)`);
+      setReceiptSig(sig);
+      setReceiptMsg(`Order ${rec.status} on Devnet (${sig.slice(0, 10)}...)`);
     } catch (err) {
       setReceiptMsg(err instanceof Error ? err.message : "Order cancelled");
     } finally {
@@ -175,7 +176,21 @@ export function LuckyDrawGame() {
               {placing ? "Signing on Devnet..." : `Place ${landed.side} Order (${stakeUsdc} mUSDC)`}
             </button>
           )}
-          {receiptMsg && <div className="font-mono text-[#14F1D9]">{receiptMsg}</div>}
+          {receiptMsg && (
+            <div className="font-mono text-[#14F1D9] flex flex-wrap items-center gap-2">
+              <span>{receiptMsg}</span>
+              {receiptSig && (
+                <a
+                  href={`https://solscan.io/tx/${receiptSig}?cluster=devnet`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline text-[#A3E635]"
+                >
+                  View on Solscan ↗
+                </a>
+              )}
+            </div>
+          )}
         </div>
       )}
     </div>

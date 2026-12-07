@@ -177,7 +177,7 @@ export default function GamesPage() {
   const tabs: Array<{ id: GameTab; label: string }> = [
     { id: "candle-hop", label: "Candle Hop" },
     { id: "line-rider", label: "Line Rider" },
-    { id: "practice", label: "Practice Swipe" },
+    { id: "practice", label: "Swipe Trade" },
     { id: "lucky-draw", label: "Lucky Draw" },
     { id: "duels", label: "On-Chain Duels" },
   ];

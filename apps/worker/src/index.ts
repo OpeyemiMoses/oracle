@@ -71,27 +71,121 @@ txWorker.on("failed", (job, err) => {
 });
 
 // ---------------------------------------------------------------------------
-// 2. Strategy Runner Actor (evaluates published strategies & active followers)
+// 2. Strategy Runner Actor (evaluates published strategies via Groq test-read)
 // ---------------------------------------------------------------------------
+let strategyRotationIdx = 0;
+
 async function runStrategyRunnerTick() {
   try {
     const strategies = await prisma.strategy.findMany({
       where: { visibility: "PUBLIC" },
-      include: { subscriptions: { where: { status: "ACTIVE" } } },
-      take: 25,
+      include: {
+        subscriptions: { where: { status: "ACTIVE" } },
+      },
+      take: 12,
     });
     if (strategies.length === 0) return;
 
     const markets = await predictProvider
-      .listMarkets({ status: "ACTIVE", sort: "liquidity", limit: 3, offset: 0 })
+      .listMarkets({ status: "ACTIVE", sort: "liquidity", limit: 6, offset: 0 })
       .catch(() => null);
-    const topMarket = markets?.items[0];
-    if (!topMarket) return;
+    const activeMarkets = markets?.items ?? [];
+    if (activeMarkets.length === 0) return;
+
+    const apiUrl = process.env.API_URL?.replace(/\/$/, "");
+    const targetMarket = activeMarkets[strategyRotationIdx % activeMarkets.length]!;
+    strategyRotationIdx += 1;
 
     for (const st of strategies) {
-      if (st.subscriptions.length === 0) continue;
-      const cfg = (st.configuration ?? {}) as { strategyType?: string; minEdgeBps?: number };
-      const yesPct = (topMarket.outcomes[0].price * 100).toFixed(1);
+      const cfg = (st.configuration ?? {}) as {
+        strategyType?: string;
+        minEdgeBps?: number;
+        maxPositionUsdc?: number;
+      };
+      const strategyType = cfg.strategyType ?? "PROBABILITY_EDGE";
+      const minEdgeBps = typeof cfg.minEdgeBps === "number" ? cfg.minEdgeBps : 250;
+      const yesPct = (targetMarket.outcomes[0].price * 100).toFixed(1);
+
+      let decision: "BUY_YES" | "BUY_NO" | "HOLD" = "HOLD";
+      let edgeBps = 0;
+      let modelEstimateYes = targetMarket.outcomes[0].price;
+      let reasoning = "Scanned market odds; awaiting live Groq evaluation.";
+      let execution: { executed: boolean; signature?: string; reason?: string } | null = null;
+
+      if (apiUrl) {
+        try {
+          const readResp = await fetch(`${apiUrl}/api/v1/agents/test-read`, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({
+              marketAddress: targetMarket.address,
+              strategyType,
+              minEdgeBps,
+            }),
+          });
+          if (readResp.ok) {
+            const readData = (await readResp.json()) as {
+              decision: "BUY_YES" | "BUY_NO" | "HOLD";
+              edgeBps: number;
+              modelEstimateYes: number;
+              reasoning: string;
+            };
+            decision = readData.decision;
+            edgeBps = readData.edgeBps;
+            modelEstimateYes = readData.modelEstimateYes;
+            reasoning = readData.reasoning;
+          }
+        } catch {
+          // Keep graceful HOLD if Groq is temporarily rate-limited
+        }
+
+        // If model found actionable edge and owner has an active linked Buying Key, execute capped Devnet swap
+        if (decision !== "HOLD") {
+          const ownerWalletRow = await prisma.wallet.findFirst({
+            where: { userId: st.ownerUserId, isBurner: false },
+            orderBy: { connectedAt: "desc" },
+          });
+          const ownerPubkey = ownerWalletRow?.publicKey;
+          const bindingRow = ownerPubkey
+            ? await prisma.auditLog.findFirst({
+                where: { action: "X_HANDLE_BINDING", resourceType: "X_HANDLE" },
+                orderBy: { createdAt: "desc" },
+              })
+            : null;
+          const meta = bindingRow?.metadata as
+            | { ownerWallet?: string; handle?: string; revoked?: boolean; perTradeCapUsdc?: number }
+            | undefined;
+          if (meta && !meta.revoked && meta.handle && ownerPubkey && meta.ownerWallet === ownerPubkey) {
+            const side = decision === "BUY_YES" ? "yes" : "no";
+            const tradeSize = Math.min(meta.perTradeCapUsdc ?? 2, cfg.maxPositionUsdc ?? 2, 2);
+            try {
+              const execResp = await fetch(`${apiUrl}/api/v1/x/execute-tweet`, {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({
+                  senderHandle: meta.handle,
+                  commandText: `@oracle_fun buy ${tradeSize} ${side} on ${targetMarket.title}`,
+                }),
+              });
+              const execData = (await execResp.json().catch(() => ({}))) as {
+                executed?: boolean;
+                signature?: string;
+                reason?: string;
+              };
+              execution = {
+                executed: Boolean(execData.executed),
+                signature: execData.signature,
+                reason: execData.reason,
+              };
+            } catch (err) {
+              execution = {
+                executed: false,
+                reason: err instanceof Error ? err.message : "Execution call failed",
+              };
+            }
+          }
+        }
+      }
 
       await prisma.auditLog
         .create({
@@ -103,11 +197,16 @@ async function runStrategyRunnerTick() {
             resourceId: st.id,
             metadata: {
               strategyName: st.name,
-              strategyType: cfg.strategyType ?? "CUSTOM",
+              strategyType,
               activeFollowers: st.subscriptions.length,
-              scannedMarket: topMarket.title,
-              marketAddress: topMarket.address,
+              scannedMarket: targetMarket.title,
+              marketAddress: targetMarket.address,
               yesPct,
+              modelEstimateYesPct: (modelEstimateYes * 100).toFixed(1),
+              decision,
+              edgeBps,
+              reasoning: reasoning.slice(0, 280),
+              execution,
               checkedAt: new Date().toISOString(),
             },
           },
@@ -117,7 +216,7 @@ async function runStrategyRunnerTick() {
 
     logger.info("Strategy runner tick completed", {
       strategiesEvaluated: strategies.length,
-      topMarket: topMarket.title,
+      scannedMarket: targetMarket.title,
     });
   } catch (err) {
     logger.warn("Strategy runner tick error", {

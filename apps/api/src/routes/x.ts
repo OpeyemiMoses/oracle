@@ -97,26 +97,102 @@ async function executeAutonomousXCommand(args: {
 
   const isNo = /\b(no|down|short)\b/i.test(args.commandText);
   const direction = isNo ? "usdcToNo" : "usdcToYes";
-  const searchMatch = args.commandText.match(/\bon\s+(.+)$/i);
-  const searchQuery = searchMatch?.[1]?.trim() ?? "";
 
-  const list = await args.predictProvider.listMarkets({
-    search: searchQuery || undefined,
+  // Extract explicit "on <market query>" or remaining descriptive tokens
+  const onMatch = args.commandText.match(/\bon\s+(.+)$/i);
+  const rawQuery = (
+    onMatch?.[1] ??
+    args.commandText
+      .replace(/@[a-z0-9_]+/gi, " ")
+      .replace(/\b(buy|sell|bet|trade|long|short|yes|no|up|down|musdc|usdc)\b/gi, " ")
+      .replace(/\$?\d+(?:\.\d+)?/g, " ")
+  )
+    .replace(/\s+/g, " ")
+    .trim();
+
+  const pool = await args.predictProvider.listMarkets({
     status: "ACTIVE",
     sort: "liquidity",
-    limit: 1,
+    limit: 60,
     offset: 0,
   });
-  const market =
-    list.items[0] ??
-    (
-      await args.predictProvider.listMarkets({
-        status: "ACTIVE",
-        sort: "liquidity",
-        limit: 1,
-        offset: 0,
-      })
-    ).items[0];
+
+  const qLower = rawQuery.toLowerCase();
+  const assetPatterns: Array<{ key: string; re: RegExp }> = [
+    { key: "btc", re: /\b(btc|bitcoin)\b/i },
+    { key: "sol", re: /\b(sol|solana)\b/i },
+    { key: "eth", re: /\b(eth|ethereum)\b/i },
+    { key: "gold", re: /\b(gold|xau)\b/i },
+    { key: "fed", re: /\b(fed|fomc|rate|rates)\b/i },
+  ];
+  const requestedAssets = assetPatterns.filter((p) => p.re.test(qLower)).map((p) => p.key);
+  const priceTokens = Array.from(qLower.matchAll(/\$?(\d{2,6}(?:,\d{3})*(?:\.\d+)?)(k)?/gi)).map((m) => {
+    const base = Number((m[1] ?? "0").replace(/,/g, ""));
+    return m[2] ? base * 1000 : base;
+  });
+  const dateMatch = qLower.match(
+    /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\s+\d{1,2}\b|\b\d{4}-\d{2}-\d{2}\b/i,
+  );
+  const wantsSoonest = /\b(today|tonight|soon|next|15m|1h|now|nearest)\b/i.test(qLower);
+  const queryWords = qLower
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length >= 2 && !["on", "in", "by", "at", "above", "below"].includes(w));
+
+  const nowMs = Date.now();
+  const scored = pool.items
+    .map((m) => {
+      const titleLower = m.title.toLowerCase();
+      let score = 0;
+
+      if (qLower && titleLower.includes(qLower)) score += 100;
+
+      for (const a of requestedAssets) {
+        const pat = assetPatterns.find((p) => p.key === a);
+        if (pat && pat.re.test(titleLower)) score += 45;
+      }
+
+      if (priceTokens.length > 0) {
+        const titleNums = Array.from(titleLower.matchAll(/\$?(\d{2,6}(?:,\d{3})*(?:\.\d+)?)(k)?/gi)).map(
+          (nm) => {
+            const base = Number((nm[1] ?? "0").replace(/,/g, ""));
+            return nm[2] ? base * 1000 : base;
+          },
+        );
+        for (const pt of priceTokens) {
+          if (titleNums.some((tn) => Math.abs(tn - pt) / Math.max(1, pt) < 0.02)) {
+            score += 40;
+          }
+        }
+      }
+
+      if (dateMatch && titleLower.includes(dateMatch[0].toLowerCase())) {
+        score += 40;
+      }
+
+      for (const w of queryWords) {
+        if (titleLower.includes(w)) score += 10;
+      }
+
+      if (wantsSoonest && score > 0 && m.closeAt) {
+        const hoursLeft = Math.max(0.5, (new Date(m.closeAt).getTime() - nowMs) / 3_600_000);
+        score += Math.max(0, 30 - Math.min(30, Math.log2(hoursLeft + 1) * 4));
+      }
+
+      return { market: m, score };
+    })
+    .sort((a, b) => b.score - a.score);
+
+  let market = scored[0]?.market;
+  if (rawQuery.length > 0 && (!scored[0] || scored[0].score < 15)) {
+    const suggestions = pool.items
+      .slice(0, 2)
+      .map((m) => `"${m.title}"`)
+      .join(" or ");
+    return {
+      executed: false,
+      reason: `No active PREDICT Devnet market matched "${rawQuery}". Try: ${suggestions}`,
+    };
+  }
   if (!market) {
     return { executed: false, reason: "No active PREDICT Devnet market found." };
   }

@@ -405,8 +405,108 @@ export function registerPhase2Routes(
   });
 
   // -------------------------------------------------------------------------
-  // Earn / Liquidity & Market Creation (PREDICT pm-AMM)
+  // Earn / Liquidity & Market Creation (PREDICT pm-AMM + Live Solana DeFi APY)
   // -------------------------------------------------------------------------
+  let cachedSolanaYields: {
+    fetchedAt: number;
+    pools: Array<{
+      poolId: string;
+      project: string;
+      symbol: string;
+      tvlUsd: number;
+      apy: number;
+      apyBase: number | null;
+      apyReward: number | null;
+      stablecoin: boolean;
+      protocolUrl: string;
+    }>;
+  } | null = null;
+
+  const PROTOCOL_URLS: Record<string, string> = {
+    "kamino-lend": "https://app.kamino.finance/lending",
+    "kamino-liquidity": "https://app.kamino.finance/liquidity",
+    "marginfi-lending": "https://app.marginfi.com/",
+    "jito-liquid-staking": "https://www.jito.network/staking/",
+    "drift-staked-sol": "https://app.drift.trade/vaults",
+    drift: "https://app.drift.trade/earn/lend-borrow",
+    save: "https://save.finance/",
+    "raydium-amm": "https://raydium.io/liquidity-pools/",
+    "orca-dex": "https://www.orca.so/pools",
+    "meteora-dlmm": "https://app.meteora.ag/dlmm",
+  };
+
+  app.get("/api/v1/earn/solana-yields", async (_req, reply) => {
+    const now = Date.now();
+    if (cachedSolanaYields && now - cachedSolanaYields.fetchedAt < 5 * 60_000) {
+      return reply.send({
+        source: "DefiLlama Yields API (Solana Mainnet)",
+        observedAt: new Date(cachedSolanaYields.fetchedAt).toISOString(),
+        pools: cachedSolanaYields.pools,
+      });
+    }
+
+    try {
+      const resp = await fetch("https://yields.llama.fi/pools", {
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (!resp.ok) throw new Error(`DefiLlama HTTP ${resp.status}`);
+      const json = (await resp.json()) as {
+        data?: Array<{
+          pool: string;
+          chain: string;
+          project: string;
+          symbol: string;
+          tvlUsd: number;
+          apy: number | null;
+          apyBase: number | null;
+          apyReward: number | null;
+          stablecoin: boolean;
+        }>;
+      };
+
+      const allowedProjects = new Set(Object.keys(PROTOCOL_URLS));
+      const pools = (json.data ?? [])
+        .filter(
+          (p) =>
+            p.chain === "Solana" &&
+            allowedProjects.has(p.project) &&
+            typeof p.tvlUsd === "number" &&
+            p.tvlUsd >= 500_000 &&
+            typeof p.apy === "number" &&
+            p.apy > 0 &&
+            p.apy < 500,
+        )
+        .sort((a, b) => b.tvlUsd - a.tvlUsd)
+        .slice(0, 24)
+        .map((p) => ({
+          poolId: p.pool,
+          project: p.project,
+          symbol: p.symbol,
+          tvlUsd: Math.round(p.tvlUsd),
+          apy: Number(p.apy!.toFixed(2)),
+          apyBase: p.apyBase != null ? Number(p.apyBase.toFixed(2)) : null,
+          apyReward: p.apyReward != null ? Number(p.apyReward.toFixed(2)) : null,
+          stablecoin: Boolean(p.stablecoin),
+          protocolUrl: PROTOCOL_URLS[p.project] ?? "https://defillama.com/yields?chain=Solana",
+        }));
+
+      cachedSolanaYields = { fetchedAt: now, pools };
+      return reply.send({
+        source: "DefiLlama Yields API (Solana Mainnet)",
+        observedAt: new Date(now).toISOString(),
+        pools,
+      });
+    } catch (err) {
+      return reply.status(502).send({
+        error: {
+          code: "YIELDS_FEED_UNAVAILABLE",
+          message: err instanceof Error ? err.message : "Failed to fetch live Solana DeFi yields",
+        },
+        pools: [],
+      });
+    }
+  });
+
   app.get("/api/v1/earn/pools", async (_req, reply) => {
     const pools = await predictProvider.listLiquidityPools(24);
     return reply.send(pools);
@@ -1022,7 +1122,7 @@ export function registerPhase2Routes(
     });
     const agentIds = ownerAgents.map((a) => a.id);
 
-    const [decisions, recentReports] = await Promise.all([
+    const [decisions, recentReports, workerTicks] = await Promise.all([
       agentIds.length > 0
         ? prisma.agentProposal.findMany({
             where: { agentId: { in: agentIds } },
@@ -1034,6 +1134,16 @@ export function registerPhase2Routes(
         orderBy: { createdAt: "desc" },
         take: 5,
         select: { id: true, question: true, summary: true, createdAt: true },
+      }),
+      prisma.auditLog.findMany({
+        where: {
+          action: "STRATEGY_TICK",
+          resourceType: "STRATEGY",
+          resourceId: id,
+        },
+        orderBy: { createdAt: "desc" },
+        take: 15,
+        select: { id: true, metadata: true, createdAt: true },
       }),
     ]);
 
@@ -1048,9 +1158,10 @@ export function registerPhase2Routes(
       },
       ownerAgents,
       decisions,
+      workerTicks,
       recentReports,
       boundaryNote:
-        "Strategy memory records real model/policy decisions and gate outcomes. Past decisions are evidence to inspect — not guaranteed future returns.",
+        "Strategy memory records real model/policy decisions and worker evaluation ticks. Past decisions are evidence to inspect, not guaranteed future returns.",
     });
   });
 }

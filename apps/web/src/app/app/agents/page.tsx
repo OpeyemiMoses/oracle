@@ -142,6 +142,19 @@ export default function AgentsPage() {
       reasoningSummary: string;
       createdAt: string;
     }>;
+    workerTicks?: Array<{
+      id: string;
+      createdAt: string;
+      metadata: {
+        scannedMarket?: string;
+        yesPct?: string;
+        modelEstimateYesPct?: string;
+        decision?: string;
+        edgeBps?: number;
+        reasoning?: string;
+        execution?: { executed?: boolean; signature?: string; reason?: string } | null;
+      };
+    }>;
     recentReports: Array<{
       id: string;
       query: string;
@@ -1211,6 +1224,65 @@ export default function AgentsPage() {
                           <div className="text-[#F5F4EE]/85">{d.reasoningSummary}</div>
                         </div>
                       ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="rounded-2xl bg-[#111311] text-[#F5F4EE] p-4 space-y-2.5 text-xs">
+                  <div className="font-mono text-[10.5px] text-[#A3E635]">
+                    AUTONOMOUS WORKER EVALUATIONS ({memoryData.workerTicks?.length ?? 0} TICKS)
+                  </div>
+                  {!memoryData.workerTicks || memoryData.workerTicks.length === 0 ? (
+                    <p className="text-[#F5F4EE]/60">
+                      No autonomous worker ticks recorded yet. oracle-worker scans public strategies
+                      every 5 minutes.
+                    </p>
+                  ) : (
+                    <div className="space-y-2 font-mono">
+                      {memoryData.workerTicks.map((t) => {
+                        const m = t.metadata ?? {};
+                        const dec = m.decision ?? "HOLD";
+                        return (
+                          <div
+                            key={t.id}
+                            className="p-2.5 rounded-xl bg-[#181B18] border border-[#F5F4EE]/10 space-y-1"
+                          >
+                            <div className="flex flex-wrap justify-between gap-2 text-[10.5px]">
+                              <span
+                                className={
+                                  dec === "BUY_YES"
+                                    ? "text-[#A3E635]"
+                                    : dec === "BUY_NO"
+                                      ? "text-[#F16B70]"
+                                      : "text-[#14F1D9]"
+                                }
+                              >
+                                [{dec}] {m.scannedMarket ?? "Market"}
+                              </span>
+                              <span className="text-[#F5F4EE]/50">
+                                {new Date(t.createdAt).toLocaleString()}
+                              </span>
+                            </div>
+                            <div className="text-[11px] text-[#F5F4EE]/75">
+                              Market YES {m.yesPct ?? "--"}% · Model {m.modelEstimateYesPct ?? "--"}% ·
+                              Edge {m.edgeBps ?? 0} bps
+                            </div>
+                            {m.reasoning && (
+                              <div className="text-[11px] text-[#F5F4EE]/80">{m.reasoning}</div>
+                            )}
+                            {m.execution?.signature && (
+                              <a
+                                href={`https://solscan.io/tx/${m.execution.signature}?cluster=devnet`}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-block text-[10.5px] text-[#A3E635] underline"
+                              >
+                                Executed on Devnet: {m.execution.signature.slice(0, 14)}... ↗
+                              </a>
+                            )}
+                          </div>
+                        );
+                      })}
                     </div>
                   )}
                 </div>
