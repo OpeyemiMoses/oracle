@@ -70,17 +70,9 @@ function OracleWalletInner({ children }: { children: React.ReactNode }) {
   const [pendingTx, setPendingTx] = useState<PendingTxState | null>(null);
   const [tapSession, setTapSession] = useState<TapSessionState | null>(null);
 
-  // Restore existing devnet burner keypair & tap-trading session from localStorage (devnet only)
+  // Restore armed agent buying-key session caps from localStorage (tied to real connected wallet)
   useEffect(() => {
-    if (!BURNER_ENABLED || typeof window === "undefined") return;
-    const saved = window.localStorage.getItem(BURNER_STORAGE_KEY);
-    if (saved) {
-      try {
-        setBurnerKeypair(Keypair.fromSecretKey(bs58.decode(saved)));
-      } catch {
-        window.localStorage.removeItem(BURNER_STORAGE_KEY);
-      }
-    }
+    if (typeof window === "undefined") return;
     const savedTap = window.localStorage.getItem(TAP_SESSION_KEY);
     if (savedTap) {
       try {
@@ -128,11 +120,8 @@ function OracleWalletInner({ children }: { children: React.ReactNode }) {
 
   const armTapSession = useCallback(
     async (caps: { perTapCapUsdc: number; dailyCapUsdc: number; expiresInHours: number }) => {
-      if (!BURNER_ENABLED) {
-        throw new Error("Tap-trading browser session keys are only enabled on Solana Devnet.");
-      }
-      if (!burnerKeypair && !standardPubkey) {
-        await enableDevnetBurner();
+      if (!standardPubkey) {
+        throw new Error("Connect your Solana Devnet wallet first to arm an Agent Buying Key.");
       }
       const next: TapSessionState = {
         armed: true,
@@ -146,7 +135,7 @@ function OracleWalletInner({ children }: { children: React.ReactNode }) {
       }
       setTapSession(next);
     },
-    [burnerKeypair, enableDevnetBurner, standardPubkey],
+    [standardPubkey],
   );
 
   const revokeTapSession = useCallback(() => {
