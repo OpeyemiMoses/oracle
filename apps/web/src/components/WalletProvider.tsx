@@ -171,6 +171,28 @@ function OracleWalletInner({ children }: { children: React.ReactNode }) {
     async (transactionBase64: string): Promise<string> => {
       const tx = Transaction.from(Buffer.from(transactionBase64, "base64"));
 
+      // Refresh blockhash right before wallet signing if no partial signatures exist yet
+      const hasExistingSig = tx.signatures.some((s) => s.signature !== null);
+      if (!hasExistingSig) {
+        try {
+          const { blockhash, lastValidBlockHeight } =
+            await connection.getLatestBlockhash("confirmed");
+          tx.recentBlockhash = blockhash;
+          tx.lastValidBlockHeight = lastValidBlockHeight;
+        } catch {
+          // Keep server-provided blockhash if client RPC lookup fails
+        }
+      }
+
+      if (standardPubkey && standardWallet.signTransaction) {
+        const signed = await standardWallet.signTransaction(tx);
+        return await connection.sendRawTransaction(signed.serialize(), {
+          skipPreflight: false,
+          preflightCommitment: "confirmed",
+          maxRetries: 3,
+        });
+      }
+
       if (standardPubkey && standardWallet.sendTransaction) {
         return await standardWallet.sendTransaction(tx, connection, {
           skipPreflight: false,
