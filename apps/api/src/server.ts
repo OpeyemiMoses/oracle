@@ -596,6 +596,7 @@ app.get("/api/v1/portfolio/summary", async (req, reply) => {
         return ps.map((p) => ({
           ...p,
           marketTitle: `${p.marketTitle} (${k.handle} Key)`,
+          managedByXHandle: k.handle,
         }));
       }),
     ),

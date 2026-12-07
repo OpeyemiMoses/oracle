@@ -146,6 +146,49 @@ export default function AppOverviewPage() {
     }
   };
 
+  const handleManageXPosition = async (
+    handle: string,
+    marketAddress: string,
+    action: "SELL_YES" | "SELL_NO" | "CLAIM",
+    amountMicro?: string,
+  ) => {
+    if (!activePublicKey) return;
+    setClaimingMarket(`${marketAddress}-${action}`);
+    try {
+      const resp = await fetch("/api/v1/x/manage-position", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          ownerWallet: activePublicKey,
+          handle,
+          marketAddress,
+          action,
+          amountMicro,
+        }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data?.error?.message ?? "Failed to execute Buying Key action");
+      setPendingTx({
+        signature: data.signature,
+        status: data.status ?? "CONFIRMED",
+        label: `${action.replace("_", " ")} via ${handle} Buying Key`,
+        explorerUrl: data.explorerUrl,
+      });
+      toast(`${action.replace("_", " ")} confirmed (${String(data.signature).slice(0, 10)}...)`, {
+        title: `${handle} Key`,
+        tone: "success",
+      });
+      await loadPortfolio();
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Buying Key action failed", {
+        title: "X Buying Key",
+        tone: "error",
+      });
+    } finally {
+      setClaimingMarket(null);
+    }
+  };
+
   if (!isConnected) {
     return (
       <div className="space-y-6 max-w-3xl">
@@ -295,8 +338,12 @@ export default function AppOverviewPage() {
                           const yesMicro = BigInt(pos.yesBalanceMicro || "0");
                           const noMicro = BigInt(pos.noBalanceMicro || "0");
                           const pairMicro = yesMicro < noMicro ? yesMicro : noMicro;
+                          const xHandle = (pos as { managedByXHandle?: string }).managedByXHandle;
                           return (
-                            <tr key={pos.marketAddress} className="border-b border-[#0A0B0A]/8">
+                            <tr
+                              key={`${pos.marketAddress}-${xHandle ?? "main"}`}
+                              className="border-b border-[#0A0B0A]/8"
+                            >
                               <td className="py-2.5 pr-3">
                                 <Link href={`/markets/${pos.marketAddress}`} className="underline text-[#0A0B0A]">
                                   {pos.marketTitle}
@@ -308,40 +355,97 @@ export default function AppOverviewPage() {
                               <td className="py-2.5 pr-3">{pos.status}</td>
                               <td className="py-2.5">
                                 <div className="flex flex-wrap items-center gap-2">
-                                  {pos.status === "RESOLVED" && (
-                                    <button
-                                      type="button"
-                                      disabled={claimingMarket === pos.marketAddress}
-                                      onClick={() => handleClaimWinnings(pos.marketAddress, pos.marketTitle)}
-                                      className="px-3 py-1 rounded-full bg-[#A3E635] text-[#0A0B0A] font-semibold disabled:opacity-45"
-                                    >
-                                      {claimingMarket === pos.marketAddress ? "Claiming..." : "Claim Winnings"}
-                                    </button>
+                                  {xHandle ? (
+                                    <>
+                                      {yesMicro > 0n && pos.status === "ACTIVE" && (
+                                        <button
+                                          type="button"
+                                          disabled={claimingMarket === `${pos.marketAddress}-SELL_YES`}
+                                          onClick={() =>
+                                            handleManageXPosition(
+                                              xHandle,
+                                              pos.marketAddress,
+                                              "SELL_YES",
+                                              yesMicro.toString(),
+                                            )
+                                          }
+                                          className="px-3 py-1 rounded-full bg-[#0A0B0A] text-[#F5F4EE] font-semibold disabled:opacity-45"
+                                        >
+                                          {claimingMarket === `${pos.marketAddress}-SELL_YES`
+                                            ? "Selling..."
+                                            : "Sell YES (X Key)"}
+                                        </button>
+                                      )}
+                                      {noMicro > 0n && pos.status === "ACTIVE" && (
+                                        <button
+                                          type="button"
+                                          disabled={claimingMarket === `${pos.marketAddress}-SELL_NO`}
+                                          onClick={() =>
+                                            handleManageXPosition(
+                                              xHandle,
+                                              pos.marketAddress,
+                                              "SELL_NO",
+                                              noMicro.toString(),
+                                            )
+                                          }
+                                          className="px-3 py-1 rounded-full bg-[#0A0B0A] text-[#F5F4EE] font-semibold disabled:opacity-45"
+                                        >
+                                          {claimingMarket === `${pos.marketAddress}-SELL_NO`
+                                            ? "Selling..."
+                                            : "Sell NO (X Key)"}
+                                        </button>
+                                      )}
+                                      {pos.status === "RESOLVED" && (
+                                        <button
+                                          type="button"
+                                          disabled={claimingMarket === `${pos.marketAddress}-CLAIM`}
+                                          onClick={() =>
+                                            handleManageXPosition(xHandle, pos.marketAddress, "CLAIM")
+                                          }
+                                          className="px-3 py-1 rounded-full bg-[#A3E635] text-[#0A0B0A] font-semibold disabled:opacity-45"
+                                        >
+                                          Claim (X Key)
+                                        </button>
+                                      )}
+                                    </>
+                                  ) : (
+                                    <>
+                                      {pos.status === "RESOLVED" && (
+                                        <button
+                                          type="button"
+                                          disabled={claimingMarket === pos.marketAddress}
+                                          onClick={() => handleClaimWinnings(pos.marketAddress, pos.marketTitle)}
+                                          className="px-3 py-1 rounded-full bg-[#A3E635] text-[#0A0B0A] font-semibold disabled:opacity-45"
+                                        >
+                                          {claimingMarket === pos.marketAddress ? "Claiming..." : "Claim Winnings"}
+                                        </button>
+                                      )}
+                                      {pairMicro > 0n && (
+                                        <button
+                                          type="button"
+                                          disabled={claimingMarket === pos.marketAddress}
+                                          onClick={() =>
+                                            handleRedeemPair(
+                                              pos.marketAddress,
+                                              pos.marketTitle,
+                                              pairMicro.toString(),
+                                            )
+                                          }
+                                          className="px-3 py-1 rounded-full bg-[#0A0B0A] text-[#F5F4EE] font-semibold disabled:opacity-45"
+                                        >
+                                          {claimingMarket === pos.marketAddress
+                                            ? "Redeeming..."
+                                            : `Redeem ${(Number(pairMicro) / 1_000_000).toFixed(2)} mUSDC`}
+                                        </button>
+                                      )}
+                                      <Link
+                                        href={`/markets/${pos.marketAddress}`}
+                                        className="oracle-btn-secondary text-[11px]"
+                                      >
+                                        Manage
+                                      </Link>
+                                    </>
                                   )}
-                                  {pairMicro > 0n && (
-                                    <button
-                                      type="button"
-                                      disabled={claimingMarket === pos.marketAddress}
-                                      onClick={() =>
-                                        handleRedeemPair(
-                                          pos.marketAddress,
-                                          pos.marketTitle,
-                                          pairMicro.toString(),
-                                        )
-                                      }
-                                      className="px-3 py-1 rounded-full bg-[#0A0B0A] text-[#F5F4EE] font-semibold disabled:opacity-45"
-                                    >
-                                      {claimingMarket === pos.marketAddress
-                                        ? "Redeeming..."
-                                        : `Redeem ${(Number(pairMicro) / 1_000_000).toFixed(2)} mUSDC`}
-                                    </button>
-                                  )}
-                                  <Link
-                                    href={`/markets/${pos.marketAddress}`}
-                                    className="oracle-btn-secondary text-[11px]"
-                                  >
-                                    Manage
-                                  </Link>
                                 </div>
                               </td>
                             </tr>

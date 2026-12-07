@@ -240,8 +240,15 @@ async function executeAutonomousXCommand(args: {
     };
   }
 
+  const isSell = /\bsell\b/i.test(args.commandText);
   const isNo = /\b(no|down|short)\b/i.test(args.commandText);
-  const direction = isNo ? "usdcToNo" : "usdcToYes";
+  const direction = isSell
+    ? isNo
+      ? "noToUsdc"
+      : "yesToUsdc"
+    : isNo
+      ? "usdcToNo"
+      : "usdcToYes";
 
   // Extract explicit "on <market query>" or remaining descriptive tokens
   const onMatch = args.commandText.match(/\bon\s+(.+)$/i);
@@ -921,7 +928,81 @@ export function registerXRoutes(
     return reply.send({ ok: true, revoked: true, handle: normalized });
   });
 
-  // 6. Execute Autonomous Tweet Command using Linked Buying Key
+  // 6. Owner-Verified Sell / Claim for Linked X Buying Key Positions
+  app.post("/api/v1/x/manage-position", async (req, reply) => {
+    const input = z
+      .object({
+        ownerWallet: z.string().trim().min(32).max(64),
+        handle: z.string().trim().min(2).max(40),
+        marketAddress: z.string().trim().min(32).max(64),
+        action: z.enum(["SELL_YES", "SELL_NO", "CLAIM"]),
+        amountMicro: z.string().regex(/^\d+$/).optional(),
+      })
+      .parse(req.body ?? {});
+
+    const binding = await getLatestXBinding(input.handle);
+    if (!binding || binding.revoked) {
+      return reply.status(404).send({
+        error: { code: "BINDING_NOT_FOUND", message: "No active linked Buying Key for this X handle." },
+      });
+    }
+    if (binding.ownerWallet !== input.ownerWallet) {
+      return reply.status(403).send({
+        error: {
+          code: "FORBIDDEN",
+          message: "Only the wallet that linked this X handle can sell or claim its positions.",
+        },
+      });
+    }
+
+    const kp = Keypair.fromSecretKey(decryptSecretKey(binding.encryptedSecret));
+    const bundle =
+      input.action === "CLAIM"
+        ? await predictProvider.prepareClaimWinningsTransaction({
+            marketAddress: input.marketAddress,
+            walletPublicKey: kp.publicKey.toBase58(),
+          })
+        : await predictProvider.prepareSwapTransaction({
+            marketAddress: input.marketAddress,
+            direction: input.action === "SELL_YES" ? "yesToUsdc" : "noToUsdc",
+            amountInMicro: Number(input.amountMicro ?? "0"),
+            slippageBps: 200,
+            walletPublicKey: kp.publicKey.toBase58(),
+          });
+
+    const conn = createSolanaConnection();
+    const tx = Transaction.from(Buffer.from(bundle.transactionBase64, "base64"));
+    tx.partialSign(kp);
+    const signature = await conn.sendRawTransaction(tx.serialize(), { skipPreflight: false });
+    const rec = await reconcileSignature(conn, signature, "devnet");
+    const explorerUrl = getExplorerUrl(signature, "tx", "devnet");
+
+    await prisma.transaction
+      .upsert({
+        where: { network_signature: { network: "devnet", signature } },
+        create: {
+          walletAddress: kp.publicKey.toBase58(),
+          network: "devnet",
+          actionType: input.action === "CLAIM" ? "PREDICT_CLAIM" : "PREDICT_SWAP",
+          signature,
+          status: rec.status,
+          metadata: {
+            source: "X_KEY_MANAGE",
+            action: input.action,
+            ownerWallet: input.ownerWallet,
+            senderHandle: binding.handle,
+            marketAddress: input.marketAddress,
+            explorerUrl,
+          },
+        },
+        update: { status: rec.status },
+      })
+      .catch(() => {});
+
+    return reply.send({ ok: true, signature, explorerUrl, status: rec.status });
+  });
+
+  // 7. Execute Autonomous Tweet Command using Linked Buying Key
   app.post("/api/v1/x/execute-tweet", async (req, reply) => {
     const input = z
       .object({
