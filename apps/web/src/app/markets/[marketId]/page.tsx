@@ -16,6 +16,7 @@ import { useOracleWallet } from "@/components/WalletProvider";
 import { ReceiptCard } from "@/components/ReceiptCard";
 import { SenseiDrawer } from "@/components/SenseiDrawer";
 import { MarketRoomAndAlerts } from "@/components/MarketRoomAndAlerts";
+import { PhoenixHedgePanel } from "@/components/PhoenixHedgePanel";
 
 const DIRECTIONS: Array<{ value: SwapDirection; label: string; inputSymbol: string; outputSymbol: string }> = [
   { value: "usdcToYes", label: "Buy YES (mUSDC → YES)", inputSymbol: "mUSDC", outputSymbol: "YES" },
@@ -302,6 +303,12 @@ export default function MarketDetailPage() {
                 </div>
               </dl>
             }
+          />
+
+          <PhoenixHedgePanel
+            marketTitle={market.title}
+            yesPrice={market.outcomes[0].price}
+            ticketStakeUsdc={Number(amountHuman) || 5}
           />
 
           <DisclosureBanner title="Resolution Rules & Protocol Risk Disclosure" tone="warn">

@@ -42,16 +42,12 @@ const PRIMARY_NAV = [
 const EXPLORE_NAV = [
   { href: "/reels", label: "Market Reels", desc: "Swipe-ready vertical market feed" },
   { href: "/app/parlay", label: "Parlay Builder", desc: "Multi-leg PREDICT Devnet combos" },
-  { href: "/app/trade-from-x", label: "Trade from X", desc: "@oracle command parser & instant quote" },
-  { href: "/app/social", label: "Social Trading", desc: "Research feed & verified leaderboard" },
-  { href: "/app/games", label: "Games & Arena", desc: "Candle Hop, Line Rider & Bet Vaults" },
-  { href: "/app/earn", label: "Earn & Liquidity", desc: "PREDICT pm-AMM pools (no fake APY)" },
+  { href: "/app/trade-from-x", label: "Trade from X", desc: "@oracle_fun command parser & quote" },
+  { href: "/app/games", label: "Games & Arena", desc: "Candle Hop, Line Rider, Swipe & Duels" },
+  { href: "/app/earn", label: "Earn & Liquidity", desc: "PREDICT pm-AMM pools" },
   { href: "/app/markets/create", label: "Create Market", desc: "Launch a Devnet binary market" },
   { href: "/demo", label: "Live Proof & Demo", desc: "Pinned program IDs & verified txs" },
   { href: "/stats", label: "Live Stats", desc: "Real-time venue & DB telemetry" },
-  { href: "/app/activity", label: "Activity & Audit", desc: "Reconciled txs & security trail" },
-  { href: "/app/settings/profile", label: "Settings", desc: "Profile, wallets & permissions" },
-  { href: "/status", label: "Service Status", desc: "Live Postgres, Redis, RPC & venues" },
 ];
 
 const MOBILE_BOTTOM_NAV = [

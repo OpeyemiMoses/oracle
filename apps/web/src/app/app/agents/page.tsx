@@ -74,11 +74,19 @@ interface TestReadResult {
 type StudioTab = "builder" | "catalogue" | "my-agents";
 
 export default function AgentsPage() {
-  const { activePublicKey, tapSession, revokeTapSession } = useOracleWallet();
+  const {
+    activePublicKey,
+    tapSession,
+    revokeTapSession,
+    recordTapSpend,
+    signAndSendPreparedTx,
+    setPendingTx,
+  } = useOracleWallet();
   const { toast } = useToast();
   const [tab, setTab] = useState<StudioTab>("builder");
   const [stage, setStage] = useState<1 | 2 | 3 | 4>(1);
   const [buyingKeyModalOpen, setBuyingKeyModalOpen] = useState(false);
+  const [liveExecutingId, setLiveExecutingId] = useState<string | null>(null);
 
   const [agents, setAgents] = useState<AgentRecord[]>([]);
   const [strategies, setStrategies] = useState<StrategyRecord[]>([]);
@@ -323,6 +331,111 @@ export default function AgentsPage() {
     await fetch(`/api/v1/agents/${agentId}/${action}`, { method: "POST" });
     setStatusMsg(`Agent ${action === "pause" ? "paused" : "revoked immediately"}.`);
     await loadAll();
+  };
+
+  /**
+   * Autonomous Capped Execution via Armed Buying Key:
+   * Live Groq Read -> Buying Key Cap Check -> Server Policy Gate -> Real PREDICT Devnet Swap -> Solscan Proof
+   */
+  const handleRunLiveCappedTrade = async (ag: AgentRecord) => {
+    if (!tapSession?.armed) {
+      setBuyingKeyModalOpen(true);
+      toast("Arm your Limited Buying Key first to let this agent sign Devnet swaps.", {
+        title: "Buying Key Required",
+        tone: "info",
+      });
+      return;
+    }
+    if (!activePublicKey) {
+      toast("Connect a wallet or Devnet burner first.", { title: "Wallet Required", tone: "error" });
+      return;
+    }
+    const targetMarket = markets[0];
+    if (!targetMarket) {
+      toast("No active PREDICT market loaded yet.", { title: "Agent", tone: "error" });
+      return;
+    }
+
+    const tradeSize = Math.min(2, tapSession.perTapCapUsdc);
+    if (tapSession.spentTodayUsdc + tradeSize > tapSession.dailyCapUsdc) {
+      toast("Blocked by Buying Key daily cap.", { title: "Risk Gate", tone: "error" });
+      return;
+    }
+
+    setLiveExecutingId(ag.id);
+    try {
+      // 1. Live Groq decision read
+      const readResp = await fetch("/api/v1/agents/test-read", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          marketAddress: targetMarket.address,
+          strategyType: ag.strategyType,
+          minEdgeBps: 50,
+        }),
+      });
+      const readBody = (await readResp.json()) as TestReadResult;
+      const side: "usdcToYes" | "usdcToNo" =
+        readBody.decision === "BUY_NO" ? "usdcToNo" : "usdcToYes";
+
+      // 2. Server-side deterministic policy gate
+      const propResp = await fetch(`/api/v1/agents/${ag.id}/propose`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          marketAddress: targetMarket.address,
+          direction: side,
+          tradeSizeUsdc: tradeSize,
+          slippageBps: 150,
+          reasoningSummary: `Buying Key live run (${readBody.decision}, ${readBody.edgeBps} bps) on ${targetMarket.title}`,
+        }),
+      });
+      const propBody = await propResp.json();
+      if (!propBody?.evaluation?.allowed) {
+        toast(
+          `Blocked by policy gate: ${(propBody?.evaluation?.reasons ?? ["Limit exceeded"]).join("; ")}`,
+          { title: "Policy Gate", tone: "error" },
+        );
+        await loadAll();
+        return;
+      }
+
+      // 3. Prepare, sign & reconcile real PREDICT Devnet swap
+      const bundle = await oracleApi.prepareTrade({
+        marketAddress: targetMarket.address,
+        direction: side,
+        amountInMicro: Math.round(tradeSize * 1_000_000),
+        slippageBps: 150,
+        walletPublicKey: activePublicKey,
+      });
+      const sig = await signAndSendPreparedTx(bundle.transactionBase64);
+      const rec = await oracleApi.reconcileTransaction({
+        signature: sig,
+        walletPublicKey: activePublicKey,
+        marketAddress: targetMarket.address,
+        actionType: "PREDICT_SWAP",
+      });
+
+      recordTapSpend(tradeSize);
+      setPendingTx({
+        signature: sig,
+        status: rec.status,
+        label: `Agent "${ag.name}" executed ${tradeSize} mUSDC on Devnet`,
+        explorerUrl: rec.explorerUrl,
+      });
+      toast(`Agent executed ${tradeSize} mUSDC swap (${rec.status})`, {
+        title: "Live Devnet Execution",
+        tone: "success",
+      });
+      await loadAll();
+    } catch (err) {
+      toast(err instanceof Error ? err.message : "Live agent trade cancelled", {
+        title: "Agent Execution",
+        tone: "error",
+      });
+    } finally {
+      setLiveExecutingId(null);
+    }
   };
 
   const mascotState = testReading
@@ -927,10 +1040,20 @@ export default function AgentsPage() {
                         <div className="flex flex-wrap gap-2 text-xs">
                           <button
                             type="button"
+                            disabled={liveExecutingId === ag.id || ag.status === "REVOKED"}
+                            onClick={() => handleRunLiveCappedTrade(ag)}
+                            className="px-3.5 py-1.5 rounded-full bg-[#A3E635] text-[#0A0B0A] font-semibold disabled:opacity-40"
+                          >
+                            {liveExecutingId === ag.id
+                              ? "Executing..."
+                              : "Run Live Swap (Buying Key)"}
+                          </button>
+                          <button
+                            type="button"
                             onClick={() => handleTestProposal(ag.id, 5)}
                             className="px-3 py-1.5 rounded-full bg-[#0A0B0A] text-[#F5F4EE] font-medium"
                           >
-                            Run Compliant (5 mUSDC)
+                            Paper Test (5 mUSDC)
                           </button>
                           <button
                             type="button"
