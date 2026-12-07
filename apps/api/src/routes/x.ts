@@ -64,6 +64,15 @@ async function getLatestXBinding(rawHandle: string): Promise<LinkedXBinding | nu
   return row.metadata as unknown as LinkedXBinding;
 }
 
+function decodeHtmlEntities(input: string): string {
+  return input
+    .replace(/&gt;/gi, ">")
+    .replace(/&lt;/gi, "<")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'");
+}
+
 async function executeAutonomousXCommand(args: {
   predictProvider: PredictPmAmmProvider;
   senderHandle: string;
@@ -81,6 +90,8 @@ async function executeAutonomousXCommand(args: {
   side?: "YES" | "NO";
   amountUsdc?: number;
 }> {
+  const commandText = decodeHtmlEntities(args.commandText);
+  args = { ...args, commandText };
   const binding = await getLatestXBinding(args.senderHandle);
   if (!binding || binding.revoked) {
     return { executed: false, reason: "X handle has no active linked Buying Key." };
@@ -622,21 +633,7 @@ async function postXReply(replyToTweetId: string, text: string): Promise<{ id?: 
     return { status: resp.status, ok: resp.ok, body };
   };
 
-  const { accessToken } = await getActiveOAuth2Tokens();
-  if (accessToken) {
-    let attempt = await sendWithAuth(`Bearer ${accessToken}`);
-    if (attempt.status === 401) {
-      const refreshed = await refreshOAuth2AccessToken();
-      if (refreshed) {
-        attempt = await sendWithAuth(`Bearer ${refreshed}`);
-      }
-    }
-    if (!attempt.ok) {
-      return { error: attempt.body.detail ?? attempt.body.title ?? `X API HTTP ${attempt.status}` };
-    }
-    return { id: attempt.body.data?.id };
-  }
-
+  // Prefer OAuth 1.0a User Context tokens first — they NEVER expire!
   if (cfg.apiKey && cfg.apiSecret && cfg.accessToken && cfg.accessSecret) {
     const authHeader = buildOAuth1Header({
       method: "POST",
@@ -647,6 +644,21 @@ async function postXReply(replyToTweetId: string, text: string): Promise<{ id?: 
       accessSecret: cfg.accessSecret,
     });
     const attempt = await sendWithAuth(authHeader);
+    if (!attempt.ok) {
+      return { error: attempt.body.detail ?? attempt.body.title ?? `X API HTTP ${attempt.status}` };
+    }
+    return { id: attempt.body.data?.id };
+  }
+
+  const { accessToken } = await getActiveOAuth2Tokens();
+  if (accessToken) {
+    let attempt = await sendWithAuth(`Bearer ${accessToken}`);
+    if (attempt.status === 401) {
+      const refreshed = await refreshOAuth2AccessToken();
+      if (refreshed) {
+        attempt = await sendWithAuth(`Bearer ${refreshed}`);
+      }
+    }
     if (!attempt.ok) {
       return { error: attempt.body.detail ?? attempt.body.title ?? `X API HTTP ${attempt.status}` };
     }
