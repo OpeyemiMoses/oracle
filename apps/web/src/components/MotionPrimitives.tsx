@@ -19,19 +19,19 @@ export function ScrollReveal({
   const initial = reduced
     ? { opacity: 1 }
     : direction === "left"
-      ? { opacity: 0, x: -24 }
+      ? { opacity: 0, x: -28, y: 12 }
       : direction === "right"
-        ? { opacity: 0, x: 24 }
+        ? { opacity: 0, x: 28, y: 12 }
         : direction === "scale"
-          ? { opacity: 0, scale: 0.96, y: 16 }
-          : { opacity: 0, y: 24 };
+          ? { opacity: 0, scale: 0.96, y: 32 }
+          : { opacity: 0, y: 38 };
 
   return (
     <motion.div
       initial={initial}
       whileInView={{ opacity: 1, x: 0, y: 0, scale: 1 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{ duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] }}
       className={className}
     >
       {children}
@@ -40,13 +40,13 @@ export function ScrollReveal({
 }
 
 /**
- * Word-by-word masked scroll reveal for editorial headlines and section copy.
- * Words glide up one after the other as the element enters the viewport.
+ * Word-by-word bottom-to-top masked scroll reveal for editorial headlines and copy.
+ * Each word rises smoothly from below the baseline one after the other as you scroll.
  */
 export function TextReveal({
   text,
   delay = 0,
-  stagger = 0.045,
+  stagger = 0.05,
   className = "",
 }: {
   text: string;
@@ -66,7 +66,7 @@ export function TextReveal({
       className={className}
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: 0.2 }}
+      viewport={{ once: true, amount: 0.15 }}
       variants={{
         hidden: {},
         visible: {
@@ -78,15 +78,18 @@ export function TextReveal({
       }}
     >
       {words.map((word, idx) => (
-        <span key={`${word}-${idx}`} className="inline-block overflow-hidden align-bottom">
+        <span
+          key={`${word}-${idx}`}
+          className="inline-block overflow-hidden align-bottom pb-[0.06em] -mb-[0.06em]"
+        >
           <motion.span
             className="inline-block"
             variants={{
-              hidden: { y: "105%", opacity: 0 },
+              hidden: { y: "120%", opacity: 0 },
               visible: {
                 y: "0%",
                 opacity: 1,
-                transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] },
+                transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
               },
             }}
           >

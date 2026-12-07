@@ -88,8 +88,8 @@ export default function LandingPage() {
 
         {/* Giant Editorial Headline with Green Candlestick Mascot Perched */}
         <div className="relative max-w-[1160px] pt-8 sm:pt-12">
-          <h1 className="text-[44px] sm:text-[64px] md:text-[80px] lg:text-[92px] font-semibold tracking-[-0.045em] leading-[1.02] text-[#0A0B0A]">
-            <ScrollReveal delay={0.08} className="block">
+          <h1 className="text-[44px] sm:text-[64px] md:text-[80px] lg:text-[92px] font-semibold tracking-[-0.045em] leading-[1.04] text-[#0A0B0A]">
+            <span className="block">
               <span className="relative inline-block">
                 <span
                   className="absolute z-20 pointer-events-none"
@@ -98,38 +98,44 @@ export default function LandingPage() {
                 >
                   <OracleMascot state={mascotState} size={96} trackPointer />
                 </span>
-                C
-              </span>
-              all the market.
-            </ScrollReveal>
-            <ScrollReveal delay={0.2} className="block">
-              <span className="font-serif-editorial italic font-normal text-[#0A0B0A]">
-                Play the move.
+                <TextReveal text="Call" delay={0.06} stagger={0.06} />
               </span>{" "}
-              Run an agent.
-            </ScrollReveal>
-            <ScrollReveal delay={0.32} className="block">
+              <TextReveal text="the market." delay={0.14} stagger={0.07} />
+            </span>
+            <span className="block">
+              <TextReveal
+                text="Play the move."
+                delay={0.28}
+                stagger={0.07}
+                className="font-serif-editorial italic font-normal text-[#0A0B0A]"
+              />{" "}
+              <TextReveal text="Run an agent." delay={0.48} stagger={0.07} />
+            </span>
+            <span className="block">
               <span className="relative inline-block">
-                <span className="relative z-10">Tweet the trade.</span>
+                <TextReveal text="Tweet the trade." delay={0.68} stagger={0.07} className="relative z-10" />
                 <span
                   aria-hidden="true"
                   className="absolute left-0 right-0 bottom-1.5 sm:bottom-2.5 md:bottom-3.5 h-3 sm:h-4 md:h-5 bg-[#A3E635] -z-0"
                 />
               </span>
-            </ScrollReveal>
+            </span>
           </h1>
         </div>
 
         {/* Subcopy + Signature Ink CTA */}
         <div className="mt-10 md:mt-14 grid md:grid-cols-12 gap-8 items-end">
-          <ScrollReveal delay={0.42} className="md:col-span-6">
+          <div className="md:col-span-6">
             <p className="text-[17px] sm:text-[19px] leading-[1.55] text-[#5C615B] max-w-[520px]">
-              Live Solana prediction markets, Phoenix perpetual orderbooks, and bounded AI agents
-              in one fast, non-custodial app.
+              <TextReveal
+                text="Live Solana prediction markets, Phoenix perpetual orderbooks, and bounded AI agents in one fast, non-custodial app."
+                delay={0.85}
+                stagger={0.025}
+              />
             </p>
-          </ScrollReveal>
+          </div>
 
-          <ScrollReveal delay={0.52} className="md:col-span-6 flex flex-wrap items-center md:justify-end gap-4">
+          <ScrollReveal delay={0.95} className="md:col-span-6 flex flex-wrap items-center md:justify-end gap-4">
             <Link
               href="/markets"
               onMouseEnter={() => setMascotState("excited")}
@@ -309,13 +315,13 @@ export default function LandingPage() {
           </ScrollReveal>
 
           <div className="lg:col-span-7 space-y-8">
-            <ScrollReveal delay={0.05}>
-              <p className="text-[17px] leading-[1.65] text-[#5C615B]">
-                Prediction markets live in one tab, perpetuals in another, unverified AI chat in a
-                third, and risky trading bots ask for raw private keys. ORACLE unifies discovery,
-                research, execution, and reconciliation under one roof.
-              </p>
-            </ScrollReveal>
+            <p className="text-[17px] leading-[1.65] text-[#5C615B]">
+              <TextReveal
+                text="Prediction markets live in one tab, perpetuals in another, unverified AI chat in a third, and risky trading bots ask for raw private keys. ORACLE unifies discovery, research, execution, and reconciliation under one roof."
+                delay={0.12}
+                stagger={0.018}
+              />
+            </p>
 
             <div className="grid sm:grid-cols-3 gap-5">
               {[
@@ -492,10 +498,15 @@ export default function LandingPage() {
               />
             </h2>
             <p className="text-[15.5px] leading-relaxed text-[#5C615B]">
-              Connected directly to Phoenix on Solana (
-              {perpsCount !== null ? `${perpsCount} live mainnet perpetual markets` : "live mainnet perpetual markets"}
-              ). Because trader onboarding is currently gated, ORACLE shows real live orderbooks as
-              read-only rather than fabricating execution.
+              <TextReveal
+                text={`Connected directly to Phoenix on Solana (${
+                  perpsCount !== null
+                    ? `${perpsCount} live mainnet perpetual markets`
+                    : "live mainnet perpetual markets"
+                }). Because trader onboarding is currently gated, ORACLE shows real live orderbooks as read-only rather than fabricating execution.`}
+                delay={0.18}
+                stagger={0.018}
+              />
             </p>
             <Link
               href="/app/perps"
