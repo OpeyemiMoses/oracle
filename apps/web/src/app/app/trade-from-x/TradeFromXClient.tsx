@@ -2,6 +2,7 @@
 
 import React, { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { Check, Copy } from "lucide-react";
 import type { PredictionQuoteDTO, UnsignedTransactionBundleDTO } from "@oracle/validation";
 import { DisclosureBanner, StatusBadge } from "@oracle/ui";
 import { oracleApi } from "@/lib/api";
@@ -63,6 +64,7 @@ function TradeFromXInner() {
   const [dailyCap, setDailyCap] = useState("25");
   const [linking, setLinking] = useState(false);
   const [fundingKey, setFundingKey] = useState(false);
+  const [copiedKey, setCopiedKey] = useState(false);
   const [linkedInfo, setLinkedInfo] = useState<LinkedHandleState | null>(null);
 
   // Command composer state
@@ -442,29 +444,29 @@ function TradeFromXInner() {
                 <div className="space-y-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2 text-[#0A0B0A]">
                     <span className="text-[#5C615B]">Buying Key:</span>
-                    <code className="px-2 py-0.5 rounded-lg bg-[#F5F4EE] border border-[#0A0B0A]/12 text-[11px] select-all break-all">
-                      {linkedInfo.buyingKeyPublicKey}
-                    </code>
                     <button
                       type="button"
+                      title="Copy full Buying Key address"
                       onClick={() => {
                         if (linkedInfo.buyingKeyPublicKey) {
                           navigator.clipboard.writeText(linkedInfo.buyingKeyPublicKey).catch(() => {});
+                          setCopiedKey(true);
+                          setTimeout(() => setCopiedKey(false), 1800);
                           toast("Buying Key address copied!", { title: "Copied", tone: "success" });
                         }
                       }}
-                      className="px-2.5 py-0.5 rounded-full bg-[#0A0B0A] text-[#F5F4EE] text-[11px] font-semibold hover:bg-[#1E221E]"
+                      className="inline-flex items-center gap-1.5 text-[#0A0B0A] hover:text-[#146C43] transition-colors"
                     >
-                      Copy Address
+                      <span>
+                        {linkedInfo.buyingKeyPublicKey.slice(0, 6)}...
+                        {linkedInfo.buyingKeyPublicKey.slice(-4)}
+                      </span>
+                      {copiedKey ? (
+                        <Check className="w-3.5 h-3.5 text-[#146C43]" />
+                      ) : (
+                        <Copy className="w-3.5 h-3.5 text-[#5C615B]" />
+                      )}
                     </button>
-                    <a
-                      href={`https://solscan.io/account/${linkedInfo.buyingKeyPublicKey}?cluster=devnet`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-[11px] text-[#0B7A70] underline"
-                    >
-                      Solscan ↗
-                    </a>
                   </div>
                   <div className="text-[11px] text-[#7B807A]">
                     Balance:{" "}
