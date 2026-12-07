@@ -150,7 +150,7 @@ export const oracleApi = {
     signature: string;
     walletPublicKey: string;
     marketAddress?: string;
-    actionType?: "PREDICT_SWAP";
+    actionType?: string;
     idempotencyKey?: string;
   }) =>
     apiFetch<{

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { DisclosureBanner, StatusBadge } from "@oracle/ui";
 import { useOracleWallet } from "@/components/WalletProvider";
 import { useToast } from "@/components/ToastProvider";
+import { oracleApi } from "@/lib/api";
 import { ReceiptCard } from "@/components/ReceiptCard";
 import { AssetIcon } from "@/components/AssetIcon";
 import { TableSkeleton } from "@/components/Skeleton";
@@ -57,6 +58,14 @@ export default function EarnPage() {
         status: "PENDING",
         label: `LP Deposit ${depositAmt} mUSDC into ${pool.marketTitle.slice(0, 28)}`,
       });
+      oracleApi
+        .reconcileTransaction({
+          signature: sig,
+          walletPublicKey: activePublicKey,
+          marketAddress: pool.poolId,
+          actionType: "PREDICT_LP_DEPOSIT",
+        })
+        .catch(() => {});
       toast(`LP deposit submitted (${sig.slice(0, 10)}...)`, { title: "Liquidity", tone: "success" });
     } catch (err) {
       toast(err instanceof Error ? err.message : "LP deposit cancelled", {
