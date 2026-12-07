@@ -437,25 +437,168 @@ export function registerPhase2Routes(
     const visibility = body.visibility === "PRIVATE" ? "PRIVATE" : "PUBLIC";
     const input = PrepareCreateMarketSchema.parse(body);
     const bundle = await predictProvider.prepareCreateMarketTransaction(input);
-    if (visibility === "PRIVATE") {
-      await prisma.auditLog
-        .create({
-          data: {
-            actorType: "WALLET",
-            actorId: input.walletPublicKey,
-            action: "MARKET_VISIBILITY",
-            resourceType: "MARKET",
-            resourceId: bundle.marketAddress,
-            metadata: {
-              visibility: "PRIVATE",
-              creatorWallet: input.walletPublicKey,
-              name: input.name,
-            },
+
+    // Record creator ownership + visibility so My Created Markets & Delete guard work cleanly
+    await prisma.auditLog
+      .create({
+        data: {
+          actorType: "WALLET",
+          actorId: input.walletPublicKey,
+          action: "MARKET_VISIBILITY",
+          resourceType: "MARKET",
+          resourceId: bundle.marketAddress,
+          metadata: {
+            visibility,
+            creatorWallet: input.walletPublicKey,
+            name: input.name,
+            initialLiquidityMicro: input.initialLiquidityMicro,
+            durationSecs: input.durationSecs,
+            deleted: false,
           },
-        })
-        .catch(() => {});
-    }
+        },
+      })
+      .catch(() => {});
+
     return reply.send({ ...bundle, visibility });
+  });
+
+  app.get("/api/v1/markets/created", async (req, reply) => {
+    const wallet = String((req.query as { wallet?: string }).wallet ?? "").trim();
+    if (!wallet) {
+      return reply.status(400).send({
+        error: { code: "WALLET_REQUIRED", message: "Query parameter ?wallet=<pubkey> is required." },
+      });
+    }
+
+    const rows = await prisma.auditLog.findMany({
+      where: {
+        action: "MARKET_VISIBILITY",
+        resourceType: "MARKET",
+        actorId: wallet,
+      },
+      orderBy: { createdAt: "desc" },
+      take: 40,
+    });
+
+    // Latest record per marketAddress wins
+    const latestByMarket = new Map<string, (typeof rows)[number]>();
+    for (const r of rows) {
+      if (!r.resourceId) continue;
+      if (!latestByMarket.has(r.resourceId)) {
+        latestByMarket.set(r.resourceId, r);
+      }
+    }
+
+    const items = await Promise.all(
+      Array.from(latestByMarket.entries())
+        .filter(([, r]) => !(r.metadata as { deleted?: boolean } | null)?.deleted)
+        .map(async ([addr, r]) => {
+          const meta = (r.metadata ?? {}) as {
+            visibility?: "PUBLIC" | "PRIVATE";
+            name?: string;
+            initialLiquidityMicro?: number;
+            durationSecs?: number;
+          };
+          const [liveMarket, tradeCount] = await Promise.all([
+            predictProvider.getMarket(addr).catch(() => null),
+            prisma.transaction.count({
+              where: {
+                actionType: { in: ["PREDICT_SWAP", "PREDICT_LP_DEPOSIT"] },
+                metadata: { path: ["marketAddress"], equals: addr },
+              },
+            }),
+          ]);
+
+          const initMicro = meta.initialLiquidityMicro ?? 0;
+          const liveMicro = liveMarket ? Number(liveMarket.liquidityMicro) : initMicro;
+          const hasStakers = tradeCount > 0 || (liveMarket !== null && liveMicro > initMicro + 1_000);
+
+          return {
+            marketAddress: addr,
+            name: liveMarket?.title ?? meta.name ?? `Market ${addr.slice(0, 8)}`,
+            visibility: meta.visibility ?? "PUBLIC",
+            status: liveMarket?.status ?? "PENDING",
+            liquidityUsdc: (liveMicro / 1_000_000).toFixed(2),
+            tradeCount,
+            hasStakers,
+            canDelete: !hasStakers,
+            createdAt: r.createdAt.toISOString(),
+          };
+        }),
+    );
+
+    return reply.send({ items });
+  });
+
+  app.delete("/api/v1/markets/:marketAddress", async (req, reply) => {
+    const { marketAddress } = req.params as { marketAddress: string };
+    const wallet = String((req.query as { wallet?: string }).wallet ?? "").trim();
+    if (!wallet) {
+      return reply.status(400).send({
+        error: { code: "WALLET_REQUIRED", message: "Connected creator wallet is required." },
+      });
+    }
+
+    const latest = await prisma.auditLog.findFirst({
+      where: {
+        action: "MARKET_VISIBILITY",
+        resourceType: "MARKET",
+        resourceId: marketAddress,
+      },
+      orderBy: { createdAt: "desc" },
+    });
+
+    const meta = (latest?.metadata ?? {}) as {
+      creatorWallet?: string;
+      name?: string;
+      initialLiquidityMicro?: number;
+      deleted?: boolean;
+    };
+
+    if (!latest || meta.creatorWallet !== wallet) {
+      return reply.status(403).send({
+        error: { code: "FORBIDDEN", message: "Only the wallet that created this market can delete it." },
+      });
+    }
+
+    const [liveMarket, tradeCount] = await Promise.all([
+      predictProvider.getMarket(marketAddress).catch(() => null),
+      prisma.transaction.count({
+        where: {
+          actionType: { in: ["PREDICT_SWAP", "PREDICT_LP_DEPOSIT"] },
+          metadata: { path: ["marketAddress"], equals: marketAddress },
+        },
+      }),
+    ]);
+
+    const initMicro = meta.initialLiquidityMicro ?? 0;
+    const liveMicro = liveMarket ? Number(liveMarket.liquidityMicro) : initMicro;
+    if (tradeCount > 0 || (liveMarket !== null && liveMicro > initMicro + 1_000)) {
+      return reply.status(409).send({
+        error: {
+          code: "MARKET_HAS_STAKERS",
+          message: "Cannot delete this market because users have already staked or traded in it.",
+        },
+      });
+    }
+
+    await prisma.auditLog.create({
+      data: {
+        actorType: "WALLET",
+        actorId: wallet,
+        action: "MARKET_VISIBILITY",
+        resourceType: "MARKET",
+        resourceId: marketAddress,
+        metadata: {
+          ...meta,
+          visibility: "PRIVATE",
+          deleted: true,
+          deletedAt: new Date().toISOString(),
+        },
+      },
+    });
+
+    return reply.send({ ok: true, deleted: true, marketAddress });
   });
 
   app.post("/api/v1/markets/claim/prepare", async (req, reply) => {
