@@ -586,9 +586,21 @@ async function refreshOAuth2AccessToken(): Promise<string | null> {
   return runtimeOAuth2AccessToken;
 }
 
+function fitTweetText(raw: string): string {
+  // X counts every URL as 23 chars via t.co shortening, so never truncate the trailing URL.
+  const urlMatch = raw.match(/(https?:\/\/\S+)$/);
+  const url = urlMatch?.[1];
+  if (!url) return raw.slice(0, 280);
+  const prose = raw.slice(0, raw.length - url.length).trimEnd();
+  const maxProse = 280 - 24; // 1 space + 23-char t.co URL
+  const trimmedProse = prose.length > maxProse ? `${prose.slice(0, maxProse - 1)}…` : prose;
+  return `${trimmedProse} ${url}`;
+}
+
 async function postXReply(replyToTweetId: string, text: string): Promise<{ id?: string; error?: string }> {
   const cfg = getXConfig();
   const url = "https://api.twitter.com/2/tweets";
+  const fittedText = fitTweetText(text);
 
   const sendWithAuth = async (authHeader: string) => {
     const resp = await fetch(url, {
@@ -598,7 +610,7 @@ async function postXReply(replyToTweetId: string, text: string): Promise<{ id?: 
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        text: text.slice(0, 280),
+        text: fittedText,
         reply: { in_reply_to_tweet_id: replyToTweetId },
       }),
     });
