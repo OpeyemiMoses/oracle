@@ -25,10 +25,32 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+const APP_ORIGIN =
+  process.env.NEXT_PUBLIC_APP_URL ?? "https://oracle-web-production-3ab15170.up.railway.app";
+
 export const metadata: Metadata = {
-  title: "ORACLE — Tap it. Play it. Hand it to an agent. Or just tweet at it.",
+  metadataBase: new URL(APP_ORIGIN),
+  title: "ORACLE — Call the Market on Solana",
   description:
-    "A Solana prediction market and live Phoenix perps ecosystem you can swipe, play in fullscreen arcade rounds, hand to a funded AI agent, or trigger straight from X (@oracle_fun).",
+    "Solana-native prediction markets and live Phoenix perpetuals — swipe live odds, play fullscreen market games, fund a bounded AI agent, or trade straight from X (@oracle_fun).",
+  openGraph: {
+    title: "ORACLE — Call the Market on Solana",
+    description:
+      "Prediction markets on PREDICT pm-AMM, live Phoenix perps, bounded AI agents, and autonomous X trading (@oracle_fun).",
+    url: APP_ORIGIN,
+    siteName: "ORACLE",
+    images: [{ url: "/api/og", width: 1200, height: 630, alt: "ORACLE on Solana" }],
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    site: "@oracle_fun",
+    creator: "@oracle_fun",
+    title: "ORACLE — Call the Market on Solana",
+    description:
+      "Call the market. Play the move. Run an agent. Tweet the trade — live on Solana Devnet.",
+    images: ["/api/og"],
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

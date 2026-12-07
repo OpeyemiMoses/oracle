@@ -424,10 +424,18 @@ export function registerXRoutes(
       }));
 
       if (cfg.canPostReplies) {
+        const receiptLink =
+          autoExec.executed && autoExec.signature
+            ? `${cfg.publicUrl}/app/trade-from-x?${new URLSearchParams({
+                cmd: text,
+                handle: author,
+                tx: autoExec.signature,
+              }).toString()}`
+            : deepLink;
         const replyText =
-          autoExec.executed && autoExec.explorerUrl
-            ? `${author} Filled ${autoExec.amountUsdc} mUSDC ${autoExec.side} on "${autoExec.marketTitle?.slice(0, 60)}" via ORACLE Devnet. Proof: ${autoExec.explorerUrl}`
-            : `${author} Sign your non-custodial Solana Devnet quote on ORACLE: ${deepLink}`;
+          autoExec.executed && autoExec.signature
+            ? `${author} Filled ${autoExec.amountUsdc} mUSDC ${autoExec.side} on "${autoExec.marketTitle?.slice(0, 52)}" via ORACLE Devnet. Receipt & Solscan: ${receiptLink}`
+            : `${author} Review & sign your Solana Devnet quote on ORACLE: ${deepLink}`;
         const sent = await postXReply(tweetId, replyText);
         replyId = sent.id;
       }
@@ -552,12 +560,12 @@ export function registerXRoutes(
     });
   });
 
-  // 5. Link X Handle -> Capped Devnet Buying Key (for Autonomous Tweet Execution)
+  // 5. Link X Handle -> Capped Devnet Buying Key (REQUIRES connected Solana wallet)
   app.post("/api/v1/x/link-handle", async (req, reply) => {
     const input = z
       .object({
         handle: z.string().trim().min(2).max(40),
-        ownerWallet: z.string().trim().optional(),
+        ownerWallet: z.string().trim().min(32).max(64),
         perTradeCapUsdc: z.coerce.number().positive().max(1000).default(5),
         dailyCapUsdc: z.coerce.number().positive().max(5000).default(25),
         expiresInDays: z.coerce.number().int().min(1).max(30).default(7),

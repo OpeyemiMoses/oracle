@@ -212,7 +212,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           )}
 
-          {/* Right Controls: Clean Launch App CTA on Landing vs Wallet/Burner/Cmd+K in App */}
+          {/* Right Controls: Clean Launch App CTA on Landing vs Wallet/Cmd+K in App */}
           {isLanding ? (
             <div className="flex items-center gap-2 shrink-0">
               <Link
@@ -232,7 +232,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </button>
             </div>
           ) : (
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-3 shrink-0">
               <button
                 type="button"
                 onClick={() => setCmdOpen(true)}
@@ -242,30 +242,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <Command className="w-3.5 h-3.5" />
                 <span>K</span>
               </button>
-
-              {burnerEnabled && !activePublicKey && !scrolled && (
-                <button
-                  type="button"
-                  onClick={handleEnableBurner}
-                  disabled={burnerLoading}
-                  className="hidden xl:inline-flex oracle-btn-secondary text-[13px] text-[#0A0B0A]"
-                >
-                  {burnerLoading ? "Funding..." : "Burner"}
-                </button>
-              )}
-
-              {isBurner && activePublicKey && (
-                <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#9945FF]/35 bg-[#9945FF]/10 text-[11px] font-mono text-[#6B21C8]">
-                  <span>{activePublicKey.slice(0, 4)}…{activePublicKey.slice(-4)}</span>
-                  <button
-                    type="button"
-                    onClick={disableDevnetBurner}
-                    className="underline hover:text-[#0A0B0A]"
-                  >
-                    ×
-                  </button>
-                </div>
-              )}
 
               <WalletMultiButton />
 
@@ -373,7 +349,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {children}
       </main>
 
-      {!pathname?.startsWith("/app") && <OracleFooter />}
+      {isLanding && <OracleFooter />}
 
       {/* Mobile Bottom Navigation (app/trading routes only) */}
       {!isLanding && (

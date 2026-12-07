@@ -22,8 +22,7 @@ const BURNER_STORAGE_KEY = "oracle_devnet_burner_secret_v1";
 const TAP_SESSION_KEY = "oracle_tap_session_v1";
 const NETWORK = process.env.NEXT_PUBLIC_SOLANA_NETWORK ?? "devnet";
 const RPC_URL = process.env.NEXT_PUBLIC_SOLANA_RPC_URL ?? "https://api.devnet.solana.com";
-const BURNER_ENABLED =
-  NETWORK === "devnet" && process.env.NEXT_PUBLIC_ENABLE_DEVNET_BURNER !== "false";
+const BURNER_ENABLED = false;
 
 export interface PendingTxState {
   signature?: string;

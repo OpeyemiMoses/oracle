@@ -76,18 +76,19 @@ export default function LandingPage() {
                 >
                   <OracleMascot state={mascotState} size={96} trackPointer />
                 </span>
-                T
+                C
               </span>
-              ap it.{" "}
-              <span className="font-serif-editorial italic font-normal text-[#0A0B0A]">
-                Play it.
-              </span>
+              all the market.
             </span>
-            <span className="block">Hand it to an agent.</span>
             <span className="block">
-              Or just{" "}
+              <span className="font-serif-editorial italic font-normal text-[#0A0B0A]">
+                Play the move.
+              </span>{" "}
+              Run an agent.
+            </span>
+            <span className="block">
               <span className="relative inline-block">
-                <span className="relative z-10">tweet at it.</span>
+                <span className="relative z-10">Tweet the trade.</span>
                 <span
                   aria-hidden="true"
                   className="absolute left-0 right-0 bottom-1.5 sm:bottom-2.5 md:bottom-3.5 h-3 sm:h-4 md:h-5 bg-[#A3E635] -z-0"
@@ -101,9 +102,10 @@ export default function LandingPage() {
         <div className="mt-10 md:mt-14 grid md:grid-cols-12 gap-8 items-end">
           <div className="md:col-span-6">
             <p className="text-[17px] sm:text-[19px] leading-[1.55] text-[#5C615B] max-w-[560px]">
-              A Solana prediction market and live Phoenix perps ecosystem you can swipe, play in
-              fullscreen arcade rounds, fund a bounded AI agent to trade, or trigger straight from
-              X by tagging <span className="font-mono font-semibold text-[#0A0B0A]">@oracle_fun</span>.
+              Solana-native prediction markets and live Phoenix perpetuals in one wallet-first
+              workspace — swipe live odds, play fullscreen market games, fund a bounded AI agent,
+              or trade straight from X with{" "}
+              <span className="font-mono font-semibold text-[#0A0B0A]">@oracle_fun</span>.
             </p>
           </div>
 
