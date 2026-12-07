@@ -22,10 +22,14 @@ export async function GET(req: NextRequest) {
   const amount = searchParams.get("amount") || null; // e.g. "5 mUSDC"
   const handle = searchParams.get("handle") || null; // e.g. "@trader"
   const tx = searchParams.get("tx") || null; // Solana tx signature
-  const isFilled = Boolean(tx) || searchParams.get("status")?.toUpperCase() === "FILLED";
-  const tag = isFilled
-    ? "POSITION FILLED · SOLANA DEVNET"
-    : searchParams.get("tag") || "SOLANA DEVNET · LIVE";
+  const isCreated = searchParams.get("status")?.toUpperCase() === "CREATED";
+  const isFilled =
+    !isCreated && (Boolean(tx) || searchParams.get("status")?.toUpperCase() === "FILLED");
+  const tag = isCreated
+    ? "MARKET CREATED · SOLANA DEVNET"
+    : isFilled
+      ? "POSITION FILLED · SOLANA DEVNET"
+      : searchParams.get("tag") || "SOLANA DEVNET · LIVE";
 
   return new ImageResponse(
     (
@@ -114,19 +118,19 @@ export async function GET(req: NextRequest) {
           }}
         >
           <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-            {(isFilled || side || amount || handle) && (
+            {(isCreated || isFilled || side || amount || handle) && (
               <div style={{ display: "flex", alignItems: "center", gap: "14px", fontSize: "18px" }}>
-                {isFilled && (
+                {(isCreated || isFilled) && (
                   <span
                     style={{
-                      backgroundColor: "#A3E635",
+                      backgroundColor: isCreated ? "#14F1D9" : "#A3E635",
                       color: "#0A0B0A",
                       fontWeight: 800,
                       padding: "6px 16px",
                       borderRadius: "999px",
                     }}
                   >
-                    POSITION FILLED
+                    {isCreated ? "MARKET CREATED" : "POSITION FILLED"}
                   </span>
                 )}
                 {side && (
