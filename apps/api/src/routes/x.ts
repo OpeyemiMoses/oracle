@@ -92,7 +92,15 @@ async function executeAutonomousXCommand(args: {
   // Branch A: Autonomous Create Market from X
   // Example: "@oracle_fun create market BTC > $100,000 in 24h with 5 mUSDC"
   // -------------------------------------------------------------------------
-  if (/\b(create|launch|open|new)\s+(?:a\s+)?market\b/i.test(args.commandText)) {
+  if (/\b(create|launch|open|new)\s+(?:a\s+)?(?:private\s+|public\s+)?market\b/i.test(args.commandText)) {
+    if (/\bprivate\b/i.test(args.commandText)) {
+      return {
+        executed: false,
+        action: "CREATE_MARKET",
+        reason:
+          "Private markets can only be created from the ORACLE dashboard (/app/markets/create). Only public markets can be created directly from X.",
+      };
+    }
     const seedMatch = args.commandText.match(/\bwith\s+(\d+(?:\.\d+)?)\s*(?:musdc|usdc|\$)?/i);
     const seedUsdc = seedMatch ? Math.min(1000, Math.max(1, Number(seedMatch[1]))) : 5;
     if (seedUsdc > binding.perTradeCapUsdc) {
@@ -226,12 +234,24 @@ async function executeAutonomousXCommand(args: {
     .replace(/\s+/g, " ")
     .trim();
 
-  const pool = await args.predictProvider.listMarkets({
-    status: "ACTIVE",
-    sort: "liquidity",
-    limit: 60,
-    offset: 0,
-  });
+  const [pool, privateRows] = await Promise.all([
+    args.predictProvider.listMarkets({
+      status: "ACTIVE",
+      sort: "liquidity",
+      limit: 60,
+      offset: 0,
+    }),
+    prisma.auditLog.findMany({
+      where: { action: "MARKET_VISIBILITY", resourceType: "MARKET" },
+      select: { resourceId: true, metadata: true },
+    }),
+  ]);
+  const privateSet = new Set(
+    privateRows
+      .filter((r) => (r.metadata as { visibility?: string } | null)?.visibility === "PRIVATE")
+      .map((r) => r.resourceId),
+  );
+  const publicPoolItems = pool.items.filter((m) => !privateSet.has(m.address));
 
   const qLower = rawQuery.toLowerCase();
   const assetPatterns: Array<{ key: string; re: RegExp }> = [
@@ -255,7 +275,7 @@ async function executeAutonomousXCommand(args: {
     .filter((w) => w.length >= 2 && !["on", "in", "by", "at", "above", "below"].includes(w));
 
   const nowMs = Date.now();
-  const scored = pool.items
+  const scored = publicPoolItems
     .map((m) => {
       const titleLower = m.title.toLowerCase();
       let score = 0;
@@ -300,7 +320,7 @@ async function executeAutonomousXCommand(args: {
 
   let market = scored[0]?.market;
   if (rawQuery.length > 0 && (!scored[0] || scored[0].score < 15)) {
-    const suggestions = pool.items
+    const suggestions = publicPoolItems
       .slice(0, 2)
       .map((m) => `"${m.title}"`)
       .join(" or ");

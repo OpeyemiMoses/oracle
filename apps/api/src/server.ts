@@ -408,16 +408,28 @@ app.get("/api/v1/me", async (req, reply) => {
 
 app.get("/api/v1/markets", async (req, reply) => {
   const query = MarketListQuerySchema.parse(req.query);
-  const result = await predictProvider.listMarkets(query);
+  const [result, privateRows] = await Promise.all([
+    predictProvider.listMarkets(query),
+    prisma.auditLog.findMany({
+      where: { action: "MARKET_VISIBILITY", resourceType: "MARKET" },
+      select: { resourceId: true, metadata: true },
+    }),
+  ]);
+  const privateSet = new Set(
+    privateRows
+      .filter((r) => (r.metadata as { visibility?: string } | null)?.visibility === "PRIVATE")
+      .map((r) => r.resourceId),
+  );
+  const publicItems = result.items.filter((m) => !privateSet.has(m.address));
   return reply.send({
     provider: "predict-pm-amm",
     network,
     freshness: result.freshness,
     observedAt: result.observedAt,
-    total: result.total,
+    total: Math.max(0, result.total - privateSet.size),
     limit: query.limit,
     offset: query.offset,
-    items: result.items,
+    items: publicItems,
   });
 });
 
@@ -429,7 +441,19 @@ app.get("/api/v1/markets/:marketId", async (req, reply) => {
       error: { code: "MARKET_NOT_FOUND", message: `Market ${marketId} not found on ${network}.` },
     });
   }
-  return reply.send(market);
+  const visRow = await prisma.auditLog.findFirst({
+    where: {
+      action: "MARKET_VISIBILITY",
+      resourceType: "MARKET",
+      resourceId: market.address,
+    },
+    orderBy: { createdAt: "desc" },
+  });
+  const visibility =
+    (visRow?.metadata as { visibility?: string } | null)?.visibility === "PRIVATE"
+      ? "PRIVATE"
+      : "PUBLIC";
+  return reply.send({ ...market, visibility });
 });
 
 app.post("/api/v1/markets/quote", async (req, reply) => {

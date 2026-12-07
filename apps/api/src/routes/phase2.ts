@@ -408,8 +408,22 @@ export function registerPhase2Routes(
   // Earn / Liquidity & Market Creation (PREDICT pm-AMM)
   // -------------------------------------------------------------------------
   app.get("/api/v1/earn/pools", async (_req, reply) => {
-    const pools = await predictProvider.listLiquidityPools(24);
-    return reply.send(pools);
+    const [poolsRes, privateRows] = await Promise.all([
+      predictProvider.listLiquidityPools(24),
+      prisma.auditLog.findMany({
+        where: { action: "MARKET_VISIBILITY", resourceType: "MARKET" },
+        select: { resourceId: true, metadata: true },
+      }),
+    ]);
+    const privateSet = new Set(
+      privateRows
+        .filter((r) => (r.metadata as { visibility?: string } | null)?.visibility === "PRIVATE")
+        .map((r) => r.resourceId),
+    );
+    return reply.send({
+      ...poolsRes,
+      pools: poolsRes.pools.filter((p) => !privateSet.has(p.poolId)),
+    });
   });
 
   app.post("/api/v1/markets/liquidity/prepare", async (req, reply) => {
@@ -419,9 +433,29 @@ export function registerPhase2Routes(
   });
 
   app.post("/api/v1/markets/create/prepare", async (req, reply) => {
-    const input = PrepareCreateMarketSchema.parse(req.body);
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    const visibility = body.visibility === "PRIVATE" ? "PRIVATE" : "PUBLIC";
+    const input = PrepareCreateMarketSchema.parse(body);
     const bundle = await predictProvider.prepareCreateMarketTransaction(input);
-    return reply.send(bundle);
+    if (visibility === "PRIVATE") {
+      await prisma.auditLog
+        .create({
+          data: {
+            actorType: "WALLET",
+            actorId: input.walletPublicKey,
+            action: "MARKET_VISIBILITY",
+            resourceType: "MARKET",
+            resourceId: bundle.marketAddress,
+            metadata: {
+              visibility: "PRIVATE",
+              creatorWallet: input.walletPublicKey,
+              name: input.name,
+            },
+          },
+        })
+        .catch(() => {});
+    }
+    return reply.send({ ...bundle, visibility });
   });
 
   app.post("/api/v1/markets/claim/prepare", async (req, reply) => {

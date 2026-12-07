@@ -254,6 +254,22 @@ export default function MarketDetailPage() {
             <Sparkles className="w-3.5 h-3.5 text-[#A3E635]" />
             Ask Oracle
           </button>
+          {(market as { visibility?: string }).visibility === "PRIVATE" && (
+            <>
+              <StatusBadge status="CACHED" label="PRIVATE · LINK ONLY" />
+              <button
+                type="button"
+                onClick={() => {
+                  if (typeof window !== "undefined") {
+                    navigator.clipboard.writeText(window.location.href).catch(() => {});
+                  }
+                }}
+                className="oracle-btn-secondary text-xs font-mono"
+              >
+                Copy Invite Link
+              </button>
+            </>
+          )}
           <StatusBadge status={market.freshness} label={`${market.network.toUpperCase()} · ${market.status}`} />
         </div>
       </div>
