@@ -2,7 +2,7 @@
 
 import React, { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Check, Copy } from "lucide-react";
+import { Check, Copy, Pencil, X } from "lucide-react";
 import type { PredictionQuoteDTO, UnsignedTransactionBundleDTO } from "@oracle/validation";
 import { DisclosureBanner, StatusBadge } from "@oracle/ui";
 import { oracleApi } from "@/lib/api";
@@ -66,6 +66,8 @@ function TradeFromXInner() {
   const [fundingKey, setFundingKey] = useState(false);
   const [withdrawingKey, setWithdrawingKey] = useState(false);
   const [copiedKey, setCopiedKey] = useState(false);
+  const [editingLink, setEditingLink] = useState(false);
+  const [editingSender, setEditingSender] = useState(false);
   const [linkedInfo, setLinkedInfo] = useState<LinkedHandleState | null>(null);
 
   // Command composer state
@@ -145,6 +147,7 @@ function TradeFromXInner() {
       if (!resp.ok) throw new Error(body?.error?.message ?? "Failed to link X handle");
       setLinkedInfo({ linked: true, ...body });
       setSenderHandle(body.handle);
+      setEditingLink(false);
       toast(`Linked ${body.handle} to a capped Devnet Buying Key.`, {
         title: "X Account Linked",
         tone: "success",
@@ -416,55 +419,67 @@ function TradeFromXInner() {
                 </p>
               </div>
               {linkedInfo?.linked && (
-                <StatusBadge status="LIVE" label={`LINKED: ${linkedInfo.handle}`} />
+                <div className="flex items-center gap-2.5">
+                  <StatusBadge status="LIVE" label={`LINKED: ${linkedInfo.handle}`} />
+                  <button
+                    type="button"
+                    title={editingLink ? "Close edit" : "Edit X handle & caps"}
+                    onClick={() => setEditingLink((v) => !v)}
+                    className="p-1.5 rounded-full hover:bg-[#0A0B0A]/8 text-[#5C615B] hover:text-[#0A0B0A] transition-colors"
+                  >
+                    {editingLink ? <X className="w-3.5 h-3.5" /> : <Pencil className="w-3.5 h-3.5" />}
+                  </button>
+                </div>
               )}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs items-end">
-              <div>
-                <label className="block text-[#5C615B] mb-1">Your X Handle</label>
-                <input
-                  value={linkHandleInput}
-                  onChange={(e) => setLinkHandleInput(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-[#0A0B0A]/14 bg-[#F5F4EE] font-mono text-[#0A0B0A]"
-                  required
-                />
+            {(!linkedInfo?.linked || editingLink) && (
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs items-end">
+                <div>
+                  <label className="block text-[#5C615B] mb-1">Your X Handle</label>
+                  <input
+                    value={linkHandleInput}
+                    onChange={(e) => setLinkHandleInput(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-[#0A0B0A]/14 bg-[#F5F4EE] font-mono text-[#0A0B0A]"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-[#5C615B] mb-1">Per-Trade Cap (mUSDC)</label>
+                  <input
+                    type="number"
+                    min="0.5"
+                    step="0.5"
+                    value={perTradeCap}
+                    onChange={(e) => setPerTradeCap(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-[#0A0B0A]/14 bg-[#F5F4EE] font-mono text-[#0A0B0A]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[#5C615B] mb-1">Daily Cap (mUSDC)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={dailyCap}
+                    onChange={(e) => setDailyCap(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-[#0A0B0A]/14 bg-[#F5F4EE] font-mono text-[#0A0B0A]"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={linking || !isConnected}
+                  className="py-2.5 px-4 rounded-full bg-[#0A0B0A] text-[#F5F4EE] font-semibold hover:bg-[#1A1C1A] disabled:opacity-45"
+                >
+                  {!isConnected
+                    ? "Connect Wallet First"
+                    : linking
+                      ? "Linking..."
+                      : linkedInfo?.linked
+                        ? "Save X Caps"
+                        : "Link X & Create Key"}
+                </button>
               </div>
-              <div>
-                <label className="block text-[#5C615B] mb-1">Per-Trade Cap (mUSDC)</label>
-                <input
-                  type="number"
-                  min="0.5"
-                  step="0.5"
-                  value={perTradeCap}
-                  onChange={(e) => setPerTradeCap(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-[#0A0B0A]/14 bg-[#F5F4EE] font-mono text-[#0A0B0A]"
-                />
-              </div>
-              <div>
-                <label className="block text-[#5C615B] mb-1">Daily Cap (mUSDC)</label>
-                <input
-                  type="number"
-                  min="1"
-                  value={dailyCap}
-                  onChange={(e) => setDailyCap(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-[#0A0B0A]/14 bg-[#F5F4EE] font-mono text-[#0A0B0A]"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={linking || !isConnected}
-                className="py-2.5 px-4 rounded-full bg-[#0A0B0A] text-[#F5F4EE] font-semibold hover:bg-[#1A1C1A] disabled:opacity-45"
-              >
-                {!isConnected
-                  ? "Connect Wallet First"
-                  : linking
-                    ? "Linking..."
-                    : linkedInfo?.linked
-                      ? "Update X Caps"
-                      : "Link X & Create Key"}
-              </button>
-            </div>
+            )}
           </form>
         }
         bottom={
@@ -577,16 +592,33 @@ function TradeFromXInner() {
                 }}
                 className="space-y-4"
               >
-                <div className="text-xs font-mono text-[#7B807A]">TWEET COMMAND COMPOSER</div>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="text-xs font-mono text-[#7B807A]">TWEET COMMAND COMPOSER</div>
+                  {linkedInfo?.linked && (
+                    <div className="flex items-center gap-1.5 text-xs font-mono text-[#5C615B]">
+                      <span>{senderHandle}</span>
+                      <button
+                        type="button"
+                        title={editingSender ? "Done editing sender" : "Edit sender X handle"}
+                        onClick={() => setEditingSender((v) => !v)}
+                        className="p-1 rounded-full hover:bg-[#0A0B0A]/8 text-[#5C615B] hover:text-[#0A0B0A] transition-colors"
+                      >
+                        {editingSender ? <X className="w-3.5 h-3.5" /> : <Pencil className="w-3.5 h-3.5" />}
+                      </button>
+                    </div>
+                  )}
+                </div>
                 <div className="space-y-3 text-xs">
-                  <div>
-                    <label className="block text-[#5C615B] mb-1">Sender X Handle</label>
-                    <input
-                      value={senderHandle}
-                      onChange={(e) => setSenderHandle(e.target.value)}
-                      className="w-full px-3.5 py-2 rounded-xl border border-[#0A0B0A]/14 bg-[#F5F4EE] font-mono text-[#0A0B0A]"
-                    />
-                  </div>
+                  {(!linkedInfo?.linked || editingSender) && (
+                    <div>
+                      <label className="block text-[#5C615B] mb-1">Sender X Handle</label>
+                      <input
+                        value={senderHandle}
+                        onChange={(e) => setSenderHandle(e.target.value)}
+                        className="w-full px-3.5 py-2 rounded-xl border border-[#0A0B0A]/14 bg-[#F5F4EE] font-mono text-[#0A0B0A]"
+                      />
+                    </div>
+                  )}
                   <div>
                     <label className="block text-[#5C615B] mb-1">Tweet Text</label>
                     <textarea
