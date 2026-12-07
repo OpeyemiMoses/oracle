@@ -1251,6 +1251,99 @@ export function registerXRoutes(
     });
   });
 
+  // 7b. Withdraw LP / Creator Seed from Linked X Buying Key (blocked if other traders have staked)
+  app.post("/api/v1/x/withdraw-lp", async (req, reply) => {
+    const input = z
+      .object({
+        ownerWallet: z.string().trim().min(32).max(64),
+        handle: z.string().trim().min(2).max(40),
+        marketAddress: z.string().trim().min(32).max(64),
+        sharesToBurnMicro: z.string().regex(/^\d+$/),
+      })
+      .parse(req.body ?? {});
+
+    const binding = await getLatestXBinding(input.handle);
+    if (!binding || binding.revoked) {
+      return reply.status(404).send({
+        error: { code: "BINDING_NOT_FOUND", message: "No active linked Buying Key for this X handle." },
+      });
+    }
+    if (binding.ownerWallet !== input.ownerWallet) {
+      return reply.status(403).send({
+        error: {
+          code: "FORBIDDEN",
+          message: "Only the wallet that linked this X handle can withdraw LP from its Buying Key.",
+        },
+      });
+    }
+
+    const creatorRow = await prisma.auditLog
+      .findFirst({
+        where: {
+          action: "MARKET_VISIBILITY",
+          resourceId: input.marketAddress,
+          actorId: { in: [binding.buyingKeyPublicKey, input.ownerWallet] },
+        },
+        select: { id: true },
+      })
+      .catch(() => null);
+    if (creatorRow) {
+      const dbTrades = await prisma.transaction
+        .count({
+          where: {
+            actionType: { in: ["PREDICT_SWAP", "PREDICT_ADD_LP", "PREDICT_LP_DEPOSIT"] },
+            metadata: { path: ["marketAddress"], equals: input.marketAddress },
+          },
+        })
+        .catch(() => 0);
+      if (dbTrades > 0) {
+        return reply.status(409).send({
+          error: {
+            code: "CREATOR_SEED_LOCKED",
+            message:
+              "Other traders have already staked in this market. Creator seed liquidity cannot be withdrawn until resolution.",
+          },
+        });
+      }
+    }
+
+    const kp = Keypair.fromSecretKey(decryptSecretKey(binding.encryptedSecret));
+    const bundle = await predictProvider.prepareWithdrawLiquidityTransaction({
+      marketAddress: input.marketAddress,
+      walletPublicKey: kp.publicKey.toBase58(),
+      sharesToBurnMicro: input.sharesToBurnMicro,
+    });
+    const tx = Transaction.from(Buffer.from(bundle.transactionBase64, "base64"));
+    tx.partialSign(kp);
+    const conn = createSolanaConnection();
+    const signature = await conn.sendRawTransaction(tx.serialize(), { skipPreflight: false });
+    const rec = await reconcileSignature(conn, signature, "devnet");
+    const explorerUrl = getExplorerUrl(signature, "tx", "devnet");
+
+    await prisma.transaction
+      .upsert({
+        where: { network_signature: { network: "devnet", signature } },
+        create: {
+          walletAddress: kp.publicKey.toBase58(),
+          network: "devnet",
+          actionType: "PREDICT_REMOVE_LP",
+          signature,
+          status: rec.status,
+          metadata: {
+            source: "X_KEY_WITHDRAW_LP",
+            marketAddress: input.marketAddress,
+            ownerWallet: input.ownerWallet,
+            senderHandle: binding.handle,
+            explorerUrl,
+          },
+        },
+        update: { status: rec.status },
+      })
+      .catch(() => {});
+
+    return reply.send({ ok: true, signature, explorerUrl, status: rec.status });
+  });
+
   // 8. Execute Autonomous Tweet Command using Linked Buying Key
   app.post("/api/v1/x/execute-tweet", async (req, reply) => {
     const input = z

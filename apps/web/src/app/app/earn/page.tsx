@@ -29,6 +29,12 @@ interface UserLpPosition {
   sharesMicro: string;
   depositedUsdc: string;
   status: string;
+  isXKey?: boolean;
+  xHandle?: string | null;
+  walletLabel?: string | null;
+  isCreator?: boolean;
+  tradeCount?: number;
+  canWithdraw?: boolean;
 }
 
 export default function EarnPage() {
@@ -117,33 +123,57 @@ export default function EarnPage() {
 
   const handleWithdraw = async (pos: UserLpPosition) => {
     if (!activePublicKey) return;
+    if (pos.canWithdraw === false) {
+      toast("Other traders have already staked in this market. Creator seed is locked until resolution.", {
+        title: "Creator Seed Locked",
+        tone: "error",
+      });
+      return;
+    }
     setWithdrawingAddr(pos.marketAddress);
     try {
-      const resp = await fetch("/api/v1/markets/liquidity/withdraw/prepare", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          marketAddress: pos.marketAddress,
-          walletPublicKey: activePublicKey,
-          sharesToBurnMicro: pos.sharesMicro,
-        }),
-      });
-      const bundle = await resp.json();
-      if (!resp.ok) throw new Error(bundle?.error?.message ?? "Failed to prepare LP withdraw");
-      const sig = await signAndSendPreparedTx(bundle.transactionBase64);
+      let sig: string;
+      if (pos.isXKey && pos.xHandle) {
+        const resp = await fetch("/api/v1/x/withdraw-lp", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            ownerWallet: activePublicKey,
+            handle: pos.xHandle,
+            marketAddress: pos.marketAddress,
+            sharesToBurnMicro: pos.sharesMicro,
+          }),
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data?.error?.message ?? "Failed to withdraw X Key LP");
+        sig = data.signature;
+      } else {
+        const resp = await fetch("/api/v1/markets/liquidity/withdraw/prepare", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            marketAddress: pos.marketAddress,
+            walletPublicKey: activePublicKey,
+            sharesToBurnMicro: pos.sharesMicro,
+          }),
+        });
+        const bundle = await resp.json();
+        if (!resp.ok) throw new Error(bundle?.error?.message ?? "Failed to prepare LP withdraw");
+        sig = await signAndSendPreparedTx(bundle.transactionBase64);
+        await oracleApi
+          .reconcileTransaction({
+            signature: sig,
+            walletPublicKey: activePublicKey,
+            marketAddress: pos.marketAddress,
+            actionType: "PREDICT_REMOVE_LP",
+          })
+          .catch(() => {});
+      }
       setPendingTx({
         signature: sig,
         status: "PENDING",
         label: `Withdraw LP from ${pos.marketTitle.slice(0, 28)}`,
       });
-      await oracleApi
-        .reconcileTransaction({
-          signature: sig,
-          walletPublicKey: activePublicKey,
-          marketAddress: pos.marketAddress,
-          actionType: "PREDICT_REMOVE_LP",
-        })
-        .catch(() => {});
       toast(`Liquidity withdrawn (${sig.slice(0, 10)}...)`, { title: "Liquidity", tone: "success" });
       await Promise.all([loadPools(), loadMyLp()]);
     } catch (err) {
@@ -229,11 +259,22 @@ export default function EarnPage() {
                       </div>
                       <button
                         type="button"
-                        disabled={withdrawingAddr === pos.marketAddress}
+                        disabled={withdrawingAddr === pos.marketAddress || pos.canWithdraw === false}
+                        title={
+                          pos.canWithdraw === false
+                            ? "Other traders have staked — creator seed is locked until resolution"
+                            : undefined
+                        }
                         onClick={() => void handleWithdraw(pos)}
                         className="px-4 py-1.5 rounded-full bg-[#A3E635] text-[#0A0B0A] font-semibold disabled:opacity-45"
                       >
-                        {withdrawingAddr === pos.marketAddress ? "Withdrawing..." : "Withdraw 100%"}
+                        {pos.canWithdraw === false
+                          ? "Locked (Staked)"
+                          : withdrawingAddr === pos.marketAddress
+                            ? "Withdrawing..."
+                            : pos.isXKey
+                              ? "Withdraw 100% (X Key)"
+                              : "Withdraw 100%"}
                       </button>
                     </div>
                   ))}

@@ -465,15 +465,27 @@ export function registerPhase2Routes(
         take: 40,
       })
       .catch(() => []);
-    const extraMarkets = createdRows
-      .map((r) => {
-        const meta = (r.metadata ?? {}) as { title?: string; marketAddress?: string };
-        return {
-          marketAddress: r.resourceId || meta.marketAddress || "",
-          marketTitle: meta.title || `PREDICT Market ${(r.resourceId || "").slice(0, 8)}...`,
-        };
-      })
-      .filter((m) => m.marketAddress.length >= 32);
+    const extraMarkets = await Promise.all(
+      createdRows
+        .map((r) => {
+          const meta = (r.metadata ?? {}) as { title?: string; marketAddress?: string };
+          return {
+            marketAddress: r.resourceId || meta.marketAddress || "",
+            marketTitle: meta.title || "",
+          };
+        })
+        .filter((m) => m.marketAddress.length >= 32)
+        .map(async (m) => {
+          if (m.marketTitle) return m;
+          const live = await predictProvider.getMarket(m.marketAddress).catch(() => null);
+          return {
+            marketAddress: m.marketAddress,
+            marketTitle: live?.title || `PREDICT Market ${m.marketAddress.slice(0, 8)}...`,
+          };
+        }),
+    );
+
+    const createdSet = new Set(extraMarkets.map((m) => m.marketAddress));
 
     const [ownerRes, xRes] = await Promise.all([
       predictProvider.listUserLpPositions(wallet, extraMarkets),
@@ -482,17 +494,44 @@ export function registerPhase2Routes(
         : Promise.resolve({ positions: [] }),
     ]);
 
-    const positions = [
-      ...ownerRes.positions.map((p) => ({ ...p, isXKey: false, walletLabel: null as string | null })),
-      ...xRes.positions.map((p) => ({
-        ...p,
-        marketTitle: `${p.marketTitle} (${xHandle} Key)`,
-        isXKey: true,
-        walletLabel: `${xHandle} Key`,
-      })),
-    ];
+    const annotate = async (
+      items: typeof ownerRes.positions,
+      isXKey: boolean,
+    ) =>
+      Promise.all(
+        items.map(async (p) => {
+          const isCreator = createdSet.has(p.marketAddress);
+          let tradeCount = 0;
+          if (isCreator) {
+            tradeCount = await prisma.transaction
+              .count({
+                where: {
+                  actionType: { in: ["PREDICT_SWAP", "PREDICT_ADD_LP", "PREDICT_LP_DEPOSIT"] },
+                  metadata: { path: ["marketAddress"], equals: p.marketAddress },
+                },
+              })
+              .catch(() => 0);
+          }
+          const canWithdraw = !isCreator || tradeCount === 0;
+          return {
+            ...p,
+            marketTitle: isXKey ? `${p.marketTitle} (${xHandle} Key)` : p.marketTitle,
+            isXKey,
+            xHandle: isXKey ? xHandle : null,
+            walletLabel: isXKey ? `${xHandle} Key` : null,
+            isCreator,
+            tradeCount,
+            canWithdraw,
+          };
+        }),
+      );
 
-    return reply.send({ positions });
+    const [annotatedOwner, annotatedX] = await Promise.all([
+      annotate(ownerRes.positions, false),
+      annotate(xRes.positions, true),
+    ]);
+
+    return reply.send({ positions: [...annotatedOwner, ...annotatedX] });
   });
 
   app.post("/api/v1/markets/liquidity/withdraw/prepare", async (req, reply) => {
@@ -503,6 +542,38 @@ export function registerPhase2Routes(
         sharesToBurnMicro: z.string().regex(/^\d+$/),
       })
       .parse(req.body);
+
+    // Creator seed lock: if this wallet created the market and anyone else has traded, block unstaking seed
+    const creatorRow = await prisma.auditLog
+      .findFirst({
+        where: {
+          action: "MARKET_VISIBILITY",
+          resourceId: input.marketAddress,
+          actorId: input.walletPublicKey,
+        },
+        select: { id: true },
+      })
+      .catch(() => null);
+    if (creatorRow) {
+      const dbTrades = await prisma.transaction
+        .count({
+          where: {
+            actionType: { in: ["PREDICT_SWAP", "PREDICT_ADD_LP", "PREDICT_LP_DEPOSIT"] },
+            metadata: { path: ["marketAddress"], equals: input.marketAddress },
+          },
+        })
+        .catch(() => 0);
+      if (dbTrades > 0) {
+        return reply.status(409).send({
+          error: {
+            code: "CREATOR_SEED_LOCKED",
+            message:
+              "Other traders have already staked in this market. Creator seed liquidity cannot be withdrawn until resolution.",
+          },
+        });
+      }
+    }
+
     const bundle = await predictProvider.prepareWithdrawLiquidityTransaction(input);
     return reply.send(bundle);
   });
