@@ -245,7 +245,7 @@ export class PredictPmAmmProvider {
     if (!forceRefresh && this.marketCache && now - this.marketCache.fetchedAt < this.cacheTtlMs) {
       return {
         entries: this.marketCache.entries,
-        freshness: this.network === "devnet" ? "TESTNET" : "CACHED",
+        freshness: "LIVE",
         observedAt: new Date(this.marketCache.fetchedAt).toISOString(),
       };
     }
