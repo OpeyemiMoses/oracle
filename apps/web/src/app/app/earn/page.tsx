@@ -1,0 +1,160 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { DisclosureBanner, StatusBadge } from "@oracle/ui";
+import { useOracleWallet } from "@/components/WalletProvider";
+import { ReceiptCard } from "@/components/ReceiptCard";
+
+interface PoolItem {
+  poolId: string;
+  marketId: string;
+  marketTitle: string;
+  collateralSymbol: string;
+  liquidityMicro: string;
+  lEff: number;
+  feeBps: number;
+  apy: null;
+  apyDisclosure: string;
+  closeAt: string;
+}
+
+export default function EarnPage() {
+  const { activePublicKey, isConnected, signAndSendPreparedTx, setPendingTx } = useOracleWallet();
+  const [pools, setPools] = useState<PoolItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [depositAmt, setDepositAmt] = useState("10");
+  const [msg, setMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch("/api/v1/earn/pools")
+      .then((r) => r.json())
+      .then((d) => setPools(d.pools ?? []))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const handleDeposit = async (pool: PoolItem) => {
+    if (!activePublicKey) return;
+    setMsg(null);
+    try {
+      const resp = await fetch("/api/v1/markets/liquidity/prepare", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          marketAddress: pool.poolId,
+          walletPublicKey: activePublicKey,
+          amountMicro: Math.floor(Number(depositAmt) * 1_000_000),
+        }),
+      });
+      const bundle = await resp.json();
+      if (!resp.ok) throw new Error(bundle?.error?.message ?? "Failed to prepare LP deposit");
+      const sig = await signAndSendPreparedTx(bundle.transactionBase64);
+      setPendingTx({
+        signature: sig,
+        status: "PENDING",
+        label: `LP Deposit ${depositAmt} mUSDC into ${pool.marketTitle.slice(0, 28)}`,
+      });
+      setMsg(`Submitted LP deposit tx: ${sig}`);
+    } catch (err) {
+      setMsg(err instanceof Error ? err.message : "LP deposit cancelled or failed");
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-3xl font-semibold tracking-[-0.03em] text-[#0A0B0A]">
+              Earn &amp; Liquidity Pools
+            </h1>
+            <StatusBadge status="TESTNET" label="PREDICT pm-AMM · NO FAKE APY" />
+          </div>
+          <p className="text-xs text-[#5C615B] mt-1">
+            Verified PREDICT pm-AMM pools on Solana Devnet. APY is reported as Unavailable rather
+            than fabricated.
+          </p>
+        </div>
+        <Link
+          href="/app/markets/create"
+          className="px-5 py-2.5 rounded-full text-xs font-semibold bg-[#0A0B0A] text-[#F5F4EE]"
+        >
+          + Create Devnet Market
+        </Link>
+      </div>
+
+      <DisclosureBanner title="No Fabricated Yield Disclosure" tone="warn">
+        pm-AMM liquidity providers earn from trading fees and time-decaying liquidity (L_eff), but
+        are exposed to inventory and outcome-resolution risk. ORACLE never displays invented APY.
+      </DisclosureBanner>
+
+      {msg && <DisclosureBanner title="Liquidity Action" tone="info">{msg}</DisclosureBanner>}
+
+      <ReceiptCard
+        top={
+          <div>
+            <div className="flex items-center gap-3 mb-4 text-xs">
+              <span className="text-[#5C615B] font-medium">Deposit amount (mUSDC):</span>
+              <input
+                type="number"
+                min="1"
+                value={depositAmt}
+                onChange={(e) => setDepositAmt(e.target.value)}
+                className="w-28 px-3 py-1.5 rounded-xl border border-[#0A0B0A]/14 bg-[#F5F4EE] text-[#0A0B0A] font-mono"
+              />
+            </div>
+
+            {loading ? (
+              <p className="text-xs text-[#5C615B]">Loading verified PREDICT pools...</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs font-mono">
+                  <thead className="text-left text-[#7B807A] border-b border-[#0A0B0A]/10">
+                    <tr>
+                      <th className="py-2 pr-3">Pool / Market</th>
+                      <th className="py-2 pr-3">Reserves</th>
+                      <th className="py-2 pr-3">Swap Fee</th>
+                      <th className="py-2 pr-3">APY</th>
+                      <th className="py-2">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {pools.map((p) => (
+                      <tr key={p.poolId} className="border-b border-[#0A0B0A]/8 hover:bg-[#F5F4EE]">
+                        <td className="py-2.5 pr-3">
+                          <Link href={`/markets/${p.poolId}`} className="underline text-[#0A0B0A] font-medium">
+                            {p.marketTitle}
+                          </Link>
+                        </td>
+                        <td className="py-2.5 pr-3 text-[#0A0B0A]">
+                          {(Number(p.liquidityMicro) / 1_000_000).toFixed(2)} {p.collateralSymbol}
+                        </td>
+                        <td className="py-2.5 pr-3 text-[#5C615B]">{p.feeBps / 100}%</td>
+                        <td className="py-2.5 pr-3 text-[#7B807A]">Unavailable</td>
+                        <td className="py-2.5">
+                          <button
+                            type="button"
+                            disabled={!isConnected}
+                            onClick={() => handleDeposit(p)}
+                            className="px-3 py-1.5 rounded-full bg-[#0A0B0A] text-[#F5F4EE] disabled:opacity-35"
+                          >
+                            {isConnected ? `Deposit ${depositAmt} mUSDC` : "Connect Wallet"}
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        }
+        bottom={
+          <div className="text-xs font-mono text-[#5C615B]">
+            2% swap fee split 50% protocol DAO / 50% market creator · L_eff decays toward resolution
+          </div>
+        }
+      />
+    </div>
+  );
+}

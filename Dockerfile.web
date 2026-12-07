@@ -1,0 +1,31 @@
+FROM node:20-slim
+
+RUN apt-get update -y && apt-get install -y ca-certificates && rm -rf /var/lib/apt/lists/*
+RUN corepack enable && corepack prepare pnpm@9.15.4 --activate
+
+WORKDIR /app
+
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
+COPY packages ./packages
+COPY apps ./apps
+
+RUN pnpm install --frozen-lockfile
+
+ARG API_URL=https://oracle-api-production-3361c714.up.railway.app
+ARG NEXT_PUBLIC_API_URL=https://oracle-api-production-3361c714.up.railway.app
+ARG NEXT_PUBLIC_SOLANA_NETWORK=devnet
+ARG NEXT_PUBLIC_SOLANA_RPC_URL=https://api.devnet.solana.com
+ARG NEXT_PUBLIC_ENABLE_DEVNET_BURNER=true
+ENV API_URL=$API_URL
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+ENV NEXT_PUBLIC_SOLANA_NETWORK=$NEXT_PUBLIC_SOLANA_NETWORK
+ENV NEXT_PUBLIC_SOLANA_RPC_URL=$NEXT_PUBLIC_SOLANA_RPC_URL
+ENV NEXT_PUBLIC_ENABLE_DEVNET_BURNER=$NEXT_PUBLIC_ENABLE_DEVNET_BURNER
+ENV NEXT_TELEMETRY_DISABLED=1
+
+RUN pnpm --filter @oracle/web... run build
+
+ENV NODE_ENV=production
+EXPOSE 3000
+
+CMD ["sh", "-c", "pnpm --filter @oracle/web exec next start -H 0.0.0.0 -p ${PORT:-3000}"]

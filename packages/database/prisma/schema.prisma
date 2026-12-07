@@ -1,0 +1,523 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                String   @id @default(uuid())
+  email             String?  @unique
+  username          String   @unique
+  displayName       String?
+  avatarUrl         String?
+  bio               String?
+  profileVisibility String   @default("PRIVATE") // PRIVATE | PUBLIC
+  role              String   @default("USER") // USER | SUPPORT | RISK_OPERATOR | ADMIN
+  status            String   @default("ACTIVE")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  wallets           Wallet[]
+  sessions          Session[]
+  watchlist         WatchlistItem[]
+  predictionPos     PredictionPosition[]
+  perpsPos          PerpsPosition[]
+  liquidityPos      LiquidityPosition[]
+  transactions      Transaction[]
+  researchReports   ResearchReport[]
+  agents            Agent[]
+  notifications     Notification[]
+  preference        UserPreference?
+}
+
+model Session {
+  id        String    @id @default(uuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  userAgent String?
+  ipHash    String?
+  createdAt DateTime  @default(now())
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Wallet {
+  id             String   @id @default(uuid())
+  userId         String
+  publicKey      String
+  chain          String   @default("solana")
+  network        String   @default("devnet")
+  label          String?
+  isPrimary      Boolean  @default(false)
+  isBurner       Boolean  @default(false)
+  connectedAt    DateTime @default(now())
+  lastVerifiedAt DateTime?
+  status         String   @default("ACTIVE")
+
+  user           User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  predictionPos  PredictionPosition[]
+  perpsPos       PerpsPosition[]
+  liquidityPos   LiquidityPosition[]
+  transactions   Transaction[]
+
+  @@unique([chain, publicKey])
+  @@index([userId])
+}
+
+model WalletNonce {
+  id        String    @id @default(uuid())
+  publicKey String
+  nonce     String    @unique
+  domain    String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([publicKey, expiresAt])
+}
+
+model Provider {
+  id                     String    @id @default(uuid())
+  name                   String
+  kind                   String    // PREDICTION | PERPS | RPC | AI | NEWS
+  network                String
+  configurationReference String?
+  healthStatus           String    @default("UNKNOWN")
+  lastHealthCheckAt      DateTime?
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+
+  markets                Market[]
+  perpsPositions         PerpsPosition[]
+  liquidityPositions     LiquidityPosition[]
+  transactions           Transaction[]
+
+  @@unique([name, network])
+}
+
+model Market {
+  id                String    @id @default(uuid())
+  providerId        String
+  externalMarketId  String
+  address           String
+  network           String
+  programId         String
+  marketType        String    @default("binary")
+  title             String
+  description       String?
+  category          String    @default("Other")
+  resolutionRules   String?
+  resolutionSources Json?
+  closeAt           DateTime
+  status            String    @default("ACTIVE")
+  winningSide       String?
+  lastIndexedAt     DateTime  @default(now())
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  provider          Provider             @relation(fields: [providerId], references: [id])
+  outcomes          MarketOutcome[]
+  snapshots         MarketSnapshot[]
+  watchlistItems    WatchlistItem[]
+  positions         PredictionPosition[]
+  researchReports   ResearchReport[]
+
+  @@unique([providerId, network, externalMarketId])
+  @@index([network, status, closeAt])
+  @@index([address])
+}
+
+model MarketOutcome {
+  id                String   @id @default(uuid())
+  marketId          String
+  externalOutcomeId String
+  label             String
+  mintAddress       String?
+  sortOrder         Int      @default(0)
+
+  market            Market               @relation(fields: [marketId], references: [id], onDelete: Cascade)
+  snapshots         MarketSnapshot[]
+  positions         PredictionPosition[]
+
+  @@unique([marketId, externalOutcomeId])
+}
+
+model MarketSnapshot {
+  id              String   @id @default(uuid())
+  marketId        String
+  outcomeId       String
+  price           Decimal  @db.Decimal(18, 8)
+  volumeMicro     BigInt   @default(0)
+  liquidityMicro  BigInt   @default(0)
+  source          String
+  observedAt      DateTime
+  indexedAt       DateTime @default(now())
+  freshnessStatus String   @default("INDEXED")
+
+  market          Market        @relation(fields: [marketId], references: [id], onDelete: Cascade)
+  outcome         MarketOutcome @relation(fields: [outcomeId], references: [id], onDelete: Cascade)
+
+  @@index([marketId, observedAt])
+}
+
+model WatchlistItem {
+  id        String   @id @default(uuid())
+  userId    String
+  marketId  String
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  market    Market   @relation(fields: [marketId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, marketId])
+}
+
+model PredictionPosition {
+  id                 String   @id @default(uuid())
+  userId             String
+  walletId           String
+  marketId           String
+  outcomeId          String
+  providerPositionId String?
+  quantityMicro      BigInt   @default(0)
+  costBasisMicro     BigInt   @default(0)
+  currentValueMicro  BigInt   @default(0)
+  realizedPnlMicro   BigInt   @default(0)
+  unrealizedPnlMicro BigInt   @default(0)
+  lastReconciledAt   DateTime @default(now())
+  status             String   @default("OPEN")
+
+  user               User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  wallet             Wallet        @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  market             Market        @relation(fields: [marketId], references: [id], onDelete: Cascade)
+  outcome            MarketOutcome @relation(fields: [outcomeId], references: [id], onDelete: Cascade)
+
+  @@unique([walletId, marketId, outcomeId])
+  @@index([userId, status])
+}
+
+model PerpsPosition {
+  id                 String   @id @default(uuid())
+  userId             String
+  walletId           String
+  providerId         String
+  externalPositionId String?
+  marketSymbol       String
+  side               String
+  size               Decimal  @db.Decimal(24, 8)
+  entryPrice         Decimal  @db.Decimal(24, 8)
+  markPrice          Decimal  @db.Decimal(24, 8)
+  collateral         Decimal  @db.Decimal(24, 8)
+  leverage           Decimal  @db.Decimal(10, 4)
+  unrealizedPnl      Decimal  @db.Decimal(24, 8)
+  realizedPnl        Decimal  @db.Decimal(24, 8)
+  liquidationPrice   Decimal? @db.Decimal(24, 8)
+  lastReconciledAt   DateTime @default(now())
+  status             String   @default("OPEN")
+
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  wallet             Wallet   @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  provider           Provider @relation(fields: [providerId], references: [id])
+
+  @@index([userId, status])
+}
+
+model LiquidityPosition {
+  id                 String   @id @default(uuid())
+  userId             String
+  walletId           String
+  providerId         String
+  poolId             String
+  externalPositionId String?
+  amounts            Json
+  valueMicro         BigInt   @default(0)
+  feesEarnedMicro    BigInt   @default(0)
+  lastReconciledAt   DateTime @default(now())
+  status             String   @default("OPEN")
+
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  wallet             Wallet   @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  provider           Provider @relation(fields: [providerId], references: [id])
+
+  @@index([userId, status])
+}
+
+model Transaction {
+  id             String    @id @default(uuid())
+  userId         String?
+  walletId       String?
+  walletAddress  String
+  providerId     String?
+  network        String
+  signature      String?
+  actionType     String
+  status         String    @default("PENDING") // PENDING | CONFIRMED | FAILED | EXPIRED | UNKNOWN
+  blockTime      DateTime?
+  submittedAt    DateTime  @default(now())
+  confirmedAt    DateTime?
+  errorCode      String?
+  errorMessage   String?
+  idempotencyKey String?   @unique
+  metadata       Json?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  user           User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  wallet         Wallet?   @relation(fields: [walletId], references: [id], onDelete: SetNull)
+  provider       Provider? @relation(fields: [providerId], references: [id], onDelete: SetNull)
+
+  @@unique([network, signature])
+  @@index([walletAddress, createdAt])
+  @@index([status, createdAt])
+}
+
+model ResearchReport {
+  id               String   @id @default(uuid())
+  userId           String?
+  marketId         String?
+  assetSymbol      String?
+  question         String
+  summary          String
+  structuredResult Json
+  modelProvider    String
+  modelName        String
+  promptVersion    String
+  createdAt        DateTime @default(now())
+
+  user             User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  market           Market?          @relation(fields: [marketId], references: [id], onDelete: SetNull)
+  sources          ResearchSource[]
+
+  @@index([marketId, createdAt])
+}
+
+model ResearchSource {
+  id               String    @id @default(uuid())
+  researchReportId String
+  url              String
+  title            String
+  publisher        String?
+  publishedAt      DateTime?
+  retrievedAt      DateTime  @default(now())
+  excerpt          String?
+  contentHash      String?
+
+  report           ResearchReport @relation(fields: [researchReportId], references: [id], onDelete: Cascade)
+
+  @@index([researchReportId])
+}
+
+model Agent {
+  id            String   @id @default(uuid())
+  userId        String
+  name          String
+  description   String?
+  status        String   @default("DRAFT") // DRAFT | CONFIGURED | PAPER | ACTIVE | PAUSED | RISK_BLOCKED | REVOKED | ARCHIVED
+  strategyType  String
+  configuration Json
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user          User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  permissions   AgentPermission[]
+  proposals     AgentProposal[]
+  auditEvents   AgentAuditEvent[]
+
+  @@index([userId, status])
+}
+
+model AgentPermission {
+  id              String    @id @default(uuid())
+  agentId         String
+  venue           String
+  marketAllowlist Json
+  tokenAllowlist  Json
+  maxTradeSize    Decimal   @db.Decimal(24, 6)
+  maxExposure     Decimal   @db.Decimal(24, 6)
+  dailyLossLimit  Decimal   @db.Decimal(24, 6)
+  maxDrawdown     Decimal   @db.Decimal(10, 4)
+  maxTradesPerDay Int
+  maxSlippageBps  Int
+  expiresAt       DateTime
+  approvalMode    String    @default("APPROVAL_REQUIRED") // RESEARCH_ONLY | PAPER | APPROVAL_REQUIRED | BOUNDED_DELEGATED
+  revokedAt       DateTime?
+  createdAt       DateTime  @default(now())
+
+  agent           Agent     @relation(fields: [agentId], references: [id], onDelete: Cascade)
+
+  @@index([agentId])
+}
+
+model AgentProposal {
+  id               String   @id @default(uuid())
+  agentId          String
+  marketId         String?
+  providerId       String?
+  proposal         Json
+  reasoningSummary String
+  riskCheckResult  Json
+  status           String   @default("PENDING_APPROVAL")
+  createdAt        DateTime @default(now())
+  expiresAt        DateTime
+
+  agent            Agent    @relation(fields: [agentId], references: [id], onDelete: Cascade)
+
+  @@index([agentId, status])
+}
+
+model AgentAuditEvent {
+  id        String   @id @default(uuid())
+  agentId   String
+  actorType String
+  actorId   String
+  eventType String
+  details   Json
+  createdAt DateTime @default(now())
+
+  agent     Agent    @relation(fields: [agentId], references: [id], onDelete: Cascade)
+
+  @@index([agentId, createdAt])
+}
+
+model Notification {
+  id        String    @id @default(uuid())
+  userId    String
+  type      String
+  title     String
+  body      String
+  payload   Json?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt, createdAt])
+}
+
+model UserPreference {
+  userId               String   @id
+  theme                String   @default("system")
+  locale               String   @default("en-US")
+  timezone             String   @default("UTC")
+  notificationSettings Json     @default("{}")
+  privacySettings      Json     @default("{}")
+  updatedAt            DateTime @updatedAt
+
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model AuditLog {
+  id           String   @id @default(uuid())
+  actorType    String
+  actorId      String
+  action       String
+  resourceType String
+  resourceId   String?
+  metadata     Json?
+  ipHash       String?
+  createdAt    DateTime @default(now())
+
+  @@index([actorId, createdAt])
+  @@index([resourceType, resourceId])
+}
+
+model Strategy {
+  id            String   @id @default(uuid())
+  ownerUserId   String
+  name          String
+  description   String?
+  configuration Json
+  visibility    String   @default("PRIVATE") // PRIVATE | PUBLIC
+  version       Int      @default(1)
+  createdAt     DateTime @default(now())
+
+  subscriptions StrategySubscription[]
+
+  @@index([ownerUserId, visibility])
+}
+
+model Follow {
+  id             String   @id @default(uuid())
+  followerUserId String
+  followedUserId String
+  createdAt      DateTime @default(now())
+
+  @@unique([followerUserId, followedUserId])
+}
+
+model StrategySubscription {
+  id         String    @id @default(uuid())
+  userId     String
+  strategyId String
+  status     String    @default("ACTIVE") // ACTIVE | PAUSED | REVOKED
+  riskLimits Json
+  createdAt  DateTime  @default(now())
+  revokedAt  DateTime?
+
+  strategy   Strategy  @relation(fields: [strategyId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, strategyId])
+}
+
+model SocialPost {
+  id         String   @id @default(uuid())
+  userId     String
+  authorName String
+  body       String
+  marketId   String?
+  visibility String   @default("PUBLIC")
+  status     String   @default("ACTIVE") // ACTIVE | REPORTED | HIDDEN
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  comments   SocialComment[]
+
+  @@index([createdAt])
+}
+
+model SocialComment {
+  id         String   @id @default(uuid())
+  postId     String
+  userId     String
+  authorName String
+  body       String
+  createdAt  DateTime @default(now())
+
+  post       SocialPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([postId, createdAt])
+}
+
+model SocialReport {
+  id         String   @id @default(uuid())
+  reporterId String
+  targetType String   // POST | USER
+  targetId   String
+  reason     String
+  status     String   @default("OPEN")
+  createdAt  DateTime @default(now())
+}
+
+model GameSession {
+  id          String    @id @default(uuid())
+  userId      String?
+  wallet      String?
+  gameType    String
+  mode        String    @default("SIMULATED_PRACTICE")
+  score       Int       @default(0)
+  gameVersion String    @default("1.0.0")
+  result      Json?
+  isSimulated Boolean   @default(true)
+  startedAt   DateTime  @default(now())
+  completedAt DateTime?
+
+  @@index([gameType, score])
+}

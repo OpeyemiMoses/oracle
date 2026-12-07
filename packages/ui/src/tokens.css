@@ -1,0 +1,65 @@
+/*
+ * ORACLE Design System Tokens
+ * Backgrounds & Surfaces: Veyra Warm Editorial Palette (#F5F4EE canvas, #FFFFFF surfaces, #0A0B0A ink contrast)
+ * Brand Accents: Solana (#14F1D9 teal, #9945FF violet) × CoinGecko (#7BCB45 / #A3E635 green) — accents only, not backgrounds.
+ */
+:root {
+  /* Veyra-Matched Backgrounds & Surfaces */
+  --oracle-bg: #f5f4ee;
+  --oracle-surface: #ffffff;
+  --oracle-surface-elevated: #f0efea;
+  --oracle-surface-modal: #ffffff;
+  --oracle-ink-bg: #0a0b0a;
+  --oracle-ink-elevated: #141614;
+  --oracle-border: rgba(10, 11, 10, 0.12);
+  --oracle-border-strong: rgba(10, 11, 10, 0.24);
+  --oracle-border-dark: rgba(245, 244, 238, 0.14);
+
+  /* Ink Typography */
+  --oracle-text: #0a0b0a;
+  --oracle-text-secondary: #2c302c;
+  --oracle-text-muted: #5c615b;
+  --oracle-text-subtle: #7b807a;
+
+  /* Solana × CoinGecko Accents (Accents Only) */
+  --oracle-teal: #14f1d9;
+  --oracle-teal-deep: #0b8f82;
+  --oracle-violet: #9945ff;
+  --oracle-green: #7bcb45;
+  --oracle-bright-green: #a3e635;
+
+  /* Semantic Aliases */
+  --oracle-accent: #0a0b0a;
+  --oracle-accent-hover: #1a1c1a;
+  --oracle-yes: #146c43;
+  --oracle-no: #b42318;
+  --oracle-warn: #9a6700;
+  --oracle-danger: #b42318;
+  --oracle-info: #0b8f82;
+
+  /* Selective Brand Accent Gradient */
+  --oracle-brand-gradient: linear-gradient(135deg, #14f1d9 0%, #9945ff 52%, #7bcb45 100%);
+  --oracle-green-gradient: linear-gradient(135deg, #7bcb45 0%, #a3e635 100%);
+
+  /* Radii & Motion */
+  --oracle-radius-sm: 8px;
+  --oracle-radius-md: 12px;
+  --oracle-radius-lg: 18px;
+  --oracle-radius-xl: 24px;
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Typography */
+  --oracle-font-display: var(--font-sans, "Plus Jakarta Sans"), system-ui, -apple-system, sans-serif;
+  --oracle-font-sans: var(--font-sans, "Plus Jakarta Sans"), system-ui, -apple-system, sans-serif;
+  --oracle-font-serif: var(--font-serif, "Instrument Serif"), Georgia, serif;
+  --oracle-font-mono: var(--font-mono, "JetBrains Mono"), ui-monospace, SFMono-Regular, monospace;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

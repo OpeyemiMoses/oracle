@@ -1,0 +1,30 @@
+{
+  "name": "oracle",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@9.15.4",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "db:generate": "pnpm --filter @oracle/database db:generate",
+    "db:push": "pnpm --filter @oracle/database db:push",
+    "db:migrate": "pnpm --filter @oracle/database db:migrate"
+  },
+  "devDependencies": {
+    "turbo": "^2.3.3",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  },
+  "pnpm": {
+    "overrides": {
+      "@solana/web3.js": "1.98.4",
+      "uuid": "^10.0.0"
+    }
+  }
+}

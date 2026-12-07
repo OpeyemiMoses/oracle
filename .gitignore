@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+.next/
+dist/
+build/
+.turbo/
+
+# Environment files (never commit real secrets)
+.env
+.env.local
+.env.*.local
+
+# OS / Editor
+.DS_Store
+*.log
+coverage/
+.railway/

@@ -1,0 +1,154 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import "@oracle/ui/tokens.css";
+@import "@solana/wallet-adapter-react-ui/styles.css";
+
+html {
+  scroll-behavior: smooth;
+  background-color: #f5f4ee;
+  color: #0a0b0a;
+  overflow-x: clip;
+}
+
+body {
+  background-color: #f5f4ee;
+  color: #0a0b0a;
+  font-family: var(--oracle-font-sans);
+  min-height: 100vh;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-serif-editorial {
+  font-family: var(--oracle-font-serif);
+}
+
+.font-mono {
+  font-family: var(--oracle-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Editorial tactile hover lift */
+.oracle-surface-hover {
+  transition: transform 320ms var(--ease-editorial), border-color 320ms var(--ease-editorial),
+    box-shadow 320ms var(--ease-editorial);
+}
+.oracle-surface-hover:hover {
+  transform: translateY(-4px);
+  border-color: rgba(10, 11, 10, 0.24);
+  box-shadow: 0 20px 44px -24px rgba(10, 11, 10, 0.16);
+}
+
+/* Signature oversized black outline wordmark */
+.oracle-outline-wordmark {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(10, 11, 10, 0.85);
+  paint-order: stroke fill;
+  user-select: none;
+}
+
+@media (min-width: 768px) {
+  .oracle-outline-wordmark {
+    -webkit-text-stroke: 2px rgba(10, 11, 10, 0.85);
+  }
+}
+
+/* Wallet Adapter button styled in Veyra dark ink with ORACLE green hover accent */
+.wallet-adapter-button-trigger {
+  background-color: #0a0b0a !important;
+  color: #f5f4ee !important;
+  font-family: var(--oracle-font-sans) !important;
+  font-weight: 500 !important;
+  font-size: 13.5px !important;
+  height: 38px !important;
+  padding: 0 16px !important;
+  border-radius: 999px !important;
+  transition: transform 0.18s ease, background-color 0.2s ease !important;
+}
+
+.wallet-adapter-button-trigger:hover {
+  background-color: #171917 !important;
+  transform: translateY(-1px) !important;
+}
+
+/* Match Solana Wallet Adapter Modal to Veyra crisp white editorial palette */
+.wallet-adapter-modal-overlay {
+  background: rgba(10, 11, 10, 0.45) !important;
+  backdrop-filter: blur(4px) !important;
+}
+
+.wallet-adapter-modal-wrapper {
+  background-color: #ffffff !important;
+  color: #0a0b0a !important;
+  border: 1px solid rgba(10, 11, 10, 0.14) !important;
+  border-radius: 24px !important;
+  box-shadow: 0 28px 60px -24px rgba(10, 11, 10, 0.3) !important;
+  font-family: var(--oracle-font-sans) !important;
+}
+
+.wallet-adapter-modal-title {
+  color: #0a0b0a !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.02em !important;
+}
+
+.wallet-adapter-modal-button-close {
+  background-color: #f5f4ee !important;
+  color: #0a0b0a !important;
+}
+
+.wallet-adapter-modal-button-close svg {
+  fill: #0a0b0a !important;
+}
+
+.wallet-adapter-modal-list .wallet-adapter-button {
+  background-color: #f5f4ee !important;
+  color: #0a0b0a !important;
+  border-radius: 14px !important;
+  border: 1px solid rgba(10, 11, 10, 0.08) !important;
+  margin-bottom: 8px !important;
+}
+
+.wallet-adapter-modal-list .wallet-adapter-button:hover {
+  background-color: #ecebe4 !important;
+  border-color: rgba(10, 11, 10, 0.22) !important;
+}
+
+.wallet-adapter-modal-list-more {
+  color: #5c615b !important;
+}
+
+/* Smooth infinite Live Feed marquee (pauses on hover, respects reduced motion) */
+@keyframes oracle-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.oracle-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: oracle-marquee 32s linear infinite;
+  will-change: transform;
+}
+
+.oracle-ticker-viewport:hover .oracle-ticker-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oracle-ticker-track {
+    animation: none;
+  }
+}
+
+.wallet-adapter-modal-middle-button {
+  background-color: #0a0b0a !important;
+  color: #f5f4ee !important;
+  border-radius: 999px !important;
+}
