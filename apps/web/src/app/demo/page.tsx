@@ -170,7 +170,7 @@ export default function DemoProofPage() {
                 {
                   step: "01",
                   title: "Swipe & Trade Live Markets",
-                  desc: "Open Market Reels or Markets, launch a Devnet Burner, and sign a real pm-AMM swap.",
+                  desc: "Open Market Reels or Markets, connect a Solana Devnet wallet, and sign a real pm-AMM swap.",
                   href: "/reels",
                 },
                 {

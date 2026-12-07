@@ -284,17 +284,9 @@ export default function ParlayPage() {
             bottom={
               <div className="space-y-3">
                 {!isConnected ? (
-                  burnerEnabled ? (
-                    <button
-                      type="button"
-                      onClick={enableDevnetBurner}
-                      className="w-full py-2.5 rounded-full bg-[#9945FF] text-white text-xs font-semibold"
-                    >
-                      Launch Devnet Burner (1,000 mUSDC)
-                    </button>
-                  ) : (
-                    <p className="text-xs text-[#F5F4EE]/65">Connect a Solana Devnet wallet above.</p>
-                  )
+                  <p className="text-xs text-[#F5F4EE]/65">
+                    Connect a Solana Devnet wallet above to sign this parlay.
+                  </p>
                 ) : (
                   <button
                     type="button"

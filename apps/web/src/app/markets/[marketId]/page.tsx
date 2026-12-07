@@ -418,21 +418,9 @@ export default function MarketDetailPage() {
                 {market.status === "ACTIVE" && (
                   <>
                     {!isConnected ? (
-                      <div className="space-y-2">
-                        <p className="text-xs text-[#F5F4EE]/65">
-                          Connect a Solana Devnet wallet above to sign trades
-                          {burnerEnabled ? ", or launch a devnet burner:" : "."}
-                        </p>
-                        {burnerEnabled && (
-                          <button
-                            type="button"
-                            onClick={enableDevnetBurner}
-                            className="w-full py-2.5 px-4 rounded-full text-xs font-semibold bg-[#9945FF] text-white hover:opacity-95 transition-opacity"
-                          >
-                            Launch Devnet Burner (1,000 mUSDC)
-                          </button>
-                        )}
-                      </div>
+                      <p className="text-xs text-[#F5F4EE]/65">
+                        Connect your Solana Devnet wallet in the header to sign trades.
+                      </p>
                     ) : !prepared ? (
                       <button
                         type="button"

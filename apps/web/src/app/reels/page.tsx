@@ -208,7 +208,7 @@ export default function ReelsPage() {
                 </div>
               ) : (
                 <p className="text-xs text-center text-[#5C615B]">
-                  Connect a Solana Devnet wallet or launch a Burner in the header to 1-tap trade.
+                  Connect a Solana Devnet wallet in the header to 1-tap trade.
                 </p>
               )}
             </div>

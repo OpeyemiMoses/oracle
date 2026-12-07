@@ -347,7 +347,7 @@ export default function AgentsPage() {
       return;
     }
     if (!activePublicKey) {
-      toast("Connect a wallet or Devnet burner first.", { title: "Wallet Required", tone: "error" });
+      toast("Connect your Solana Devnet wallet first.", { title: "Wallet Required", tone: "error" });
       return;
     }
     const targetMarket = markets[0];

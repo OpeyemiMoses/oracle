@@ -164,17 +164,7 @@ export function LuckyDrawGame() {
             place the real Devnet order below.
           </p>
           {!isConnected ? (
-            burnerEnabled ? (
-              <button
-                type="button"
-                onClick={enableDevnetBurner}
-                className="w-full py-2.5 rounded-full bg-[#9945FF] text-white font-semibold"
-              >
-                Launch Devnet Burner to Place Order
-              </button>
-            ) : (
-              <div className="text-[#F5F4EE]/65">Connect a Solana wallet to place this order.</div>
-            )
+            <div className="text-[#F5F4EE]/65">Connect a Solana Devnet wallet to place this order.</div>
           ) : (
             <button
               type="button"

@@ -122,7 +122,7 @@ export function TapTradingModal({ open, onClose }: TapTradingModalProps) {
         {activePublicKey && (
           <div className="rounded-2xl bg-[#F5F4EE] border border-[#0A0B0A]/10 p-3.5 text-xs font-mono space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-[#7B807A]">KEY ADDRESS ({isBurner ? "BURNER" : "WALLET"})</span>
+              <span className="text-[#7B807A]">CONNECTED WALLET</span>
               <span className="text-[#0A0B0A]">
                 {activePublicKey.slice(0, 6)}…{activePublicKey.slice(-6)}
               </span>

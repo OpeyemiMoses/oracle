@@ -427,15 +427,17 @@ export function registerXRoutes(
         const receiptLink =
           autoExec.executed && autoExec.signature
             ? `${cfg.publicUrl}/app/trade-from-x?${new URLSearchParams({
-                cmd: text,
+                market: autoExec.marketTitle ?? text,
+                side: autoExec.side ?? "YES",
+                amount: `${autoExec.amountUsdc ?? 2} mUSDC`,
                 handle: author,
                 tx: autoExec.signature,
               }).toString()}`
             : deepLink;
         const replyText =
           autoExec.executed && autoExec.signature
-            ? `${author} Filled ${autoExec.amountUsdc} mUSDC ${autoExec.side} on "${autoExec.marketTitle?.slice(0, 52)}" via ORACLE Devnet. Receipt & Solscan: ${receiptLink}`
-            : `${author} Review & sign your Solana Devnet quote on ORACLE: ${deepLink}`;
+            ? `${author} Position filled: ${autoExec.amountUsdc} mUSDC ${autoExec.side} on "${autoExec.marketTitle}". Tx: ${autoExec.signature.slice(0, 14)}… ${receiptLink}`
+            : `${author} Review & sign your Solana Devnet order on ORACLE: ${deepLink}`;
         const sent = await postXReply(tweetId, replyText);
         replyId = sent.id;
       }
@@ -620,13 +622,27 @@ export function registerXRoutes(
   });
 
   app.get("/api/v1/x/link-handle", async (req, reply) => {
-    const q = req.query as { handle?: string };
-    if (!q.handle) {
-      return reply.status(400).send({ error: { code: "MISSING_HANDLE", message: "handle required" } });
+    const q = req.query as { handle?: string; wallet?: string };
+    let binding: LinkedXBinding | null = null;
+    if (q.wallet) {
+      const row = await prisma.auditLog.findFirst({
+        where: {
+          action: "X_HANDLE_BINDING",
+          actorId: q.wallet,
+        },
+        orderBy: { createdAt: "desc" },
+      });
+      if (row?.metadata) binding = row.metadata as unknown as LinkedXBinding;
+    } else if (q.handle) {
+      binding = await getLatestXBinding(q.handle);
+    } else {
+      return reply
+        .status(400)
+        .send({ error: { code: "MISSING_QUERY", message: "wallet or handle required" } });
     }
-    const binding = await getLatestXBinding(q.handle);
+
     if (!binding || binding.revoked) {
-      return reply.send({ linked: false, handle: q.handle });
+      return reply.send({ linked: false, handle: q.handle ?? null, ownerWallet: q.wallet ?? null });
     }
     const conn = createSolanaConnection();
     const balances = await getWalletBalances(
@@ -637,6 +653,7 @@ export function registerXRoutes(
     return reply.send({
       linked: true,
       handle: binding.handle,
+      ownerWallet: binding.ownerWallet,
       buyingKeyPublicKey: binding.buyingKeyPublicKey,
       perTradeCapUsdc: binding.perTradeCapUsdc,
       dailyCapUsdc: binding.dailyCapUsdc,

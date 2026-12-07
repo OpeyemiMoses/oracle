@@ -49,16 +49,15 @@ interface XMentionItem {
 
 function TradeFromXInner() {
   const searchParams = useSearchParams();
-  const { activePublicKey, isConnected, burnerEnabled, enableDevnetBurner, signAndSendPreparedTx } =
-    useOracleWallet();
+  const { activePublicKey, isConnected, signAndSendPreparedTx } = useOracleWallet();
   const { toast } = useToast();
 
   const [xStatus, setXStatus] = useState<XStatusResponse | null>(null);
   const [mentions, setMentions] = useState<XMentionItem[]>([]);
   const [syncingMentions, setSyncingMentions] = useState(false);
 
-  // Linked X Handle -> Autonomous Buying Key state
-  const [linkHandleInput, setLinkHandleInput] = useState("@oracle_trader");
+  // Linked X Handle -> Autonomous Buying Key state (tied strictly to connected wallet)
+  const [linkHandleInput, setLinkHandleInput] = useState("");
   const [perTradeCap, setPerTradeCap] = useState("5");
   const [dailyCap, setDailyCap] = useState("25");
   const [linking, setLinking] = useState(false);
@@ -66,7 +65,7 @@ function TradeFromXInner() {
   const [linkedInfo, setLinkedInfo] = useState<LinkedHandleState | null>(null);
 
   // Command composer state
-  const [senderHandle, setSenderHandle] = useState("@oracle_trader");
+  const [senderHandle, setSenderHandle] = useState("");
   const [commandText, setCommandText] = useState("@oracle_fun buy 2 mUSDC YES on Solana");
   const [parsing, setParsing] = useState(false);
   const [autoRunning, setAutoRunning] = useState(false);
@@ -92,12 +91,20 @@ function TradeFromXInner() {
       .catch(() => {});
   }, [searchParams]);
 
-  const checkLinkedHandle = useCallback(async (handle: string) => {
-    if (!handle.trim()) return;
+  const checkLinkedForWallet = useCallback(async (wallet: string | null) => {
+    if (!wallet) {
+      setLinkedInfo(null);
+      return;
+    }
     try {
-      const resp = await fetch(`/api/v1/x/link-handle?handle=${encodeURIComponent(handle)}`);
+      const resp = await fetch(`/api/v1/x/link-handle?wallet=${encodeURIComponent(wallet)}`);
       if (resp.ok) {
-        setLinkedInfo((await resp.json()) as LinkedHandleState);
+        const data = (await resp.json()) as LinkedHandleState;
+        setLinkedInfo(data);
+        if (data.linked && data.handle) {
+          setLinkHandleInput(data.handle);
+          setSenderHandle(data.handle);
+        }
       }
     } catch {
       // ignore
@@ -105,8 +112,8 @@ function TradeFromXInner() {
   }, []);
 
   useEffect(() => {
-    checkLinkedHandle(linkHandleInput);
-  }, [checkLinkedHandle, linkHandleInput]);
+    checkLinkedForWallet(activePublicKey);
+  }, [activePublicKey, checkLinkedForWallet]);
 
   const handleLinkXAccount = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -154,7 +161,7 @@ function TradeFromXInner() {
         title: "Funded",
         tone: "success",
       });
-      await checkLinkedHandle(linkedInfo.handle);
+      await checkLinkedForWallet(activePublicKey);
     } catch (err) {
       toast(err instanceof Error ? err.message : "Faucet rate-limited", {
         title: "Faucet",
@@ -313,10 +320,21 @@ function TradeFromXInner() {
     `${botHandle} buy 3 mUSDC YES on ETH`,
   ];
 
-  const shareTweetUrl =
+  const shareReceiptLink =
     txReceipt && result
+      ? `https://oracle-web-production-3ab15170.up.railway.app/app/trade-from-x?${new URLSearchParams({
+          market: result.parsed.matchedMarketTitle,
+          side: result.parsed.side,
+          amount: `${result.parsed.amountUsdc} mUSDC`,
+          handle: senderHandle || botHandle,
+          tx: txReceipt.signature,
+        }).toString()}`
+      : null;
+
+  const shareTweetUrl =
+    txReceipt && result && shareReceiptLink
       ? `https://x.com/intent/tweet?text=${encodeURIComponent(
-          `Traded ${result.parsed.amountUsdc} mUSDC ${result.parsed.side} on "${result.parsed.matchedMarketTitle}" via ${botHandle} on Solana Devnet.\nReceipt: ${txReceipt.explorerUrl ?? txReceipt.signature}`,
+          `Position filled: ${result.parsed.amountUsdc} mUSDC ${result.parsed.side} on "${result.parsed.matchedMarketTitle}" via ${botHandle}.\nTx: ${txReceipt.signature.slice(0, 14)}…\n${shareReceiptLink}`,
         )}`
       : null;
 
@@ -614,15 +632,9 @@ function TradeFromXInner() {
               <div className="space-y-2.5">
                 {result &&
                   (!isConnected ? (
-                    burnerEnabled ? (
-                      <button
-                        type="button"
-                        onClick={enableDevnetBurner}
-                        className="w-full py-2.5 rounded-full bg-[#9945FF] text-white text-xs font-semibold"
-                      >
-                        Launch Devnet Burner to Sign Manually
-                      </button>
-                    ) : null
+                    <div className="text-xs text-[#F5F4EE]/65">
+                      Connect your Solana Devnet wallet in the header to sign this order.
+                    </div>
                   ) : (
                     <button
                       type="button"
@@ -630,7 +642,7 @@ function TradeFromXInner() {
                       disabled={executing}
                       className="w-full py-2.5 rounded-full bg-[#A3E635] text-[#0A0B0A] text-xs font-semibold disabled:opacity-40"
                     >
-                      {executing ? "Signing on Devnet..." : "Sign Manually with Connected Wallet"}
+                      {executing ? "Signing on Devnet..." : "Sign with Connected Wallet"}
                     </button>
                   ))}
 
