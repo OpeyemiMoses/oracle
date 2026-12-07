@@ -26,7 +26,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 const APP_ORIGIN =
-  process.env.NEXT_PUBLIC_APP_URL ?? "https://oracle-web-production-3ab15170.up.railway.app";
+  process.env.NEXT_PUBLIC_APP_URL ?? "https://oracle.devhub.forum";
 
 export const metadata: Metadata = {
   metadataBase: new URL(APP_ORIGIN),

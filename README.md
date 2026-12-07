@@ -4,9 +4,9 @@ Built for the **Solana Perps and Prediction Markets Hackathon** (Main Track + PR
 
 | Resource | Live URL |
 | :--- | :--- |
-| **Live Web App** | https://oracle-web-production-3ab15170.up.railway.app |
-| **Documentation Hub** | https://oracle-web-production-3ab15170.up.railway.app/docs |
-| **AI / Judge Index** | https://oracle-web-production-3ab15170.up.railway.app/llms.txt |
+| **Live Web App** | https://oracle.devhub.forum |
+| **Documentation Hub** | https://oracle.devhub.forum/docs |
+| **AI / Judge Index** | https://oracle.devhub.forum/llms.txt |
 | **Live API** | https://oracle-api-production-3361c714.up.railway.app |
 | **Autonomous X Handle** | `@oracle_fun` |
 

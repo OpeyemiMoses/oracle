@@ -356,7 +356,7 @@ function TradeFromXInner() {
 
   const shareReceiptLink =
     txReceipt && result
-      ? `https://oracle-web-production-3ab15170.up.railway.app/app/trade-from-x?${new URLSearchParams({
+      ? `https://oracle.devhub.forum/app/trade-from-x?${new URLSearchParams({
           market: result.parsed.matchedMarketTitle,
           side: result.parsed.side,
           amount: `${result.parsed.amountUsdc} USDC`,

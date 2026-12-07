@@ -132,7 +132,7 @@ export default function CreateMarketPage() {
     createdResult && typeof window !== "undefined"
       ? `${window.location.origin}/markets/${createdResult.marketAddress}`
       : createdResult
-        ? `https://oracle-web-production-3ab15170.up.railway.app/markets/${createdResult.marketAddress}`
+        ? `https://oracle.devhub.forum/markets/${createdResult.marketAddress}`
         : null;
 
   return (
@@ -395,7 +395,7 @@ export default function CreateMarketPage() {
                               const url =
                                 typeof window !== "undefined"
                                   ? `${window.location.origin}/markets/${m.marketAddress}`
-                                  : `https://oracle-web-production-3ab15170.up.railway.app/markets/${m.marketAddress}`;
+                                  : `https://oracle.devhub.forum/markets/${m.marketAddress}`;
                               navigator.clipboard.writeText(url).catch(() => {});
                               toast("Market link copied!", { title: "Copied", tone: "success" });
                             }}

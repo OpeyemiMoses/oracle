@@ -222,7 +222,7 @@ export async function GET(req: NextRequest) {
             color: "#5C615B",
           }}
         >
-          <span>oracle-web-production-3ab15170.up.railway.app</span>
+          <span>oracle.devhub.forum</span>
           <span style={{ color: "#0A0B0A", fontWeight: 600 }}>
             {tx ? "Verified On-Chain Receipt · Solscan" : "Solana Mainnet"}
           </span>

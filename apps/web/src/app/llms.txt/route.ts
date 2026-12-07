@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 export async function GET() {
   const origin =
-    process.env.NEXT_PUBLIC_APP_URL ?? "https://oracle-web-production-3ab15170.up.railway.app";
+    process.env.NEXT_PUBLIC_APP_URL ?? "https://oracle.devhub.forum";
 
   const body = `# ORACLE — Solana Prediction Markets, Perpetuals, AI Intelligence & Bounded Agents
 
