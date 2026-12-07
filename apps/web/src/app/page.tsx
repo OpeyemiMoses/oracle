@@ -22,7 +22,7 @@ import { OracleMascot, type MascotState } from "@/components/OracleMascot";
 import { ReceiptCard } from "@/components/ReceiptCard";
 import { LiveDepthChart, type DepthLevel } from "@/components/LiveDepthChart";
 import { Skeleton } from "@/components/Skeleton";
-import { ScrollReveal, StackedWorkflowCards } from "@/components/MotionPrimitives";
+import { ScrollReveal, StackedWorkflowCards, TextReveal } from "@/components/MotionPrimitives";
 
 export default function LandingPage() {
   const [liveMarkets, setLiveMarkets] = useState<PredictionMarketDTO[]>([]);
@@ -73,7 +73,7 @@ export default function LandingPage() {
       {/* SECTION 1 -- EDITORIAL HERO + PERFORATED RECEIPT CARDS             */}
       {/* ================================================================= */}
       <section className="relative pt-10 sm:pt-14 md:pt-16 pb-20 md:pb-28 px-6 md:px-10 max-w-[1380px] mx-auto">
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-12 sm:mb-16">
+        <ScrollReveal delay={0} className="flex flex-wrap items-center justify-between gap-4 mb-12 sm:mb-16">
           <div className="inline-flex items-center gap-2.5">
             <span className="w-2.5 h-2.5 rounded-full bg-[#7BCB45]" />
             <span className="text-[12.5px] font-medium tracking-[0.04em] uppercase text-[#5C615B]">
@@ -84,12 +84,12 @@ export default function LandingPage() {
             <CheckCircle2 className="w-3.5 h-3.5 text-[#146C43]" />
             <span>Live on Solana Devnet · PREDICT pm-AMM &amp; Phoenix Read-Only</span>
           </div>
-        </div>
+        </ScrollReveal>
 
         {/* Giant Editorial Headline with Green Candlestick Mascot Perched */}
         <div className="relative max-w-[1160px] pt-8 sm:pt-12">
           <h1 className="text-[44px] sm:text-[64px] md:text-[80px] lg:text-[92px] font-semibold tracking-[-0.045em] leading-[1.02] text-[#0A0B0A]">
-            <span className="block">
+            <ScrollReveal delay={0.08} className="block">
               <span className="relative inline-block">
                 <span
                   className="absolute z-20 pointer-events-none"
@@ -101,14 +101,14 @@ export default function LandingPage() {
                 C
               </span>
               all the market.
-            </span>
-            <span className="block">
+            </ScrollReveal>
+            <ScrollReveal delay={0.2} className="block">
               <span className="font-serif-editorial italic font-normal text-[#0A0B0A]">
                 Play the move.
               </span>{" "}
               Run an agent.
-            </span>
-            <span className="block">
+            </ScrollReveal>
+            <ScrollReveal delay={0.32} className="block">
               <span className="relative inline-block">
                 <span className="relative z-10">Tweet the trade.</span>
                 <span
@@ -116,20 +116,20 @@ export default function LandingPage() {
                   className="absolute left-0 right-0 bottom-1.5 sm:bottom-2.5 md:bottom-3.5 h-3 sm:h-4 md:h-5 bg-[#A3E635] -z-0"
                 />
               </span>
-            </span>
+            </ScrollReveal>
           </h1>
         </div>
 
         {/* Subcopy + Signature Ink CTA */}
         <div className="mt-10 md:mt-14 grid md:grid-cols-12 gap-8 items-end">
-          <div className="md:col-span-6">
+          <ScrollReveal delay={0.42} className="md:col-span-6">
             <p className="text-[17px] sm:text-[19px] leading-[1.55] text-[#5C615B] max-w-[520px]">
               Live Solana prediction markets, Phoenix perpetual orderbooks, and bounded AI agents
               in one fast, non-custodial app.
             </p>
-          </div>
+          </ScrollReveal>
 
-          <div className="md:col-span-6 flex flex-wrap items-center md:justify-end gap-4">
+          <ScrollReveal delay={0.52} className="md:col-span-6 flex flex-wrap items-center md:justify-end gap-4">
             <Link
               href="/markets"
               onMouseEnter={() => setMascotState("excited")}
@@ -151,11 +151,11 @@ export default function LandingPage() {
               <span>Discover ORACLE</span>
               <ArrowRight className="w-4 h-4" />
             </a>
-          </div>
+          </ScrollReveal>
         </div>
 
         {/* Hero Dual Perforated Receipt Composition */}
-        <ScrollReveal direction="scale" delay={0.08} className="mt-16 md:mt-20">
+        <ScrollReveal direction="scale" delay={0.6} className="mt-16 md:mt-20">
           <div className="grid lg:grid-cols-12 gap-6 items-stretch">
             <div className="lg:col-span-7 min-w-0">
               <ReceiptCard
@@ -299,8 +299,12 @@ export default function LandingPage() {
               01 / The Problem
             </div>
             <h2 className="text-[36px] sm:text-[48px] font-semibold tracking-[-0.035em] leading-[1.06] text-[#0A0B0A]">
-              Traders don&apos;t have a tooling shortage. They have a{" "}
-              <span className="font-serif-editorial italic font-normal">fragmentation gap.</span>
+              <TextReveal text="Traders don't have a tooling shortage. They have a" delay={0.08} />{" "}
+              <TextReveal
+                text="fragmentation gap."
+                delay={0.34}
+                className="font-serif-editorial italic font-normal"
+              />
             </h2>
           </ScrollReveal>
 
@@ -372,16 +376,25 @@ export default function LandingPage() {
       <section id="ecosystem" className="scroll-mt-24 bg-[#0A0B0A] text-[#F5F4EE] py-24 md:py-32 px-6 md:px-10">
         <div className="max-w-[1380px] mx-auto space-y-12">
           <div>
-            <div className="font-mono text-[11.5px] uppercase tracking-[0.14em] text-[#A3E635] mb-5">
-              02 / The ORACLE Ecosystem
-            </div>
+            <ScrollReveal delay={0}>
+              <div className="font-mono text-[11.5px] uppercase tracking-[0.14em] text-[#A3E635] mb-5">
+                02 / The ORACLE Ecosystem
+              </div>
+            </ScrollReveal>
             <h2 className="text-[36px] sm:text-[54px] md:text-[62px] font-semibold tracking-[-0.04em] leading-[1.03] max-w-[960px]">
-              Discover. Research. Predict. Trade.{" "}
-              <span className="text-[#F5F4EE]/55">One connected Solana trading loop.</span>
+              <TextReveal text="Discover. Research. Predict. Trade." delay={0.08} stagger={0.07} />{" "}
+              <TextReveal
+                text="One connected Solana trading loop."
+                delay={0.34}
+                stagger={0.05}
+                className="text-[#F5F4EE]/55"
+              />
             </h2>
           </div>
 
-          <StackedWorkflowCards />
+          <ScrollReveal delay={0.22}>
+            <StackedWorkflowCards />
+          </ScrollReveal>
         </div>
       </section>
 
@@ -391,24 +404,28 @@ export default function LandingPage() {
       <section id="live-markets" className="scroll-mt-24 py-24 px-6 md:px-10 max-w-[1380px] mx-auto">
         <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
           <div>
-            <div className="inline-flex items-center gap-2 font-mono text-[11.5px] uppercase tracking-[0.14em] text-[#146C43] mb-3">
-              <TrendingUp className="w-3.5 h-3.5" /> 03 / Prediction Markets
-            </div>
+            <ScrollReveal delay={0}>
+              <div className="inline-flex items-center gap-2 font-mono text-[11.5px] uppercase tracking-[0.14em] text-[#146C43] mb-3">
+                <TrendingUp className="w-3.5 h-3.5" /> 03 / Prediction Markets
+              </div>
+            </ScrollReveal>
             <h2 className="text-[32px] sm:text-[44px] font-semibold tracking-[-0.035em] leading-[1.08] text-[#0A0B0A]">
-              Live PREDICT pm-AMM markets on Solana Devnet.
+              <TextReveal text="Live PREDICT pm-AMM markets on Solana Devnet." delay={0.08} />
             </h2>
           </div>
-          <Link
-            href="/markets"
-            className="text-[14px] font-medium text-[#0A0B0A] underline underline-offset-4 hover:text-[#146C43]"
-          >
-            Browse all active markets →
-          </Link>
+          <ScrollReveal delay={0.2}>
+            <Link
+              href="/markets"
+              className="text-[14px] font-medium text-[#0A0B0A] underline underline-offset-4 hover:text-[#146C43]"
+            >
+              Browse all active markets →
+            </Link>
+          </ScrollReveal>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {liveMarkets.map((m, idx) => (
-            <ScrollReveal key={m.address} delay={idx * 0.05}>
+            <ScrollReveal key={m.address} delay={idx * 0.09}>
               <Link href={`/markets/${m.address}`} className="block h-full">
                 <ReceiptCard
                   className="h-full oracle-surface-hover"
@@ -467,8 +484,12 @@ export default function LandingPage() {
           <ScrollReveal direction="left" className="lg:col-span-5 space-y-4">
             <StatusBadge status="LIVE" label="PHOENIX ON SOLANA · READ-ONLY" />
             <h2 className="text-[32px] sm:text-[42px] font-semibold tracking-[-0.035em] leading-[1.08] text-[#0A0B0A]">
-              Perpetual markets, honestly{" "}
-              <span className="font-serif-editorial italic font-normal">represented.</span>
+              <TextReveal text="Perpetual markets, honestly" delay={0.08} />{" "}
+              <TextReveal
+                text="represented."
+                delay={0.24}
+                className="font-serif-editorial italic font-normal"
+              />
             </h2>
             <p className="text-[15.5px] leading-relaxed text-[#5C615B]">
               Connected directly to Phoenix on Solana (
@@ -535,14 +556,18 @@ export default function LandingPage() {
       <section id="features" className="scroll-mt-24 py-20 px-6 md:px-10 max-w-[1380px] mx-auto border-t border-[#0A0B0A]/10 space-y-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-2xl">
-            <div className="font-mono text-[11.5px] uppercase tracking-[0.14em] text-[#5C615B] mb-3">
-              04 / Complete Ecosystem
-            </div>
+            <ScrollReveal delay={0}>
+              <div className="font-mono text-[11.5px] uppercase tracking-[0.14em] text-[#5C615B] mb-3">
+                04 / Complete Ecosystem
+              </div>
+            </ScrollReveal>
             <h2 className="text-[32px] sm:text-[44px] font-semibold tracking-[-0.035em] leading-[1.08] text-[#0A0B0A]">
-              Intelligence, bounded agents, games, liquidity &amp; portfolio.
+              <TextReveal text="Intelligence, bounded agents, games, liquidity & portfolio." delay={0.08} />
             </h2>
           </div>
-          <OracleMascot state="thinking" size={76} />
+          <ScrollReveal delay={0.2}>
+            <OracleMascot state="thinking" size={76} />
+          </ScrollReveal>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -651,12 +676,19 @@ export default function LandingPage() {
           top={
             <div className="grid lg:grid-cols-12 gap-8 items-center p-2 sm:p-4">
               <div className="lg:col-span-7 space-y-5">
-                <div className="font-mono text-[11.5px] uppercase tracking-[0.14em] text-[#146C43]">
-                  05 / Custody &amp; Control
-                </div>
+                <ScrollReveal delay={0}>
+                  <div className="font-mono text-[11.5px] uppercase tracking-[0.14em] text-[#146C43]">
+                    05 / Custody &amp; Control
+                  </div>
+                </ScrollReveal>
                 <h2 className="text-[32px] sm:text-[42px] font-semibold tracking-[-0.035em] leading-[1.08] text-[#0A0B0A]">
-                  Your wallet. Your limits.{" "}
-                  <span className="font-serif-editorial italic font-normal">On-chain truth.</span>
+                  <TextReveal text="Your wallet. Your limits." delay={0.08} stagger={0.06} />{" "}
+                  <TextReveal
+                    text="On-chain truth."
+                    delay={0.28}
+                    stagger={0.06}
+                    className="font-serif-editorial italic font-normal"
+                  />
                 </h2>
                 <div className="grid sm:grid-cols-2 gap-3 text-[13.5px] text-[#5C615B]">
                   {[
@@ -664,17 +696,17 @@ export default function LandingPage() {
                     "Human-readable transaction previews & quote expiry",
                     "Deterministic server-side agent policy checks",
                     "Instant agent pause & permission revocation",
-                  ].map((item) => (
-                    <div key={item} className="flex items-start gap-2">
+                  ].map((item, idx) => (
+                    <ScrollReveal key={item} delay={0.14 + idx * 0.08} className="flex items-start gap-2">
                       <Lock className="w-4 h-4 text-[#7BCB45] shrink-0 mt-0.5" />
                       <span>{item}</span>
-                    </div>
+                    </ScrollReveal>
                   ))}
                 </div>
               </div>
-              <div className="lg:col-span-5 flex justify-center">
+              <ScrollReveal delay={0.26} direction="scale" className="lg:col-span-5 flex justify-center">
                 <OracleMascot state="success" size={148} />
-              </div>
+              </ScrollReveal>
             </div>
           }
           bottom={

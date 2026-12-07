@@ -23,19 +23,79 @@ export function ScrollReveal({
       : direction === "right"
         ? { opacity: 0, x: 24 }
         : direction === "scale"
-          ? { opacity: 0, scale: 0.96 }
-          : { opacity: 0, y: 22 };
+          ? { opacity: 0, scale: 0.96, y: 16 }
+          : { opacity: 0, y: 24 };
 
   return (
     <motion.div
       initial={initial}
       whileInView={{ opacity: 1, x: 0, y: 0, scale: 1 }}
-      viewport={{ once: true, amount: 0.18 }}
-      transition={{ duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}
       className={className}
     >
       {children}
     </motion.div>
+  );
+}
+
+/**
+ * Word-by-word masked scroll reveal for editorial headlines and section copy.
+ * Words glide up one after the other as the element enters the viewport.
+ */
+export function TextReveal({
+  text,
+  delay = 0,
+  stagger = 0.045,
+  className = "",
+}: {
+  text: string;
+  delay?: number;
+  stagger?: number;
+  className?: string;
+}) {
+  const reduced = useReducedMotion();
+  const words = text.split(" ");
+
+  if (reduced) {
+    return <span className={className}>{text}</span>;
+  }
+
+  return (
+    <motion.span
+      className={className}
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.2 }}
+      variants={{
+        hidden: {},
+        visible: {
+          transition: {
+            delayChildren: delay,
+            staggerChildren: stagger,
+          },
+        },
+      }}
+    >
+      {words.map((word, idx) => (
+        <span key={`${word}-${idx}`} className="inline-block overflow-hidden align-bottom">
+          <motion.span
+            className="inline-block"
+            variants={{
+              hidden: { y: "105%", opacity: 0 },
+              visible: {
+                y: "0%",
+                opacity: 1,
+                transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] },
+              },
+            }}
+          >
+            {word}
+            {idx < words.length - 1 ? "\u00A0" : ""}
+          </motion.span>
+        </span>
+      ))}
+    </motion.span>
   );
 }
 
