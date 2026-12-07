@@ -49,7 +49,9 @@ Judges can test ORACLE's core engines immediately without needing Devnet tokens:
 | Network | Action | Market / Details | Solscan Receipt |
 | :--- | :--- | :--- | :--- |
 | **Solana Devnet** | `PREDICT_SWAP` (Buy YES) | `BTC > $56,000 on Dec 14 20:00 UTC` | [`5zBKcvrW...vfFYbj4`](https://solscan.io/tx/5zBKcvrWYJG65gg33ZjFTabJmLMUQVBoiUkimjrsHwXokfYXvJdzeaVgn5cNS6Rr2cFbLYXCk86dZP2gyvfFYbj4?cluster=devnet) |
-| **Solana Devnet** | `PREDICT_SWAP` (Sell / Exit) | Position exit back to `mUSDC` | [`4gYKbmGY...kfwXTgs`](https://solscan.io/tx/4gYKbmGYRHEATQ7abzvcfjK3DqDvwSmB1UPWKJQyrPAgMtGsb4EP8HeBddwcNc7UQty6u1NNV7wGko9mTKfwXTgs?cluster=devnet) |
+| **Solana Devnet** | `PREDICT_CREATE_MARKET` | Permissionless binary market PDA creation | [`5yxX3aTz...1kpEGAKkJ`](https://solscan.io/tx/5yxX3aTzvbZycaLLwJC4zsWRbgXcRtu6TUaPf2hykFjubQ6r4TGQVB2VxbvjNUvgqAtNkh4Efiqo9PV1kpEGAKkJ?cluster=devnet) |
+| **Solana Devnet** | `PREDICT_SWAP` (Sell / Exit) | Position exit back to `mUSDC` (`MAX`) | [`4gYKbmGY...kfwXTgs`](https://solscan.io/tx/4gYKbmGYRHEATQ7abzvcfjK3DqDvwSmB1UPWKJQyrPAgMtGsb4EP8HeBddwcNc7UQty6u1NNV7wGko9mTKfwXTgs?cluster=devnet) |
+| **Solana Devnet** | `PREDICT_LP_DEPOSIT` | pm-AMM liquidity pool deposit (`/app/earn`) | [`548j4Ksp...iYfbpzei`](https://solscan.io/tx/548j4Kspzv9hwu9MzqMVZo6KMqMvr7nmNeAWV3uno5LFkJ8XHLcfESBrRQv61p6Et9iCQbfkE2uU2vETiYfbpzei?cluster=devnet) |
 
 *(Connect any Solana Devnet wallet like Phantom or Solflare to execute live PREDICT swaps, LP deposits on `/app/earn`, permissionless market creation on `/app/markets/create`, Bet Vault duels, and wallet-bound `@oracle_fun` X trading on `/app/trade-from-x`.)*
 
