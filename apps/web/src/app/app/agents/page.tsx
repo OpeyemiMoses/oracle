@@ -7,6 +7,7 @@ import { oracleApi } from "@/lib/api";
 import { useOracleWallet } from "@/components/WalletProvider";
 import { ReceiptCard } from "@/components/ReceiptCard";
 import { OracleMascot } from "@/components/OracleMascot";
+import { TapTradingModal } from "@/components/TapTradingModal";
 
 interface AgentRecord {
   id: string;
@@ -72,9 +73,10 @@ interface TestReadResult {
 type StudioTab = "builder" | "catalogue" | "my-agents";
 
 export default function AgentsPage() {
-  const { activePublicKey } = useOracleWallet();
+  const { activePublicKey, tapSession, revokeTapSession } = useOracleWallet();
   const [tab, setTab] = useState<StudioTab>("builder");
   const [stage, setStage] = useState<1 | 2 | 3 | 4>(1);
+  const [buyingKeyModalOpen, setBuyingKeyModalOpen] = useState(false);
 
   const [agents, setAgents] = useState<AgentRecord[]>([]);
   const [strategies, setStrategies] = useState<StrategyRecord[]>([]);
@@ -331,16 +333,12 @@ export default function AgentsPage() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-3xl font-semibold tracking-[-0.03em] text-[#0A0B0A]">
-              Agent Studio &amp; Strategy Catalogue
-            </h1>
-            <StatusBadge status="SIMULATED" label="PAPER DEFAULT · POLICY-GATED" />
-          </div>
+          <h1 className="text-3xl font-semibold tracking-[-0.03em] text-[#0A0B0A]">
+            Agent Studio &amp; Strategy Catalogue
+          </h1>
           <p className="text-xs text-[#5C615B] mt-1 max-w-2xl">
-            Build, live-test against real PREDICT Devnet markets, deploy with deterministic
-            server-side risk caps, or publish to the Strategy Catalogue with separate per-follower
-            copy consent.
+            Build an AI trading agent, arm a bounded buying key, test it live against PREDICT
+            markets, or copy published strategies with your own hard limits.
           </p>
         </div>
 
@@ -422,12 +420,9 @@ export default function AgentsPage() {
               <div className="space-y-5">
                 {stage === 1 && (
                   <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <h2 className="text-lg font-semibold text-[#0A0B0A]">
-                        Stage 1 · Agent Identity &amp; Thesis
-                      </h2>
-                      <span className="text-[11px] font-mono text-[#7B807A]">NO WALLET NEEDED TO TEST</span>
-                    </div>
+                    <h2 className="text-lg font-semibold text-[#0A0B0A]">
+                      Stage 1 · Agent Identity &amp; Thesis
+                    </h2>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                       <div>
                         <label className="block text-[#5C615B] mb-1">Agent Name</label>
@@ -521,6 +516,38 @@ export default function AgentsPage() {
                           onChange={(e) => setDailyLossLimit(e.target.value)}
                           className="w-full px-3.5 py-2.5 rounded-xl border border-[#0A0B0A]/14 bg-[#F5F4EE] text-[#0A0B0A] font-mono"
                         />
+                      </div>
+                    </div>
+
+                    {/* Bounded Agent Buying Key */}
+                    <div className="rounded-2xl bg-[#F5F4EE] border border-[#0A0B0A]/12 p-4 flex flex-wrap items-center justify-between gap-3">
+                      <div className="space-y-0.5">
+                        <div className="text-xs font-semibold text-[#0A0B0A]">
+                          Limited Agent Buying Key
+                        </div>
+                        <div className="text-[11.5px] text-[#5C615B]">
+                          {tapSession?.armed
+                            ? `Armed: up to ${tapSession.perTapCapUsdc} mUSDC/trade · ${tapSession.dailyCapUsdc} mUSDC/day · expires ${new Date(tapSession.expiresAt).toLocaleTimeString()}`
+                            : "Optional: authorize a capped browser key so your agent can execute within your limits without holding your main wallet."}
+                        </div>
+                      </div>
+                      <div className="flex gap-2 text-xs">
+                        <button
+                          type="button"
+                          onClick={() => setBuyingKeyModalOpen(true)}
+                          className="px-4 py-2 rounded-full bg-[#0A0B0A] text-[#F5F4EE] font-semibold"
+                        >
+                          {tapSession?.armed ? "Update Buying Key" : "Arm Buying Key"}
+                        </button>
+                        {tapSession?.armed && (
+                          <button
+                            type="button"
+                            onClick={revokeTapSession}
+                            className="px-3.5 py-2 rounded-full border border-[#B42318]/30 bg-[#F16B70]/12 text-[#B42318] font-medium"
+                          >
+                            Revoke
+                          </button>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -1008,9 +1035,25 @@ export default function AgentsPage() {
                   <p className="text-[#0A0B0A] leading-relaxed">
                     {memoryData.strategy.description || "No custom playbook notes provided."}
                   </p>
-                  <div className="font-mono text-[11px] text-[#5C615B]">
-                    Followers: {memoryData.strategy.activeFollowers} · Config:{" "}
-                    {JSON.stringify(memoryData.strategy.configuration)}
+                  <div className="flex flex-wrap gap-2 pt-1 text-[11px] font-mono">
+                    <span className="px-2.5 py-1 rounded-full bg-[#F5F4EE] text-[#0A0B0A]">
+                      {memoryData.strategy.activeFollowers} followers
+                    </span>
+                    {Boolean(memoryData.strategy.configuration?.strategyType) && (
+                      <span className="px-2.5 py-1 rounded-full bg-[#F5F4EE] text-[#5C615B]">
+                        {String(memoryData.strategy.configuration.strategyType).replace(/_/g, " ")}
+                      </span>
+                    )}
+                    {Boolean(memoryData.strategy.configuration?.minEdgeBps) && (
+                      <span className="px-2.5 py-1 rounded-full bg-[#7BCB45]/15 text-[#146C43]">
+                        Min Edge {String(memoryData.strategy.configuration.minEdgeBps)} bps
+                      </span>
+                    )}
+                    {Boolean(memoryData.strategy.configuration?.maxTradeSize) && (
+                      <span className="px-2.5 py-1 rounded-full bg-[#F5F4EE] text-[#0A0B0A]">
+                        Ref Size {String(memoryData.strategy.configuration.maxTradeSize)} mUSDC
+                      </span>
+                    )}
                   </div>
                 </div>
 
@@ -1056,6 +1099,11 @@ export default function AgentsPage() {
           </div>
         </div>
       )}
+
+      <TapTradingModal
+        open={buyingKeyModalOpen}
+        onClose={() => setBuyingKeyModalOpen(false)}
+      />
     </div>
   );
 }

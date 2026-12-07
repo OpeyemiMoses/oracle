@@ -52,14 +52,14 @@ export function TapTradingModal({ open, onClose }: TapTradingModalProps) {
         <div className="flex items-start justify-between gap-3">
           <div>
             <div className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-[#146C43]">
-              <Zap className="w-3.5 h-3.5" /> TAP-TRADING · DEVNET SESSION
+              <Zap className="w-3.5 h-3.5" /> AGENT BUYING KEY · DEVNET
             </div>
             <h2 className="text-lg font-semibold text-[#0A0B0A] mt-1">
               Limited Browser Buying Key
             </h2>
             <p className="text-xs text-[#5C615B] mt-0.5">
-              Set hard per-tap, daily, and expiry limits so one-tap YES/NO buys on Markets &amp;
-              Reels stay bounded. Revoke anytime in one click.
+              Authorize a capped Devnet key for your trading agent. It can only place trades within
+              your per-trade, daily, and expiry limits — and you can revoke it in one click.
             </p>
           </div>
           <button

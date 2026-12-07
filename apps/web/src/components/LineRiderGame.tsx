@@ -1,168 +1,305 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 
 interface LineRiderGameProps {
-  seed: number | null;
-  onSubmitForecast: (
-    checkpoints: number[],
-  ) => Promise<{ verifiedScore: number; curve: number[] | null; meanAbsError: number | null } | null>;
-  onResetSession: () => void;
+  onFinish: (score: number, ticks: number) => void;
 }
 
-const DEFAULT_CHECKPOINTS = [50, 54, 58, 52, 60, 65, 58, 62];
-
 /**
- * Interactive Line Rider Curve Forecaster:
- * Plot 8 future trajectory checkpoints (0..100). On submit, the server replays the exact
- * seeded curve from the session seed and computes the verified score + MAE.
+ * Real-time 60fps Line Rider arcade:
+ * A live scrolling price curve snakes across the canvas. Drag / move pointer / hold ↑↓
+ * to keep your glowing rider dot ON the line. Riding grows Score + Combo; drifting off
+ * drains your Grip bar. Empty grip ends the run.
  */
-export function LineRiderGame({ seed, onSubmitForecast, onResetSession }: LineRiderGameProps) {
-  const [points, setPoints] = useState<number[]>(DEFAULT_CHECKPOINTS);
-  const [submitting, setSubmitting] = useState(false);
-  const [revealedCurve, setRevealedCurve] = useState<number[] | null>(null);
-  const [lastScore, setLastScore] = useState<{ score: number; mae: number | null } | null>(null);
+export function LineRiderGame({ onFinish }: LineRiderGameProps) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [phase, setPhase] = useState<"title" | "playing" | "gameover">("title");
+  const [calmer, setCalmer] = useState(false);
+  const [hud, setHud] = useState({ score: 0, combo: 1, grip: 100 });
+  const [best, setBest] = useState(0);
 
-  const width = 520;
-  const height = 220;
-  const padX = 28;
-  const padY = 20;
+  const stateRef = useRef({
+    running: false,
+    calmer: false,
+    riderY: 140,
+    targetY: 140,
+    keys: { up: false, down: false },
+    t: 0,
+    score: 0,
+    combo: 1,
+    streakFrames: 0,
+    grip: 100,
+    frames: 0,
+    curve: [] as number[],
+  });
 
-  const toX = (idx: number) => padX + (idx / (points.length - 1)) * (width - padX * 2);
-  const toY = (val: number) => padY + ((100 - val) / 100) * (height - padY * 2);
+  useEffect(() => {
+    stateRef.current.calmer = calmer;
+  }, [calmer]);
 
-  const userPath = points.map((v, i) => `${i === 0 ? "M" : "L"} ${toX(i)} ${toY(v)}`).join(" ");
-  const actualPath = revealedCurve
-    ? revealedCurve.map((v, i) => `${i === 0 ? "M" : "L"} ${toX(i)} ${toY(v)}`).join(" ")
-    : null;
+  const sampleLineY = (t: number, calm: boolean) => {
+    const amp1 = calm ? 46 : 62;
+    const amp2 = calm ? 22 : 34;
+    const freq1 = calm ? 0.022 : 0.031;
+    const freq2 = calm ? 0.052 : 0.074;
+    const y = 140 + Math.sin(t * freq1) * amp1 + Math.cos(t * freq2) * amp2;
+    return Math.max(28, Math.min(252, y));
+  };
 
-  const handleSubmit = async () => {
-    setSubmitting(true);
-    try {
-      const res = await onSubmitForecast(points);
-      if (res) {
-        setRevealedCurve(res.curve);
-        setLastScore({ score: res.verifiedScore, mae: res.meanAbsError });
-      }
-    } finally {
-      setSubmitting(false);
+  const startRun = useCallback(() => {
+    const s = stateRef.current;
+    s.running = true;
+    s.t = 0;
+    s.score = 0;
+    s.combo = 1;
+    s.streakFrames = 0;
+    s.grip = 100;
+    s.frames = 0;
+    s.curve = [];
+    for (let i = 0; i < 160; i++) {
+      s.curve.push(sampleLineY(i * 0.6, s.calmer));
     }
+    const startY = s.curve[35] ?? 140;
+    s.riderY = startY;
+    s.targetY = startY;
+    setHud({ score: 0, combo: 1, grip: 100 });
+    setPhase("playing");
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.code === "ArrowUp" || e.code === "KeyW") {
+        e.preventDefault();
+        stateRef.current.keys.up = true;
+      }
+      if (e.code === "ArrowDown" || e.code === "KeyS") {
+        e.preventDefault();
+        stateRef.current.keys.down = true;
+      }
+    };
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.code === "ArrowUp" || e.code === "KeyW") stateRef.current.keys.up = false;
+      if (e.code === "ArrowDown" || e.code === "KeyS") stateRef.current.keys.down = false;
+    };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+    };
+  }, []);
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const relY = ((e.clientY - rect.top) / rect.height) * 280;
+    stateRef.current.targetY = Math.max(16, Math.min(264, relY));
   };
 
-  const handleNewRound = () => {
-    setRevealedCurve(null);
-    setLastScore(null);
-    setPoints(DEFAULT_CHECKPOINTS);
-    onResetSession();
-  };
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let rafId = 0;
+    const W = 560;
+    const H = 280;
+    const riderIdx = 36;
+    const stepX = W / 150;
+    const riderX = riderIdx * stepX;
+
+    // Seed initial preview curve
+    if (stateRef.current.curve.length === 0) {
+      for (let i = 0; i < 160; i++) {
+        stateRef.current.curve.push(sampleLineY(i * 0.6, false));
+      }
+    }
+
+    const loop = () => {
+      const s = stateRef.current;
+
+      ctx.fillStyle = "#0F120F";
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle chart grid
+      ctx.strokeStyle = "rgba(245,244,238,0.06)";
+      ctx.lineWidth = 1;
+      for (let y = 40; y < H; y += 40) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(W, y);
+        ctx.stroke();
+      }
+
+      if (s.running) {
+        s.frames += 1;
+        const speed = s.calmer ? 0.65 + Math.min(0.45, s.frames * 0.0002) : 0.9 + Math.min(0.85, s.frames * 0.0004);
+        s.t += speed;
+        s.curve.shift();
+        s.curve.push(sampleLineY(160 * 0.6 + s.t, s.calmer));
+
+        // Keyboard movement
+        if (s.keys.up) s.targetY = Math.max(16, s.targetY - 5.2);
+        if (s.keys.down) s.targetY = Math.min(264, s.targetY + 5.2);
+
+        // Smooth follow
+        s.riderY += (s.targetY - s.riderY) * 0.28;
+
+        const lineY = s.curve[riderIdx] ?? 140;
+        const dist = Math.abs(s.riderY - lineY);
+        const tolerance = s.calmer ? 24 : 19;
+
+        if (dist <= tolerance) {
+          s.streakFrames += 1;
+          s.combo = Math.min(5, 1 + Math.floor(s.streakFrames / 75));
+          s.score += s.combo;
+          s.grip = Math.min(100, s.grip + 0.18);
+        } else {
+          s.streakFrames = 0;
+          s.combo = 1;
+          const drain = s.calmer ? 0.55 : 0.85;
+          s.grip = Math.max(0, s.grip - drain);
+        }
+
+        if (s.frames % 4 === 0) {
+          setHud({
+            score: Math.floor(s.score / 3),
+            combo: s.combo,
+            grip: Math.round(s.grip),
+          });
+        }
+
+        if (s.grip <= 0) {
+          s.running = false;
+          const finalScore = Math.min(3000, Math.floor(s.score / 3));
+          setBest((prev) => Math.max(prev, finalScore));
+          setHud({ score: finalScore, combo: 1, grip: 0 });
+          setPhase("gameover");
+          onFinish(finalScore, s.frames);
+        }
+      }
+
+      // Draw tolerance corridor ribbon
+      ctx.beginPath();
+      for (let i = 0; i < s.curve.length; i++) {
+        const x = i * stepX;
+        const y = (s.curve[i] ?? 140) - 18;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      for (let i = s.curve.length - 1; i >= 0; i--) {
+        const x = i * stepX;
+        const y = (s.curve[i] ?? 140) + 18;
+        ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fillStyle = "rgba(20, 241, 217, 0.08)";
+      ctx.fill();
+
+      // Draw scrolling price line
+      ctx.beginPath();
+      for (let i = 0; i < s.curve.length; i++) {
+        const x = i * stepX;
+        const y = s.curve[i] ?? 140;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = "#14F1D9";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Rider dot & status glow
+      const lineY = s.curve[riderIdx] ?? 140;
+      const onLine = Math.abs(s.riderY - lineY) <= (s.calmer ? 24 : 19);
+
+      ctx.beginPath();
+      ctx.arc(riderX, s.riderY, 13, 0, Math.PI * 2);
+      ctx.fillStyle = onLine ? "rgba(163, 230, 53, 0.25)" : "rgba(241, 107, 112, 0.3)";
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(riderX, s.riderY, 7, 0, Math.PI * 2);
+      ctx.fillStyle = onLine ? "#A3E635" : "#F16B70";
+      ctx.fill();
+      ctx.strokeStyle = "#0A0B0A";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      rafId = requestAnimationFrame(loop);
+    };
+
+    rafId = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(rafId);
+  }, [onFinish]);
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-        <span className="text-[#F5F4EE]/70">
-          Seed: <span className="text-[#14F1D9]">{seed ?? "initializing"}</span>
-        </span>
-        {lastScore && (
-          <span className="text-[#A3E635] font-semibold">
-            Verified Score: {lastScore.score} pts{" "}
-            {lastScore.mae !== null ? `(MAE ${lastScore.mae})` : ""}
+    <div className="space-y-3">
+      {/* Live Score, Combo & Grip Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+        <div className="flex items-center gap-3">
+          <span className="text-[#A3E635] font-semibold">Score: {hud.score}</span>
+          <span className="px-2 py-0.5 rounded-full bg-[#14F1D9]/15 text-[#14F1D9]">
+            x{hud.combo} Combo
           </span>
-        )}
-      </div>
+          <span className="text-[#F5F4EE]/55">Best: {best}</span>
+        </div>
 
-      {/* SVG Curve Canvas */}
-      <div className="rounded-2xl bg-[#181B18] border border-[#F5F4EE]/12 p-3 overflow-x-auto">
-        <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-auto min-w-[360px]">
-          {[20, 40, 60, 80].map((level) => (
-            <line
-              key={level}
-              x1={padX}
-              x2={width - padX}
-              y1={toY(level)}
-              y2={toY(level)}
-              stroke="rgba(245,244,238,0.08)"
-              strokeDasharray="4 4"
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
+            <span className="text-[#F5F4EE]/65">Grip</span>
+            <div className="w-24 h-2 rounded-full bg-[#F5F4EE]/15 overflow-hidden">
+              <div
+                className="h-full transition-all duration-100"
+                style={{
+                  width: `${hud.grip}%`,
+                  backgroundColor: hud.grip > 40 ? "#A3E635" : hud.grip > 20 ? "#E9B85B" : "#F16B70",
+                }}
+              />
+            </div>
+          </div>
+
+          <label className="inline-flex items-center gap-1.5 text-[#F5F4EE]/75 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={calmer}
+              onChange={(e) => setCalmer(e.target.checked)}
+              className="accent-[#14F1D9]"
             />
-          ))}
-
-          {/* Server-revealed actual seeded curve */}
-          {actualPath && (
-            <path
-              d={actualPath}
-              fill="none"
-              stroke="#14F1D9"
-              strokeWidth="2.5"
-              strokeDasharray="6 3"
-            />
-          )}
-
-          {/* User forecast curve */}
-          <path d={userPath} fill="none" stroke="#A3E635" strokeWidth="3" />
-
-          {points.map((v, i) => (
-            <circle
-              key={i}
-              cx={toX(i)}
-              cy={toY(v)}
-              r="5"
-              fill="#A3E635"
-              stroke="#0A0B0A"
-              strokeWidth="2"
-            />
-          ))}
-        </svg>
-        <div className="flex items-center justify-between text-[10.5px] font-mono text-[#F5F4EE]/55 px-2 mt-1">
-          <span className="text-[#A3E635]">● Your Forecast</span>
-          {revealedCurve && <span className="text-[#14F1D9]">--- Server Seeded Curve</span>}
-          <span>T+1 → T+8</span>
+            Calmer
+          </label>
         </div>
       </div>
 
-      {/* 8 Checkpoint Sliders */}
-      <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
-        {points.map((val, idx) => (
-          <div
-            key={idx}
-            className="flex flex-col items-center gap-1 p-2 rounded-xl bg-[#181B18] border border-[#F5F4EE]/10"
-          >
-            <span className="text-[10px] font-mono text-[#F5F4EE]/55">T+{idx + 1}</span>
-            <input
-              type="range"
-              min={10}
-              max={90}
-              value={val}
-              disabled={Boolean(revealedCurve)}
-              onChange={(e) => {
-                const next = [...points];
-                next[idx] = Number(e.target.value);
-                setPoints(next);
-              }}
-              aria-label={`Checkpoint T+${idx + 1}`}
-              className="w-full accent-[#A3E635]"
-            />
-            <span className="text-[11px] font-mono text-[#F5F4EE]">{val}</span>
-          </div>
-        ))}
-      </div>
+      <div className="relative rounded-2xl overflow-hidden border border-[#F5F4EE]/15 bg-[#0F120F]">
+        <canvas
+          ref={canvasRef}
+          width={560}
+          height={280}
+          onPointerMove={handlePointerMove}
+          onPointerDown={handlePointerMove}
+          className="w-full h-auto block cursor-ns-resize touch-none select-none"
+        />
 
-      <div className="flex gap-2">
-        {!revealedCurve ? (
-          <button
-            type="button"
-            disabled={submitting || !seed}
-            onClick={handleSubmit}
-            className="flex-1 py-2.5 rounded-full bg-[#A3E635] text-[#0A0B0A] text-xs font-semibold hover:bg-[#8fdc5a] disabled:opacity-40"
-          >
-            {submitting ? "Replaying Seed on Server..." : "Lock Forecast & Score on Server"}
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={handleNewRound}
-            className="flex-1 py-2.5 rounded-full bg-[#14F1D9] text-[#0A0B0A] text-xs font-semibold"
-          >
-            Play Next Seeded Round →
-          </button>
+        {phase !== "playing" && (
+          <div className="absolute inset-0 bg-[#0A0B0A]/65 backdrop-blur-[2px] flex flex-col items-center justify-center gap-3 p-4 text-center">
+            <div className="text-lg font-semibold text-[#F5F4EE]">
+              {phase === "title" ? "Keep your dot on the line" : `Grip empty · ${hud.score} pts`}
+            </div>
+            <p className="text-xs text-[#F5F4EE]/70 max-w-xs">
+              Move your mouse/finger or hold ↑↓ keys to ride the live curve. Stay on to grow your
+              combo — drifting off drains Grip.
+            </p>
+            <button
+              type="button"
+              onClick={startRun}
+              className="px-6 py-2.5 rounded-full bg-[#14F1D9] text-[#0A0B0A] text-xs font-semibold"
+            >
+              {phase === "title" ? "Play Line Rider" : "Play Again"}
+            </button>
+          </div>
         )}
       </div>
     </div>

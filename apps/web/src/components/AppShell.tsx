@@ -14,7 +14,6 @@ import {
   Sparkles,
   Bot,
   Wallet,
-  Zap,
 } from "lucide-react";
 import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
 import { StatusBadge } from "@oracle/ui";
@@ -23,7 +22,6 @@ import { CommandPalette } from "./CommandPalette";
 import { OracleFooter } from "./Footer";
 import { OracleLogo } from "./OracleLogo";
 import { LiveTicker } from "./LiveTicker";
-import { TapTradingModal } from "./TapTradingModal";
 
 const LANDING_NAV = [
   { href: "#problem", label: "Why ORACLE" },
@@ -82,14 +80,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     disableDevnetBurner,
     pendingTx,
     setPendingTx,
-    tapSession,
   } = useOracleWallet();
 
   const [scrolled, setScrolled] = useState(false);
   const [exploreOpen, setExploreOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
-  const [tapOpen, setTapOpen] = useState(false);
   const [burnerLoading, setBurnerLoading] = useState(false);
 
   useEffect(() => {
@@ -251,19 +247,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <span>K</span>
               </button>
 
-              <button
-                type="button"
-                onClick={() => setTapOpen(true)}
-                className={`hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border text-[12px] font-mono font-medium transition-colors ${
-                  tapSession?.armed
-                    ? "border-[#146C43]/40 bg-[#7BCB45]/15 text-[#146C43]"
-                    : "border-[#0A0B0A]/14 bg-white text-[#5C615B] hover:text-[#0A0B0A]"
-                }`}
-              >
-                <Zap className="w-3.5 h-3.5" />
-                <span>{tapSession?.armed ? "Tap Armed" : "Tap"}</span>
-              </button>
-
               {burnerEnabled && !activePublicKey && !scrolled && (
                 <button
                   type="button"
@@ -422,7 +405,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       )}
 
       <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} />
-      <TapTradingModal open={tapOpen} onClose={() => setTapOpen(false)} />
     </div>
   );
 }

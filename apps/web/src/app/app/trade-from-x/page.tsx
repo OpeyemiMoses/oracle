@@ -212,21 +212,16 @@ function TradeFromXInner() {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1.5">
               <div className="text-[11px] font-mono uppercase tracking-[0.08em] text-[#7B807A]">
-                X ACCOUNT CONNECTION · {botHandle}
+                X ACCOUNT · {botHandle}
               </div>
               <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
                 <StatusBadge
-                  status={xStatus?.canReadMentions ? "LIVE" : "UNAVAILABLE"}
-                  label={xStatus?.canReadMentions ? "MENTIONS READ: LIVE" : "SET X_BEARER_TOKEN"}
+                  status={xStatus?.canReadMentions ? "LIVE" : "TESTNET"}
+                  label={xStatus?.canReadMentions ? `${botHandle} CONNECTED` : "COMMAND PARSER READY"}
                 />
-                <StatusBadge
-                  status={xStatus?.canPostReplies ? "LIVE" : "SIMULATED"}
-                  label={xStatus?.canPostReplies ? "AUTO-REPLY: LIVE" : "AUTO-REPLY: OAUTH KEYS"}
-                />
-                <StatusBadge
-                  status={xStatus?.webhookConfigured ? "LIVE" : "SIMULATED"}
-                  label={xStatus?.webhookConfigured ? "CRC WEBHOOK: READY" : "CRC WEBHOOK: SET SECRET"}
-                />
+                {xStatus?.canPostReplies && (
+                  <StatusBadge status="LIVE" label="REPLIES ENABLED" />
+                )}
               </div>
             </div>
             <button
@@ -235,14 +230,14 @@ function TradeFromXInner() {
               disabled={syncingMentions}
               className="px-4 py-2 rounded-full bg-[#0A0B0A] text-[#F5F4EE] text-xs font-semibold hover:bg-[#1A1C1A] disabled:opacity-45 shrink-0 self-start md:self-auto"
             >
-              {syncingMentions ? "Syncing X API v2..." : `Sync Live ${botHandle} Mentions`}
+              {syncingMentions ? "Syncing..." : `Sync ${botHandle} Mentions`}
             </button>
           </div>
         }
         bottom={
           <div className="space-y-2 text-[11.5px] font-mono text-[#5C615B]">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span>Webhook CRC Endpoint: {xStatus?.webhookUrl ?? "/api/v1/x/webhook"}</span>
+              <span>Tag {botHandle} on X or test any command below</span>
               {syncMsg && <span className="text-[#0A0B0A] font-semibold">{syncMsg}</span>}
             </div>
             {mentions.length > 0 && (
