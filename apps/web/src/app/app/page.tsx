@@ -5,6 +5,7 @@ import Link from "next/link";
 import { DisclosureBanner, StatusBadge } from "@oracle/ui";
 import { oracleApi, type PortfolioSummaryResponse } from "@/lib/api";
 import { useOracleWallet } from "@/components/WalletProvider";
+import { useToast } from "@/components/ToastProvider";
 import { ReceiptCard } from "@/components/ReceiptCard";
 import { OracleMascot } from "@/components/OracleMascot";
 
@@ -12,12 +13,13 @@ export default function AppOverviewPage() {
   const {
     activePublicKey,
     isConnected,
-    isBurner,
     isAuthenticated,
-    burnerEnabled,
-    enableDevnetBurner,
     authenticateWalletSession,
+    signAndSendPreparedTx,
+    setPendingTx,
   } = useOracleWallet();
+  const { toast } = useToast();
+  const [claimingMarket, setClaimingMarket] = useState<string | null>(null);
 
   const [portfolio, setPortfolio] = useState<PortfolioSummaryResponse | null>(null);
   const [loading, setLoading] = useState(false);
@@ -67,6 +69,35 @@ export default function AppOverviewPage() {
     }
   };
 
+  const handleClaimWinnings = async (marketAddress: string, marketTitle: string) => {
+    if (!activePublicKey) return;
+    setClaimingMarket(marketAddress);
+    try {
+      const resp = await fetch("/api/v1/markets/claim/prepare", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ marketAddress, walletPublicKey: activePublicKey }),
+      });
+      const bundle = await resp.json();
+      if (!resp.ok) throw new Error(bundle?.error?.message ?? "Failed to prepare claim tx");
+      const sig = await signAndSendPreparedTx(bundle.transactionBase64);
+      setPendingTx({
+        signature: sig,
+        status: "PENDING",
+        label: `Claim Winnings: ${marketTitle.slice(0, 28)}`,
+      });
+      toast(`Claim submitted (${sig.slice(0, 10)}...)`, { title: "Claim Winnings", tone: "success" });
+      await loadPortfolio();
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Claim transaction cancelled", {
+        title: "Claim Winnings",
+        tone: "error",
+      });
+    } finally {
+      setClaimingMarket(null);
+    }
+  };
+
   if (!isConnected) {
     return (
       <div className="space-y-6 max-w-3xl">
@@ -90,15 +121,6 @@ export default function AppOverviewPage() {
           bottom={
             <div className="flex flex-wrap items-center justify-between gap-3">
               <span className="text-xs font-mono text-[#5C615B]">Non-custodial · Devnet mUSDC</span>
-              {burnerEnabled && (
-                <button
-                  type="button"
-                  onClick={enableDevnetBurner}
-                  className="px-5 py-2.5 rounded-full text-xs font-semibold bg-[#0A0B0A] text-[#F5F4EE] hover:bg-[#1A1C1A]"
-                >
-                  Launch Devnet Burner Wallet
-                </button>
-              )}
             </div>
           }
         />
@@ -115,7 +137,6 @@ export default function AppOverviewPage() {
               Unified Portfolio
             </h1>
             <StatusBadge status="TESTNET" label="DEVNET ON-CHAIN" />
-            {isBurner && <StatusBadge status="SIMULATED" label="BURNER WALLET" />}
           </div>
           <p className="text-xs font-mono text-[#5C615B] mt-1">
             Wallet: {activePublicKey}
@@ -217,7 +238,8 @@ export default function AppOverviewPage() {
                           <th className="py-2 pr-3">YES Bal</th>
                           <th className="py-2 pr-3">NO Bal</th>
                           <th className="py-2 pr-3">Est. Value</th>
-                          <th className="py-2">Status</th>
+                          <th className="py-2 pr-3">Status</th>
+                          <th className="py-2">Action</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -231,7 +253,26 @@ export default function AppOverviewPage() {
                             <td className="py-2.5 pr-3">{(Number(pos.yesBalanceMicro) / 1_000_000).toFixed(4)}</td>
                             <td className="py-2.5 pr-3">{(Number(pos.noBalanceMicro) / 1_000_000).toFixed(4)}</td>
                             <td className="py-2.5 pr-3">{(Number(pos.estimatedValueMicro) / 1_000_000).toFixed(2)} mUSDC</td>
-                            <td className="py-2.5">{pos.status}</td>
+                            <td className="py-2.5 pr-3">{pos.status}</td>
+                            <td className="py-2.5">
+                              {pos.status === "RESOLVED" ? (
+                                <button
+                                  type="button"
+                                  disabled={claimingMarket === pos.marketAddress}
+                                  onClick={() => handleClaimWinnings(pos.marketAddress, pos.marketTitle)}
+                                  className="px-3 py-1 rounded-full bg-[#A3E635] text-[#0A0B0A] font-semibold disabled:opacity-45"
+                                >
+                                  {claimingMarket === pos.marketAddress ? "Claiming..." : "Claim Winnings"}
+                                </button>
+                              ) : (
+                                <Link
+                                  href={`/markets/${pos.marketAddress}`}
+                                  className="oracle-btn-secondary text-[11px]"
+                                >
+                                  Manage
+                                </Link>
+                              )}
+                            </td>
                           </tr>
                         ))}
                       </tbody>

@@ -1,0 +1,18 @@
+{
+  "name": "ORACLE | Solana Prediction Markets & Perpetuals",
+  "short_name": "ORACLE",
+  "description": "Prediction markets on PREDICT pm-AMM, live Phoenix perpetuals, bounded AI agents, arcade games, and X trading (@oracle_fun).",
+  "start_url": "/markets",
+  "display": "standalone",
+  "background_color": "#F5F4EE",
+  "theme_color": "#0A0B0A",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

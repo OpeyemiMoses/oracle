@@ -1,20 +1,97 @@
-# ORACLE — Solana Prediction Markets, Perpetuals, AI Intelligence & Bounded Agents
+# ORACLE: Solana Prediction Markets, Perpetuals, AI Intelligence & Bounded Agents
 
-Built for the **Solana Perps and Prediction Markets Hackathon**.
+Built for the **Solana Perps and Prediction Markets Hackathon** (Main Track + PREDICT Spark Bounty).
 
-- **Live Web App:** https://oracle-web-production-3ab15170.up.railway.app
-- **Live API:** https://oracle-api-production-3361c714.up.railway.app
-- **X Handle:** `@oracle_fun`
+| Resource | Live URL |
+| :--- | :--- |
+| **Live Web App** | https://oracle-web-production-3ab15170.up.railway.app |
+| **Documentation Hub** | https://oracle-web-production-3ab15170.up.railway.app/docs |
+| **AI / Judge Index** | https://oracle-web-production-3ab15170.up.railway.app/llms.txt |
+| **Live Proof & Receipts** | https://oracle-web-production-3ab15170.up.railway.app/demo |
+| **Live Telemetry** | https://oracle-web-production-3ab15170.up.railway.app/stats |
+| **Live API** | https://oracle-api-production-3361c714.up.railway.app |
+| **Autonomous X Handle** | `@oracle_fun` |
 
-## What ORACLE Brings Together
+---
 
-- **PREDICT pm-AMM Prediction Markets (Solana Devnet):** 1,390+ live on-chain markets (`GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y`, `mUSDC` mint `3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ`), exact accrual + 2% fee quoting, non-custodial wallet & Devnet burner signing, Solscan reconciliation, Parlay combos, Market Reels, Market Rooms, and local Price Alerts.
-- **Phoenix on Solana Perpetuals (Mainnet Read-Only):** 115+ live mainnet perpetual markets and real-time orderbooks from `perp-api.phoenix.trade`, honestly labeled read-only while trader onboarding is gated.
-- **Oracle Intelligence & Contextual Drawer:** Cited Groq research synthesis with external source retrieval, SSRF & prompt-injection guards, and a contextual "Ask Oracle" drawer over every market and reel.
-- **4-Stage Agent Studio & Strategy Catalogue:** Live Groq `BUY_YES` / `BUY_NO` / `HOLD` test reads against Devnet odds, deterministic server-side policy limits, public Strategy Catalogue with separate per-follower copy consent, and Strategy Memory & Playbook inspection.
-- **Trade from X (`@oracle_fun`):** X API v2 + OAuth 2.0 + webhook CRC + non-custodial deep links + Share Receipt on X.
-- **Games & On-Chain Duels:** Playable arcade games alongside live PREDICT Bet Vault v2 on-chain Duels.
-- **Unified Portfolio & Live Proof:** Real on-chain balances, reconciled Solscan transaction receipts (`/demo`), and live DB/RPC telemetry (`/stats`).
+## Why Solana?
+
+ORACLE combines high-frequency prediction market UX, live perpetual orderbooks, autonomous AI agents, and social tweet execution in one unified workspace. This requires:
+
+1. **Sub-second finality & sub-cent fees:** Micro-swipes (`1–5 mUSDC`), 1-tap Swipe Trade rounds, and autonomous agent ticks are economically viable only on Solana.
+2. **Composable binary + perpetual liquidity:** Traders inspect live **Phoenix on Solana** perpetual CLOB orderbooks right next to **PREDICT pm-AMM** binary markets to size delta hedges and spot mispricing across venues.
+3. **Real non-custodial + bounded delegation:** Every standard trade, LP deposit, Bet Vault duel, and market creation is signed directly by the user's Solana wallet (Phantom/Solflare), while autonomous X and agent flows use separate, AES-256-GCM encrypted, per-trade and daily-capped Devnet Buying Keys.
+
+---
+
+## Pinned On-Chain Contracts & Live Venues
+
+| Protocol / Venue | Network | Address / Endpoint | Integration Depth |
+| :--- | :--- | :--- | :--- |
+| **PREDICT pm-AMM Program** | Solana Devnet | `GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y` | Live 1,390+ markets, exact accrual + 2% fee quote math, Swap, LP Deposit, Create Market, Claim Winnings, Bet Vault v2 Duels |
+| **PREDICT Collateral (`mUSDC`)** | Solana Devnet | `3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ` | 6-decimal SPL collateral token + balance reconciliation |
+| **Phoenix Perpetuals** | Solana Mainnet (Read-Only) | `https://perp-api.phoenix.trade` | 115+ live perpetual markets, real-time L2 cumulative bid/ask depth charts, Perps x Prediction Hedge Bridge |
+
+---
+
+## 30-Second Judge Quick-Test Guide (No Wallet Required)
+
+Judges can test ORACLE's core engines immediately without needing Devnet tokens:
+
+1. **Live Markets + Perps Hedge Bridge:** Open `/markets`, click any BTC/SOL/ETH market, and inspect the live PREDICT pm-AMM quote alongside the **Phoenix Perps Hedge Calculator** (live mid-price, spread, % move to target, and exact perp hedge sizing).
+2. **Live Phoenix Perpetuals & L2 Depth:** Open `/app/perps` and click `SOL`, `BTC`, or `ETH` to view real-time cumulative bid/ask depth curves from `perp-api.phoenix.trade`.
+3. **Live Groq Agent Test Read:** Open `/app/agents` and click **Run Live Model Test Read** to trigger a real Groq + external evidence read returning `BUY_YES`, `BUY_NO`, or `HOLD` with edge bps and citations.
+4. **60fps Fullscreen Arcade & Swipe Trade:** Open `/app/games` to play **Candle Hop**, **Line Rider**, **Swipe Trade** (Practice or Live Devnet Mode), **Lucky Draw**, and inspect live **PREDICT Bet Vault v2 Duels**.
+5. **Flow-Style Docs & Proof:** Open `/docs`, `/llms.txt`, `/demo`, and `/stats`.
+
+*(Connect any Solana Devnet wallet like Phantom or Solflare to execute live PREDICT swaps, LP deposits on `/app/earn`, permissionless market creation on `/app/markets/create`, Bet Vault duels, and wallet-bound `@oracle_fun` X trading on `/app/trade-from-x`.)*
+
+---
+
+## PREDICT Spark Bounty: Full Instruction Coverage
+
+ORACLE wires the complete PREDICT pm-AMM lifecycle on Solana Devnet:
+
+- **Market Discovery & Exact Quoting:** `GET /api/v1/markets`, `POST /api/v1/markets/quote` (exact time-decaying `L_eff` + 2% swap fee split).
+- **Binary Swaps (YES/NO):** `POST /api/v1/markets/trade/prepare` + Solscan reconciliation (`POST /api/v1/transactions/reconcile`).
+- **Multi-Leg Parlays:** `/app/parlay` combo builder across active Devnet markets.
+- **Liquidity Provision (`/app/earn`):** `POST /api/v1/markets/liquidity/prepare` with live pool share calculation and honest fee-model disclosure (zero fabricated APY).
+- **Permissionless Market Creation (`/app/markets/create`):** `POST /api/v1/markets/create/prepare` deploying live PREDICT market PDAs on Devnet.
+- **Claim Winnings (`/app`):** `POST /api/v1/markets/claim/prepare` directly from the Unified Portfolio positions table.
+- **Bet Vault v2 On-Chain Duels (`/app/games`):** `GET /api/v1/bet-vaults`, `POST /api/v1/bet-vaults/create/prepare`, `POST /api/v1/bet-vaults/commit/prepare`.
+
+---
+
+## Production Architecture (3 Railway Services + Postgres + Redis)
+
+```mermaid
+flowchart LR
+  User["Browser / Phantom / X (@oracle_fun)"] --> Web["oracle-web (Next.js 15)"]
+  Web --> API["oracle-api (Fastify + Prisma)"]
+  API --> PG[("Railway Postgres")]
+  API --> Redis[("Railway Redis")]
+  Worker["oracle-worker (tx-reconcile + strategy-runner + x-relay)"] --> PG
+  Worker --> Redis
+  Worker --> API
+  API --> Predict["PREDICT pm-AMM (Solana Devnet)"]
+  API --> Phoenix["Phoenix Perps API (Mainnet Read-Only)"]
+  API --> Groq["Groq + Evidence Pipeline"]
+  API --> XAPI["X API v2 + OAuth 2.0 (@oracle_fun)"]
+```
+
+### Monorepo Structure
+
+- `apps/web`: Next.js 15 App Router frontend + dynamic `/api/og` X receipt cards + `/docs` + `/llms.txt` + PWA manifest
+- `apps/api`: Fastify TypeScript API server (markets, perps, intelligence, agents, X relay, earn, bet vaults)
+- `apps/worker`: Background worker running `tx-reconcile` (BullMQ), `strategy-runner` (5-min autonomous Groq evaluation + capped Devnet execution), and `x-relay` (2-min `@oracle_fun` mention sync)
+- `packages/protocols/predict`: PREDICT pm-AMM SDK integration & exact quote math
+- `packages/intelligence`: Groq research pipeline with SSRF & prompt-injection guards
+- `packages/agents`: Deterministic risk policy engine
+- `packages/games`: Server-seeded arcade session validation
+- `packages/database`: Prisma schema & PostgreSQL client
+- `packages/solana`, `packages/auth`, `packages/ui`, `packages/validation`, `packages/observability`, `packages/config`
+
+---
 
 ## Local Development
 
@@ -22,17 +99,6 @@ Built for the **Solana Perps and Prediction Markets Hackathon**.
 pnpm install
 cp .env.example .env
 pnpm build
+pnpm typecheck
 pnpm test
 ```
-
-## Architecture
-
-- `apps/web` — Next.js 15 App Router frontend
-- `apps/api` — Fastify TypeScript API server
-- `apps/worker` — BullMQ reconciliation worker (Railway Redis)
-- `packages/protocols/predict` — PREDICT pm-AMM SDK integration & exact quote math
-- `packages/intelligence` — Groq research pipeline, SSRF & prompt-injection guards
-- `packages/agents` — Deterministic risk policy engine & paper fill simulator
-- `packages/games` — Server-seeded arcade validation
-- `packages/database` — Prisma schema & PostgreSQL client (Railway Postgres)
-- `packages/solana`, `packages/auth`, `packages/ui`, `packages/validation`, `packages/observability`, `packages/config`

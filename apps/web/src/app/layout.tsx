@@ -30,6 +30,12 @@ const APP_ORIGIN =
 
 export const metadata: Metadata = {
   metadataBase: new URL(APP_ORIGIN),
+  manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    title: "ORACLE",
+    statusBarStyle: "black-translucent",
+  },
   title: "ORACLE | Call the Market on Solana",
   description:
     "Prediction markets and live perpetuals on Solana. Swipe live odds, play the arcade, run a trading agent, or tag @oracle_fun on X.",
