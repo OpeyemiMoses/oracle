@@ -62,7 +62,12 @@ ORACLE wires the complete PREDICT pm-AMM lifecycle on Solana Devnet:
 - **Binary Swaps & Position Exits (YES/NO):** `POST /api/v1/markets/trade/prepare` supports all 4 pm-AMM swap directions (`usdcToYes`, `usdcToNo`, `yesToUsdc`, `noToUsdc`) so traders can enter, take profit early by selling YES/NO back to `mUSDC`, or flip sides anytime before expiry, with automatic Solscan reconciliation (`POST /api/v1/transactions/reconcile`).
 - **Multi-Leg Parlays:** `/app/parlay` combo builder across active Devnet markets.
 - **Liquidity Provision (`/app/earn`):** `POST /api/v1/markets/liquidity/prepare` with live pool share calculation and honest fee-model disclosure (zero fabricated APY).
-- **Permissionless Market Creation (`/app/markets/create`):** `POST /api/v1/markets/create/prepare` deploying live PREDICT market PDAs on Devnet.
+- **Permissionless Market Creation (`/app/markets/create` & `@oracle_fun`):** `POST /api/v1/markets/create/prepare` deploys a real binary PREDICT pm-AMM market PDA on Solana Devnet with its own `YES` and `NO` SPL token mints and `mUSDC` vault:
+  - **Seed Liquidity & Starting Odds:** Creators choose initial `mUSDC` seed liquidity and starting `YES %` probability so traders can swap immediately.
+  - **Creator Fee Share:** Every swap charges a `2%` fee split **50% protocol DAO / 50% creator wallet**.
+  - **Public vs. Private (Link-Only) Markets:** Public markets appear across `/markets`, `/reels`, `/app/earn`, and `@oracle_fun` on X. Private markets can only be created from the dashboard (`/app/markets/create`), stay hidden from all public feeds and search, and are tradable only via their direct invite link (`/markets/<marketAddress>`).
+  - **My Created Markets & Delete Guard:** Creators can view their created markets in the right-hand panel on `/app/markets/create` and delete a market only before any external user stakes or trades in it (`409 Conflict` once staked).
+  - **Resolution Authority:** The creating wallet acts as manual resolution authority after expiry (`closeAt`), after which winning share holders claim `1.00 mUSDC` per winning share in `/app` Portfolio.
 - **Claim Winnings (`/app`):** `POST /api/v1/markets/claim/prepare` directly from the Unified Portfolio positions table.
 - **Bet Vault v2 On-Chain Duels (`/app/games`):** `GET /api/v1/bet-vaults`, `POST /api/v1/bet-vaults/create/prepare`, `POST /api/v1/bet-vaults/commit/prepare`.
 
