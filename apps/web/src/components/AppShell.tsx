@@ -215,7 +215,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {isLanding ? (
             <div className="flex items-center gap-2 shrink-0">
               <Link
-                href="/app"
+                href="/markets"
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0A0B0A] text-[#F5F4EE] text-[13px] font-medium hover:bg-[#1A1C1A] transition-colors"
               >
                 <span>Launch App</span>
