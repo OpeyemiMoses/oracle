@@ -1116,7 +1116,7 @@ export function registerXRoutes(
         ownerWallet: z.string().trim().min(32).max(64),
         handle: z.string().trim().min(2).max(40),
         marketAddress: z.string().trim().min(32).max(64),
-        action: z.enum(["SELL_YES", "SELL_NO", "CLAIM"]),
+        action: z.enum(["SELL_YES", "SELL_NO", "CLAIM", "REDEEM_PAIR"]),
         amountMicro: z.string().regex(/^\d+$/).optional(),
       })
       .parse(req.body ?? {});
@@ -1143,13 +1143,19 @@ export function registerXRoutes(
             marketAddress: input.marketAddress,
             walletPublicKey: kp.publicKey.toBase58(),
           })
-        : await predictProvider.prepareSwapTransaction({
-            marketAddress: input.marketAddress,
-            direction: input.action === "SELL_YES" ? "yesToUsdc" : "noToUsdc",
-            amountInMicro: Number(input.amountMicro ?? "0"),
-            slippageBps: 200,
-            walletPublicKey: kp.publicKey.toBase58(),
-          });
+        : input.action === "REDEEM_PAIR"
+          ? await predictProvider.prepareRedeemPairTransaction({
+              marketAddress: input.marketAddress,
+              walletPublicKey: kp.publicKey.toBase58(),
+              amountMicro: input.amountMicro ?? "0",
+            })
+          : await predictProvider.prepareSwapTransaction({
+              marketAddress: input.marketAddress,
+              direction: input.action === "SELL_YES" ? "yesToUsdc" : "noToUsdc",
+              amountInMicro: Number(input.amountMicro ?? "0"),
+              slippageBps: 200,
+              walletPublicKey: kp.publicKey.toBase58(),
+            });
 
     const conn = createSolanaConnection();
     const tx = Transaction.from(Buffer.from(bundle.transactionBase64, "base64"));
@@ -1164,7 +1170,12 @@ export function registerXRoutes(
         create: {
           walletAddress: kp.publicKey.toBase58(),
           network: "devnet",
-          actionType: input.action === "CLAIM" ? "PREDICT_CLAIM" : "PREDICT_SWAP",
+          actionType:
+            input.action === "CLAIM"
+              ? "PREDICT_CLAIM"
+              : input.action === "REDEEM_PAIR"
+                ? "PREDICT_REDEEM_PAIR"
+                : "PREDICT_SWAP",
           signature,
           status: rec.status,
           metadata: {

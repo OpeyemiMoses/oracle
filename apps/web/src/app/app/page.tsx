@@ -149,7 +149,7 @@ export default function AppOverviewPage() {
   const handleManageXPosition = async (
     handle: string,
     marketAddress: string,
-    action: "SELL_YES" | "SELL_NO" | "CLAIM",
+    action: "SELL_YES" | "SELL_NO" | "CLAIM" | "REDEEM_PAIR",
     amountMicro?: string,
   ) => {
     if (!activePublicKey) return;
@@ -393,6 +393,25 @@ export default function AppOverviewPage() {
                                           {claimingMarket === `${pos.marketAddress}-SELL_NO`
                                             ? "Selling..."
                                             : "Sell NO (X Key)"}
+                                        </button>
+                                      )}
+                                      {pairMicro > 0n && (
+                                        <button
+                                          type="button"
+                                          disabled={claimingMarket === `${pos.marketAddress}-REDEEM_PAIR`}
+                                          onClick={() =>
+                                            handleManageXPosition(
+                                              xHandle,
+                                              pos.marketAddress,
+                                              "REDEEM_PAIR",
+                                              pairMicro.toString(),
+                                            )
+                                          }
+                                          className="px-3 py-1 rounded-full bg-[#A3E635] text-[#0A0B0A] font-semibold disabled:opacity-45"
+                                        >
+                                          {claimingMarket === `${pos.marketAddress}-REDEEM_PAIR`
+                                            ? "Redeeming..."
+                                            : `Redeem ${(Number(pairMicro) / 1_000_000).toFixed(2)} mUSDC (X Key)`}
                                         </button>
                                       )}
                                       {pos.status === "RESOLVED" && (
