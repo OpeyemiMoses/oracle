@@ -31,6 +31,7 @@ export default function CreateMarketPage() {
   const [submitting, setSubmitting] = useState(false);
   const [myMarkets, setMyMarkets] = useState<CreatedMarketItem[]>([]);
   const [loadingMyMarkets, setLoadingMyMarkets] = useState(false);
+  const [visibleMyMarkets, setVisibleMyMarkets] = useState(4);
   const [deletingAddr, setDeletingAddr] = useState<string | null>(null);
   const [createdResult, setCreatedResult] = useState<{
     signature: string;
@@ -135,7 +136,7 @@ export default function CreateMarketPage() {
         : null;
 
   return (
-    <div className="space-y-6 max-w-2xl">
+    <div className="space-y-6">
       <div>
         <div className="flex flex-wrap items-center gap-2.5">
           <h1 className="text-3xl font-semibold tracking-[-0.03em] text-[#0A0B0A]">
@@ -150,10 +151,12 @@ export default function CreateMarketPage() {
         </p>
       </div>
 
-      <DisclosureBanner title="Creator Resolution Responsibility" tone="warn">
-        In PREDICT pm-AMM, the wallet that creates the market is its manual resolution authority
-        after expiry. There is no automated oracle or dispute mechanism.
-      </DisclosureBanner>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="lg:col-span-7 space-y-5">
+          <DisclosureBanner title="Creator Resolution Responsibility" tone="warn">
+            In PREDICT pm-AMM, the wallet that creates the market is its manual resolution authority
+            after expiry. There is no automated oracle or dispute mechanism.
+          </DisclosureBanner>
 
       {createdResult && shareUrl && (
         <ReceiptCard
@@ -322,114 +325,133 @@ export default function CreateMarketPage() {
           </div>
         }
       />
+        </div>
 
-      {/* My Created Markets */}
-      <ReceiptCard
-        top={
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 className="text-base font-semibold text-[#0A0B0A]">My Created Markets</h2>
-                <p className="text-xs text-[#5C615B]">
-                  Markets created by your connected wallet. You can delete a market only before
-                  anyone else stakes or trades in it.
-                </p>
-              </div>
-              {isConnected && (
-                <button
-                  type="button"
-                  onClick={() => void loadMyMarkets()}
-                  className="oracle-btn-secondary text-xs font-mono"
-                >
-                  Refresh
-                </button>
-              )}
-            </div>
+        {/* Right 5 cols: My Created Markets */}
+        <div className="lg:col-span-5">
+          <ReceiptCard
+            top={
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="text-base font-semibold text-[#0A0B0A]">
+                      My Created Markets ({myMarkets.length})
+                    </h2>
+                    <p className="text-xs text-[#5C615B]">
+                      Delete is allowed only before anyone else stakes or trades.
+                    </p>
+                  </div>
+                  {isConnected && (
+                    <button
+                      type="button"
+                      onClick={() => void loadMyMarkets()}
+                      className="oracle-btn-secondary text-xs font-mono"
+                    >
+                      Refresh
+                    </button>
+                  )}
+                </div>
 
-            {!isConnected ? (
-              <p className="text-xs text-[#5C615B]">
-                Connect your Solana Devnet wallet to view and manage markets you have created.
-              </p>
-            ) : loadingMyMarkets ? (
-              <TableSkeleton rows={3} cols={4} />
-            ) : myMarkets.length === 0 ? (
-              <p className="text-xs text-[#5C615B]">
-                No markets created by this wallet yet. Create a Public or Private market above and
-                it will appear here.
-              </p>
-            ) : (
-              <div className="space-y-2.5 text-xs font-mono">
-                {myMarkets.map((m) => (
-                  <div
-                    key={m.marketAddress}
-                    className="p-3.5 rounded-2xl bg-[#F5F4EE] border border-[#0A0B0A]/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                  >
-                    <div className="space-y-1 min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Link
-                          href={`/markets/${m.marketAddress}`}
-                          className="font-sans font-semibold text-sm text-[#0A0B0A] underline hover:text-[#146C43]"
-                        >
-                          {m.name}
-                        </Link>
-                        <StatusBadge
-                          status={m.visibility === "PRIVATE" ? "CACHED" : "LIVE"}
-                          label={m.visibility === "PRIVATE" ? "PRIVATE" : "PUBLIC"}
-                        />
-                      </div>
-                      <div className="text-[11px] text-[#5C615B]">
-                        Reserves: {m.liquidityUsdc} mUSDC · Trades: {m.tradeCount} · Status:{" "}
-                        {m.status}
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-3 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const url =
-                            typeof window !== "undefined"
-                              ? `${window.location.origin}/markets/${m.marketAddress}`
-                              : `https://oracle-web-production-3ab15170.up.railway.app/markets/${m.marketAddress}`;
-                          navigator.clipboard.writeText(url).catch(() => {});
-                          toast("Market link copied!", { title: "Copied", tone: "success" });
-                        }}
-                        className="oracle-btn-secondary text-xs"
+                {!isConnected ? (
+                  <p className="text-xs text-[#5C615B]">
+                    Connect your Solana Devnet wallet to view and manage markets you have created.
+                  </p>
+                ) : loadingMyMarkets ? (
+                  <TableSkeleton rows={3} cols={2} />
+                ) : myMarkets.length === 0 ? (
+                  <p className="text-xs text-[#5C615B]">
+                    No markets created by this wallet yet. Create a Public or Private market on the
+                    left and it will appear here.
+                  </p>
+                ) : (
+                  <div className="space-y-2.5 text-xs font-mono">
+                    {myMarkets.slice(0, visibleMyMarkets).map((m) => (
+                      <div
+                        key={m.marketAddress}
+                        className="p-3.5 rounded-2xl bg-[#F5F4EE] border border-[#0A0B0A]/10 space-y-2.5"
                       >
-                        Copy Link
-                      </button>
+                        <div className="space-y-1 min-w-0">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <Link
+                              href={`/markets/${m.marketAddress}`}
+                              className="font-sans font-semibold text-sm text-[#0A0B0A] underline hover:text-[#146C43] line-clamp-2"
+                            >
+                              {m.name}
+                            </Link>
+                            <StatusBadge
+                              status={m.visibility === "PRIVATE" ? "CACHED" : "LIVE"}
+                              label={m.visibility === "PRIVATE" ? "PRIVATE" : "PUBLIC"}
+                            />
+                          </div>
+                          <div className="text-[11px] text-[#5C615B]">
+                            Reserves: {m.liquidityUsdc} mUSDC · Trades: {m.tradeCount} · {m.status}
+                          </div>
+                        </div>
 
-                      {m.canDelete ? (
+                        <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-[#0A0B0A]/8">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const url =
+                                typeof window !== "undefined"
+                                  ? `${window.location.origin}/markets/${m.marketAddress}`
+                                  : `https://oracle-web-production-3ab15170.up.railway.app/markets/${m.marketAddress}`;
+                              navigator.clipboard.writeText(url).catch(() => {});
+                              toast("Market link copied!", { title: "Copied", tone: "success" });
+                            }}
+                            className="oracle-btn-secondary text-xs"
+                          >
+                            Copy Link
+                          </button>
+
+                          {m.canDelete ? (
+                            <button
+                              type="button"
+                              disabled={deletingAddr === m.marketAddress}
+                              onClick={() => void handleDeleteMarket(m)}
+                              className="oracle-btn-secondary text-xs text-[#B42318]"
+                            >
+                              {deletingAddr === m.marketAddress ? "Deleting..." : "Delete"}
+                            </button>
+                          ) : (
+                            <span
+                              title="Locked because traders have already staked in this market"
+                              className="text-[11px] text-[#7B807A]"
+                            >
+                              Locked (Staked)
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+
+                    {myMarkets.length > 4 && (
+                      <div className="pt-2 flex justify-center">
                         <button
                           type="button"
-                          disabled={deletingAddr === m.marketAddress}
-                          onClick={() => void handleDeleteMarket(m)}
-                          className="oracle-btn-secondary text-xs text-[#B42318]"
+                          onClick={() =>
+                            setVisibleMyMarkets((v) => (v < myMarkets.length ? v + 5 : 4))
+                          }
+                          className="oracle-btn-secondary text-xs font-mono"
                         >
-                          {deletingAddr === m.marketAddress ? "Deleting..." : "Delete"}
+                          {visibleMyMarkets < myMarkets.length
+                            ? `Show More (${myMarkets.length - visibleMyMarkets} remaining)`
+                            : "Show Less"}
                         </button>
-                      ) : (
-                        <span
-                          title="Locked because traders have already staked in this market"
-                          className="text-[11px] text-[#7B807A]"
-                        >
-                          Locked (Staked)
-                        </span>
-                      )}
-                    </div>
+                      </div>
+                    )}
                   </div>
-                ))}
+                )}
               </div>
-            )}
-          </div>
-        }
-        bottom={
-          <div className="text-[11px] font-mono text-[#5C615B]">
-            Creator fee: 50% of the 2% swap fee goes directly to your creator wallet · Resolution
-            authority remains your wallet
-          </div>
-        }
-      />
+            }
+            bottom={
+              <div className="text-[11px] font-mono text-[#5C615B]">
+                Creator fee: 50% of 2% swap fee · Resolution authority: your wallet
+              </div>
+            }
+          />
+        </div>
+      </div>
     </div>
   );
 }
