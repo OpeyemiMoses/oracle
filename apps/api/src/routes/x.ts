@@ -511,15 +511,122 @@ function buildOAuth1Header(args: {
   );
 }
 
+let runtimeOAuth2AccessToken: string | null = null;
+let runtimeOAuth2RefreshToken: string | null = null;
+
+async function getActiveOAuth2Tokens(): Promise<{ accessToken: string | null; refreshToken: string | null }> {
+  if (runtimeOAuth2AccessToken) {
+    return {
+      accessToken: runtimeOAuth2AccessToken,
+      refreshToken: runtimeOAuth2RefreshToken ?? process.env.X_OAUTH2_REFRESH_TOKEN?.trim() ?? null,
+    };
+  }
+  const cached = await prisma.auditLog
+    .findFirst({
+      where: { action: "X_OAUTH2_TOKEN_CACHE", resourceType: "X_BOT" },
+      orderBy: { createdAt: "desc" },
+    })
+    .catch(() => null);
+  const meta = (cached?.metadata ?? {}) as { accessToken?: string; refreshToken?: string };
+  runtimeOAuth2AccessToken = meta.accessToken ?? process.env.X_OAUTH2_ACCESS_TOKEN?.trim() ?? null;
+  runtimeOAuth2RefreshToken = meta.refreshToken ?? process.env.X_OAUTH2_REFRESH_TOKEN?.trim() ?? null;
+  return { accessToken: runtimeOAuth2AccessToken, refreshToken: runtimeOAuth2RefreshToken };
+}
+
+async function refreshOAuth2AccessToken(): Promise<string | null> {
+  const cfg = getXConfig();
+  const { refreshToken } = await getActiveOAuth2Tokens();
+  if (!refreshToken || !cfg.oauth2ClientId) return null;
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/x-www-form-urlencoded",
+  };
+  if (cfg.oauth2ClientSecret) {
+    const basic = Buffer.from(`${cfg.oauth2ClientId}:${cfg.oauth2ClientSecret}`).toString("base64");
+    headers.Authorization = `Basic ${basic}`;
+  }
+
+  const params = new URLSearchParams({
+    grant_type: "refresh_token",
+    refresh_token: refreshToken,
+    client_id: cfg.oauth2ClientId,
+  });
+
+  const resp = await fetch("https://api.twitter.com/2/oauth2/token", {
+    method: "POST",
+    headers,
+    body: params.toString(),
+  });
+  const data = (await resp.json().catch(() => ({}))) as {
+    access_token?: string;
+    refresh_token?: string;
+  };
+  if (!resp.ok || !data.access_token) return null;
+
+  runtimeOAuth2AccessToken = data.access_token;
+  if (data.refresh_token) runtimeOAuth2RefreshToken = data.refresh_token;
+
+  await prisma.auditLog
+    .create({
+      data: {
+        actorType: "SYSTEM",
+        actorId: "oracle-api",
+        action: "X_OAUTH2_TOKEN_CACHE",
+        resourceType: "X_BOT",
+        resourceId: cfg.handle,
+        metadata: {
+          accessToken: runtimeOAuth2AccessToken,
+          refreshToken: runtimeOAuth2RefreshToken,
+          refreshedAt: new Date().toISOString(),
+        },
+      },
+    })
+    .catch(() => {});
+
+  return runtimeOAuth2AccessToken;
+}
+
 async function postXReply(replyToTweetId: string, text: string): Promise<{ id?: string; error?: string }> {
   const cfg = getXConfig();
   const url = "https://api.twitter.com/2/tweets";
 
-  let authHeader: string | null = null;
-  if (cfg.oauth2AccessToken) {
-    authHeader = `Bearer ${cfg.oauth2AccessToken}`;
-  } else if (cfg.apiKey && cfg.apiSecret && cfg.accessToken && cfg.accessSecret) {
-    authHeader = buildOAuth1Header({
+  const sendWithAuth = async (authHeader: string) => {
+    const resp = await fetch(url, {
+      method: "POST",
+      headers: {
+        Authorization: authHeader,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        text: text.slice(0, 280),
+        reply: { in_reply_to_tweet_id: replyToTweetId },
+      }),
+    });
+    const body = (await resp.json().catch(() => ({}))) as {
+      data?: { id?: string };
+      detail?: string;
+      title?: string;
+    };
+    return { status: resp.status, ok: resp.ok, body };
+  };
+
+  const { accessToken } = await getActiveOAuth2Tokens();
+  if (accessToken) {
+    let attempt = await sendWithAuth(`Bearer ${accessToken}`);
+    if (attempt.status === 401) {
+      const refreshed = await refreshOAuth2AccessToken();
+      if (refreshed) {
+        attempt = await sendWithAuth(`Bearer ${refreshed}`);
+      }
+    }
+    if (!attempt.ok) {
+      return { error: attempt.body.detail ?? attempt.body.title ?? `X API HTTP ${attempt.status}` };
+    }
+    return { id: attempt.body.data?.id };
+  }
+
+  if (cfg.apiKey && cfg.apiSecret && cfg.accessToken && cfg.accessSecret) {
+    const authHeader = buildOAuth1Header({
       method: "POST",
       url,
       apiKey: cfg.apiKey,
@@ -527,33 +634,14 @@ async function postXReply(replyToTweetId: string, text: string): Promise<{ id?: 
       accessToken: cfg.accessToken,
       accessSecret: cfg.accessSecret,
     });
+    const attempt = await sendWithAuth(authHeader);
+    if (!attempt.ok) {
+      return { error: attempt.body.detail ?? attempt.body.title ?? `X API HTTP ${attempt.status}` };
+    }
+    return { id: attempt.body.data?.id };
   }
 
-  if (!authHeader) {
-    return { error: "X write credentials not configured" };
-  }
-
-  const resp = await fetch(url, {
-    method: "POST",
-    headers: {
-      Authorization: authHeader,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      text: text.slice(0, 280),
-      reply: { in_reply_to_tweet_id: replyToTweetId },
-    }),
-  });
-
-  const body = (await resp.json().catch(() => ({}))) as {
-    data?: { id?: string };
-    detail?: string;
-    title?: string;
-  };
-  if (!resp.ok) {
-    return { error: body.detail ?? body.title ?? `X API HTTP ${resp.status}` };
-  }
-  return { id: body.data?.id };
+  return { error: "X write credentials not configured" };
 }
 
 function buildDeepLink(publicUrl: string, commandText: string, senderHandle: string): string {
