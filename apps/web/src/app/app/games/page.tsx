@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { DisclosureBanner, StatusBadge } from "@oracle/ui";
+import { Maximize2, Minimize2 } from "lucide-react";
+import { StatusBadge } from "@oracle/ui";
 import { useOracleWallet } from "@/components/WalletProvider";
+import { useToast } from "@/components/ToastProvider";
 import { ReceiptCard } from "@/components/ReceiptCard";
-import { OracleMascot } from "@/components/OracleMascot";
 import { CandleHopGame } from "@/components/CandleHopGame";
 import { LineRiderGame } from "@/components/LineRiderGame";
 import { PracticeSwipeGame } from "@/components/PracticeSwipeGame";
@@ -33,13 +34,22 @@ type GameTab = "candle-hop" | "line-rider" | "practice" | "lucky-draw" | "duels"
 
 export default function GamesPage() {
   const { activePublicKey, isConnected, signAndSendPreparedTx, setPendingTx } = useOracleWallet();
+  const { toast } = useToast();
   const [tab, setTab] = useState<GameTab>("candle-hop");
+  const [fullscreen, setFullscreen] = useState(false);
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [vaults, setVaults] = useState<BetVaultItem[]>([]);
   const [sessionId, setSessionId] = useState<string | null>(null);
-  const [msg, setMsg] = useState<string | null>(null);
   const [duelTitle, setDuelTitle] = useState("SOL > $180 in 1h");
   const [creatingDuel, setCreatingDuel] = useState(false);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && fullscreen) setFullscreen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [fullscreen]);
 
   const load = useCallback(async () => {
     const [lb, bv] = await Promise.all([
@@ -86,19 +96,21 @@ export default function GamesPage() {
       });
       const body = await resp.json();
       if (resp.ok) {
-        setMsg(`Score saved to leaderboard: ${body.score} pts`);
+        toast(`Score saved to leaderboard: ${body.score} pts`, {
+          title: "Arena",
+          tone: "success",
+        });
         await load();
       }
       await startArcadeSession(gameType);
     },
-    [load, sessionId, startArcadeSession],
+    [load, sessionId, startArcadeSession, toast],
   );
 
   const handleCreateDuel = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!activePublicKey) return;
     setCreatingDuel(true);
-    setMsg(null);
     try {
       const resp = await fetch("/api/v1/bet-vaults/create/prepare", {
         method: "POST",
@@ -112,17 +124,20 @@ export default function GamesPage() {
         }),
       });
       const bundle = await resp.json();
-      if (!resp.ok) throw new Error(bundle?.error?.message ?? "Failed to build Bet Vault tx");
+      if (!resp.ok) throw new Error(bundle?.error?.message ?? "Failed to build duel tx");
       const sig = await signAndSendPreparedTx(bundle.transactionBase64);
       setPendingTx({
         signature: sig,
         status: "PENDING",
         label: `Create PREDICT Duel "${duelTitle}"`,
       });
-      setMsg(`On-chain duel submitted (${sig.slice(0, 10)}…)`);
+      toast(`On-chain duel submitted (${sig.slice(0, 10)}…)`, { title: "Duel", tone: "success" });
       await load();
     } catch (err) {
-      setMsg(err instanceof Error ? err.message : "Duel creation cancelled");
+      toast(err instanceof Error ? err.message : "Duel creation cancelled", {
+        title: "Duel",
+        tone: "error",
+      });
     } finally {
       setCreatingDuel(false);
     }
@@ -149,9 +164,12 @@ export default function GamesPage() {
         status: "PENDING",
         label: `Commit 5 mUSDC ${side.toUpperCase()} to Duel`,
       });
-      setMsg(`Committed 5 mUSDC ${side.toUpperCase()} (${sig.slice(0, 10)}…)`);
+      toast(`Committed 5 mUSDC ${side.toUpperCase()}`, { title: "Duel", tone: "success" });
     } catch (err) {
-      setMsg(err instanceof Error ? err.message : "Commit failed");
+      toast(err instanceof Error ? err.message : "Commit failed", {
+        title: "Duel",
+        tone: "error",
+      });
     }
   };
 
@@ -163,118 +181,150 @@ export default function GamesPage() {
     { id: "duels", label: "On-Chain Duels" },
   ];
 
+  const activeTitle = tabs.find((t) => t.id === tab)?.label ?? "Arcade";
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      {/* Compact Top Bar: Title + Game Tabs */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-semibold tracking-[-0.03em] text-[#0A0B0A]">
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-[#0A0B0A]">
             Games &amp; Arena
           </h1>
-          <p className="text-xs text-[#5C615B] mt-1">
-            Play Candle Hop, ride the live curve in Line Rider, swipe live markets in Practice, spin
-            Lucky Draw, or enter on-chain PREDICT Duels.
-          </p>
         </div>
-        <OracleMascot state="excited" size={72} />
-      </div>
 
-      <div className="flex flex-wrap gap-2">
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            onClick={() => setTab(t.id)}
-            className={`px-4 py-2 rounded-full text-xs font-semibold transition-colors ${
-              tab === t.id
-                ? "bg-[#0A0B0A] text-[#F5F4EE]"
-                : "bg-white border border-[#0A0B0A]/14 text-[#5C615B] hover:text-[#0A0B0A]"
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
+        <div className="flex flex-wrap gap-2">
+          {tabs.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setTab(t.id)}
+              className={`px-4 py-2 rounded-full text-xs font-semibold transition-colors ${
+                tab === t.id
+                  ? "bg-[#0A0B0A] text-[#F5F4EE]"
+                  : "bg-white border border-[#0A0B0A]/14 text-[#5C615B] hover:text-[#0A0B0A]"
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
       </div>
-
-      {msg && (
-        <DisclosureBanner title="Arena Update" tone="info">
-          {msg}
-        </DisclosureBanner>
-      )}
 
       {tab !== "duels" ? (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-7">
-            <ReceiptCard
-              variant="dark"
-              top={
-                tab === "candle-hop" ? (
-                  <div className="space-y-3">
-                    <h2 className="text-base font-semibold text-[#F5F4EE]">Candle Hop</h2>
-                    <CandleHopGame
-                      onFinish={(score, jumps) => recordArcadeScore("CANDLE_HOP", score, jumps)}
-                    />
+        <div className="space-y-6">
+          {/* Full-Width / True Fullscreen Game Stage */}
+          <div
+            className={
+              fullscreen
+                ? "fixed inset-0 z-50 bg-[#0A0B0A] text-[#F5F4EE] p-4 sm:p-6 flex flex-col justify-between overflow-y-auto"
+                : "rounded-3xl bg-[#0A0B0A] text-[#F5F4EE] border border-[#0A0B0A] p-5 sm:p-6 shadow-[0_24px_48px_-24px_rgba(10,11,10,0.45)] space-y-4"
+            }
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <h2 className="text-base sm:text-lg font-semibold text-[#F5F4EE]">{activeTitle}</h2>
+                {fullscreen && (
+                  <div className="hidden sm:flex items-center gap-1.5">
+                    {tabs
+                      .filter((t) => t.id !== "duels")
+                      .map((t) => (
+                        <button
+                          key={t.id}
+                          type="button"
+                          onClick={() => setTab(t.id)}
+                          className={`px-3 py-1 rounded-full text-[11px] font-medium ${
+                            tab === t.id
+                              ? "bg-[#A3E635] text-[#0A0B0A]"
+                              : "bg-[#181B18] text-[#F5F4EE]/70 hover:text-[#F5F4EE]"
+                          }`}
+                        >
+                          {t.label}
+                        </button>
+                      ))}
                   </div>
-                ) : tab === "line-rider" ? (
-                  <div className="space-y-3">
-                    <h2 className="text-base font-semibold text-[#F5F4EE]">Line Rider</h2>
-                    <LineRiderGame
-                      onFinish={(score, ticks) => recordArcadeScore("LINE_RIDER", score, ticks)}
-                    />
-                  </div>
-                ) : tab === "practice" ? (
-                  <div className="space-y-3">
-                    <h2 className="text-base font-semibold text-[#F5F4EE]">Practice Swipe</h2>
-                    <PracticeSwipeGame
-                      onFinish={(score, swipes) => recordArcadeScore("PRACTICE", score, swipes)}
-                    />
-                  </div>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setFullscreen((v) => !v)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#181B18] border border-[#F5F4EE]/15 text-xs font-mono text-[#F5F4EE] hover:border-[#A3E635] transition-colors"
+              >
+                {fullscreen ? (
+                  <>
+                    <Minimize2 className="w-3.5 h-3.5" />
+                    <span>Exit Fullscreen</span>
+                  </>
                 ) : (
-                  <div className="space-y-3">
-                    <h2 className="text-base font-semibold text-[#F5F4EE]">Lucky Draw</h2>
-                    <LuckyDrawGame />
-                  </div>
-                )
-              }
-              bottom={
-                <div className="text-xs font-mono text-[#F5F4EE]/55">
-                  {tab === "lucky-draw"
-                    ? "Spin draws a live PREDICT market · you decide whether to place the order"
-                    : "Free to play · no wallet required · scores verified server-side"}
+                  <>
+                    <Maximize2 className="w-3.5 h-3.5" />
+                    <span>Fullscreen</span>
+                  </>
+                )}
+              </button>
+            </div>
+
+            <div className={fullscreen ? "flex-1 flex flex-col justify-center max-w-5xl w-full mx-auto" : "w-full"}>
+              {tab === "candle-hop" ? (
+                <CandleHopGame
+                  onFinish={(score, jumps) => recordArcadeScore("CANDLE_HOP", score, jumps)}
+                />
+              ) : tab === "line-rider" ? (
+                <LineRiderGame
+                  onFinish={(score, ticks) => recordArcadeScore("LINE_RIDER", score, ticks)}
+                />
+              ) : tab === "practice" ? (
+                <div className="max-w-xl mx-auto w-full py-2">
+                  <PracticeSwipeGame
+                    onFinish={(score, swipes) => recordArcadeScore("PRACTICE", score, swipes)}
+                  />
                 </div>
-              }
-            />
+              ) : (
+                <div className="max-w-2xl mx-auto w-full py-2">
+                  <LuckyDrawGame />
+                </div>
+              )}
+            </div>
+
+            <div className="text-[11px] font-mono text-[#F5F4EE]/45 flex items-center justify-between pt-1">
+              <span>
+                {tab === "lucky-draw"
+                  ? "Spin draws a live PREDICT market · you decide whether to place the order"
+                  : "Free to play · scores verified server-side"}
+              </span>
+              {fullscreen && <span>Press Esc to exit</span>}
+            </div>
           </div>
 
-          <div className="lg:col-span-5">
-            <ReceiptCard
-              top={
-                <div>
-                  <h2 className="text-sm font-semibold text-[#0A0B0A] mb-3">Top Arcade Scores</h2>
-                  {leaderboard.length === 0 ? (
-                    <p className="text-xs text-[#5C615B]">
-                      Finish a run in Candle Hop, Line Rider, or Practice to claim #1.
-                    </p>
-                  ) : (
-                    <div className="space-y-2 text-xs font-mono">
-                      {leaderboard.slice(0, 8).map((e, i) => (
-                        <div
-                          key={e.id}
-                          className="flex justify-between p-2.5 rounded-xl bg-[#F5F4EE] border border-[#0A0B0A]/8"
-                        >
-                          <span>
-                            #{i + 1} {e.gameType.replace("_", " ")} ·{" "}
-                            {e.wallet ? `${e.wallet.slice(0, 5)}…` : "Player"}
-                          </span>
-                          <span className="font-semibold text-[#146C43]">{e.score} pts</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              }
-              bottom={<div className="text-xs font-mono text-[#7B807A]">Points leaderboard</div>}
-            />
-          </div>
+          {/* Leaderboard cleanly below the widescreen game stage */}
+          <ReceiptCard
+            top={
+              <div>
+                <h2 className="text-sm font-semibold text-[#0A0B0A] mb-3">Top Arcade Scores</h2>
+                {leaderboard.length === 0 ? (
+                  <p className="text-xs text-[#5C615B]">
+                    Finish a run in Candle Hop, Line Rider, or Practice to claim #1.
+                  </p>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs font-mono">
+                    {leaderboard.slice(0, 8).map((e, i) => (
+                      <div
+                        key={e.id}
+                        className="flex justify-between p-2.5 rounded-xl bg-[#F5F4EE] border border-[#0A0B0A]/8"
+                      >
+                        <span className="truncate">
+                          #{i + 1} {e.gameType.replace("_", " ")}
+                        </span>
+                        <span className="font-semibold text-[#146C43] shrink-0">{e.score} pts</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            }
+            bottom={<div className="text-xs font-mono text-[#7B807A]">Verified points leaderboard</div>}
+          />
         </div>
       ) : (
         <div className="space-y-5">

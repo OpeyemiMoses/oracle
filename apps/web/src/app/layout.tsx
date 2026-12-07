@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Instrument_Serif, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { OracleWalletProvider } from "@/components/WalletProvider";
+import { ToastProvider } from "@/components/ToastProvider";
 import { AppShell } from "@/components/AppShell";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -38,7 +39,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <body className="min-h-screen bg-[#F5F4EE] text-[#0A0B0A] antialiased selection:bg-[#A3E635] selection:text-[#0A0B0A]">
         <OracleWalletProvider>
-          <AppShell>{children}</AppShell>
+          <ToastProvider>
+            <AppShell>{children}</AppShell>
+          </ToastProvider>
         </OracleWalletProvider>
       </body>
     </html>

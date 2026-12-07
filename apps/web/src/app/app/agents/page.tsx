@@ -5,6 +5,7 @@ import type { PredictionMarketDTO } from "@oracle/validation";
 import { DisclosureBanner, StatusBadge } from "@oracle/ui";
 import { oracleApi } from "@/lib/api";
 import { useOracleWallet } from "@/components/WalletProvider";
+import { useToast } from "@/components/ToastProvider";
 import { ReceiptCard } from "@/components/ReceiptCard";
 import { OracleMascot } from "@/components/OracleMascot";
 import { TapTradingModal } from "@/components/TapTradingModal";
@@ -74,6 +75,7 @@ type StudioTab = "builder" | "catalogue" | "my-agents";
 
 export default function AgentsPage() {
   const { activePublicKey, tapSession, revokeTapSession } = useOracleWallet();
+  const { toast } = useToast();
   const [tab, setTab] = useState<StudioTab>("builder");
   const [stage, setStage] = useState<1 | 2 | 3 | 4>(1);
   const [buyingKeyModalOpen, setBuyingKeyModalOpen] = useState(false);
@@ -102,7 +104,12 @@ export default function AgentsPage() {
   // Publish & create states
   const [creating, setCreating] = useState(false);
   const [publishing, setPublishing] = useState(false);
-  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const setStatusMsg = useCallback(
+    (msg: string | null) => {
+      if (msg) toast(msg, { title: "Agent Studio", tone: "info" });
+    },
+    [toast],
+  );
 
   // Follower copy consent form state (keyed by strategy id)
   const [copyStrategyId, setCopyStrategyId] = useState<string | null>(null);
@@ -364,12 +371,6 @@ export default function AgentsPage() {
           ))}
         </div>
       </div>
-
-      {statusMsg && (
-        <DisclosureBanner title="Agent Studio Status" tone="info">
-          {statusMsg}
-        </DisclosureBanner>
-      )}
 
       {/* TAB 1: 4-STAGE AGENT BUILDER */}
       {tab === "builder" && (

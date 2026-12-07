@@ -39,12 +39,12 @@ export function LineRiderGame({ onFinish }: LineRiderGameProps) {
   }, [calmer]);
 
   const sampleLineY = (t: number, calm: boolean) => {
-    const amp1 = calm ? 46 : 62;
-    const amp2 = calm ? 22 : 34;
+    const amp1 = calm ? 82 : 108;
+    const amp2 = calm ? 36 : 56;
     const freq1 = calm ? 0.022 : 0.031;
     const freq2 = calm ? 0.052 : 0.074;
-    const y = 140 + Math.sin(t * freq1) * amp1 + Math.cos(t * freq2) * amp2;
-    return Math.max(28, Math.min(252, y));
+    const y = 230 + Math.sin(t * freq1) * amp1 + Math.cos(t * freq2) * amp2;
+    return Math.max(44, Math.min(416, y));
   };
 
   const startRun = useCallback(() => {
@@ -94,8 +94,8 @@ export function LineRiderGame({ onFinish }: LineRiderGameProps) {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
-    const relY = ((e.clientY - rect.top) / rect.height) * 280;
-    stateRef.current.targetY = Math.max(16, Math.min(264, relY));
+    const relY = ((e.clientY - rect.top) / rect.height) * 460;
+    stateRef.current.targetY = Math.max(24, Math.min(436, relY));
   };
 
   useEffect(() => {
@@ -105,9 +105,9 @@ export function LineRiderGame({ onFinish }: LineRiderGameProps) {
     if (!ctx) return;
 
     let rafId = 0;
-    const W = 560;
-    const H = 280;
-    const riderIdx = 36;
+    const W = 960;
+    const H = 460;
+    const riderIdx = 38;
     const stepX = W / 150;
     const riderX = riderIdx * stepX;
 
@@ -142,15 +142,15 @@ export function LineRiderGame({ onFinish }: LineRiderGameProps) {
         s.curve.push(sampleLineY(160 * 0.6 + s.t, s.calmer));
 
         // Keyboard movement
-        if (s.keys.up) s.targetY = Math.max(16, s.targetY - 5.2);
-        if (s.keys.down) s.targetY = Math.min(264, s.targetY + 5.2);
+        if (s.keys.up) s.targetY = Math.max(24, s.targetY - 7.5);
+        if (s.keys.down) s.targetY = Math.min(436, s.targetY + 7.5);
 
         // Smooth follow
         s.riderY += (s.targetY - s.riderY) * 0.28;
 
-        const lineY = s.curve[riderIdx] ?? 140;
+        const lineY = s.curve[riderIdx] ?? 230;
         const dist = Math.abs(s.riderY - lineY);
-        const tolerance = s.calmer ? 24 : 19;
+        const tolerance = s.calmer ? 34 : 27;
 
         if (dist <= tolerance) {
           s.streakFrames += 1;
@@ -276,11 +276,11 @@ export function LineRiderGame({ onFinish }: LineRiderGameProps) {
       <div className="relative rounded-2xl overflow-hidden border border-[#F5F4EE]/15 bg-[#0F120F]">
         <canvas
           ref={canvasRef}
-          width={560}
-          height={280}
+          width={960}
+          height={460}
           onPointerMove={handlePointerMove}
           onPointerDown={handlePointerMove}
-          className="w-full h-auto block cursor-ns-resize touch-none select-none"
+          className="w-full h-auto min-h-[380px] max-h-[72vh] object-cover block cursor-ns-resize touch-none select-none"
         />
 
         {phase !== "playing" && (

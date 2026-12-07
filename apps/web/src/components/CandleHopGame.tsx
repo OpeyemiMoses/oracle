@@ -108,10 +108,10 @@ export function CandleHopGame({ onFinish }: CandleHopGameProps) {
     if (!ctx) return;
 
     let rafId = 0;
-    const W = 560;
-    const H = 280;
-    const playerX = 96;
-    const playerR = 13;
+    const W = 960;
+    const H = 460;
+    const playerX = 160;
+    const playerR = 16;
 
     const loop = () => {
       const s = stateRef.current;
@@ -149,10 +149,10 @@ export function CandleHopGame({ onFinish }: CandleHopGameProps) {
         s.y += s.vy;
 
         if (s.frame % spawnEvery === 0) {
-          const gapH = s.calmer ? 104 : Math.max(78, 96 - s.score * 0.8);
-          const gapY = 48 + Math.random() * (H - gapH - 96);
+          const gapH = s.calmer ? 156 : Math.max(118, 146 - s.score * 1.1);
+          const gapY = 64 + Math.random() * (H - gapH - 128);
           s.gates.push({
-            x: W + 24,
+            x: W + 32,
             gapY,
             gapH,
             passed: false,
@@ -187,7 +187,7 @@ export function CandleHopGame({ onFinish }: CandleHopGameProps) {
           onFinish(Math.max(10, s.score * 25), s.jumps);
         }
       } else if (phase === "title") {
-        s.y = 135 + Math.sin(s.frame * 0.06) * 10;
+        s.y = 225 + Math.sin(s.frame * 0.06) * 14;
       }
 
       // Draw candlestick gates (upper + lower with wicks)
@@ -291,10 +291,10 @@ export function CandleHopGame({ onFinish }: CandleHopGameProps) {
       <div className="relative rounded-2xl overflow-hidden border border-[#F5F4EE]/15 bg-[#0F120F]">
         <canvas
           ref={canvasRef}
-          width={560}
-          height={280}
+          width={960}
+          height={460}
           onPointerDown={hop}
-          className="w-full h-auto block cursor-pointer touch-none select-none"
+          className="w-full h-auto min-h-[380px] max-h-[72vh] object-cover block cursor-pointer touch-none select-none"
         />
 
         {phase !== "playing" && (
