@@ -6,6 +6,7 @@ import { DisclosureBanner, StatusBadge } from "@oracle/ui";
 import { useOracleWallet } from "@/components/WalletProvider";
 import { useToast } from "@/components/ToastProvider";
 import { ReceiptCard } from "@/components/ReceiptCard";
+import { AssetIcon } from "@/components/AssetIcon";
 
 interface PoolItem {
   poolId: string;
@@ -138,9 +139,10 @@ export default function EarnPage() {
                           <td className="py-2.5 pr-3">
                             <Link
                               href={`/markets/${p.poolId}`}
-                              className="underline text-[#0A0B0A] font-medium"
+                              className="inline-flex items-center gap-2 underline text-[#0A0B0A] font-medium"
                             >
-                              {p.marketTitle}
+                              <AssetIcon asset={p.marketTitle} size={20} />
+                              <span>{p.marketTitle}</span>
                             </Link>
                           </td>
                           <td className="py-2.5 pr-3 text-[#0A0B0A]">

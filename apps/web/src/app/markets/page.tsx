@@ -6,6 +6,7 @@ import type { DataFreshness, PredictionMarketDTO } from "@oracle/validation";
 import { DisclosureBanner, StatusBadge } from "@oracle/ui";
 import { oracleApi } from "@/lib/api";
 import { ReceiptCard } from "@/components/ReceiptCard";
+import { AssetIcon } from "@/components/AssetIcon";
 import { useOracleWallet } from "@/components/WalletProvider";
 
 const CATEGORIES = ["ALL", "Crypto", "Sports", "Politics", "Technology", "Business", "Other"];
@@ -256,9 +257,12 @@ export default function MarketsPage() {
                         />
                       </div>
 
-                      <h2 className="text-[15.5px] font-semibold text-[#0A0B0A] leading-snug mb-4 line-clamp-2 min-h-[2.75rem]">
-                        {m.title}
-                      </h2>
+                      <div className="flex items-start gap-2.5 mb-4 min-h-[2.75rem]">
+                        <AssetIcon asset={m.title} size={26} className="mt-0.5" />
+                        <h2 className="text-[15.5px] font-semibold text-[#0A0B0A] leading-snug line-clamp-2">
+                          {m.title}
+                        </h2>
+                      </div>
 
                       <div className="w-full h-2 rounded-full overflow-hidden bg-[#F0EFEA] flex mb-3">
                         <div

@@ -8,6 +8,7 @@ import { StatusBadge } from "@oracle/ui";
 import { oracleApi } from "@/lib/api";
 import { useOracleWallet } from "@/components/WalletProvider";
 import { ReceiptCard } from "@/components/ReceiptCard";
+import { AssetIcon } from "@/components/AssetIcon";
 import { SenseiDrawer } from "@/components/SenseiDrawer";
 
 /**
@@ -143,9 +144,12 @@ export default function ReelsPage() {
                 </button>
               </div>
 
-              <h2 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] leading-tight text-[#0A0B0A]">
-                {current.title}
-              </h2>
+              <div className="flex items-start gap-3">
+                <AssetIcon asset={current.title} size={36} className="mt-1" />
+                <h2 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] leading-tight text-[#0A0B0A]">
+                  {current.title}
+                </h2>
+              </div>
 
               <div className="w-full h-3 rounded-full overflow-hidden bg-[#F0EFEA] flex">
                 <div

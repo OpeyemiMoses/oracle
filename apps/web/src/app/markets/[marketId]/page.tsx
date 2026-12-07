@@ -17,6 +17,7 @@ import { ReceiptCard } from "@/components/ReceiptCard";
 import { SenseiDrawer } from "@/components/SenseiDrawer";
 import { MarketRoomAndAlerts } from "@/components/MarketRoomAndAlerts";
 import { PhoenixHedgePanel } from "@/components/PhoenixHedgePanel";
+import { AssetIcon } from "@/components/AssetIcon";
 
 const DIRECTIONS: Array<{ value: SwapDirection; label: string; inputSymbol: string; outputSymbol: string }> = [
   { value: "usdcToYes", label: "Buy YES (mUSDC → YES)", inputSymbol: "mUSDC", outputSymbol: "YES" },
@@ -265,9 +266,12 @@ export default function MarketDetailPage() {
                 <div className="text-xs font-mono text-[#7B807A]">
                   {market.category} · Market #{market.marketId} · PREDICT pm-AMM
                 </div>
-                <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-[#0A0B0A] leading-tight">
-                  {market.title}
-                </h1>
+                <div className="flex items-start gap-3">
+                  <AssetIcon asset={market.title} size={36} className="mt-0.5" />
+                  <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-[#0A0B0A] leading-tight">
+                    {market.title}
+                  </h1>
+                </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="p-4 rounded-2xl bg-[#7BCB45]/12 border border-[#146C43]/25">

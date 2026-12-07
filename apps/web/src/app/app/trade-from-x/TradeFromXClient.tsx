@@ -317,7 +317,8 @@ function TradeFromXInner() {
   const exampleCommands = [
     `${botHandle} buy 2 mUSDC YES on Solana`,
     `${botHandle} buy 5 mUSDC NO on Bitcoin`,
-    `${botHandle} buy 3 mUSDC YES on ETH`,
+    `${botHandle} create market SOL > $200 in 24h with 5 mUSDC`,
+    `${botHandle} create market BTC > $100,000 by Dec 14 20:00 UTC`,
   ];
 
   const shareReceiptLink =

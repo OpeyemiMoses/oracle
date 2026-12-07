@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { DisclosureBanner, StatusBadge } from "@oracle/ui";
 import { ReceiptCard } from "@/components/ReceiptCard";
 import { LiveDepthChart } from "@/components/LiveDepthChart";
+import { AssetIcon } from "@/components/AssetIcon";
 
 interface OrderbookResponse {
   symbol: string;
@@ -65,9 +66,12 @@ export default function PerpsSymbolTerminalPage() {
           <Link href="/app/perps" className="text-xs font-medium text-[#5C615B] hover:text-[#0A0B0A]">
             ← All Perps
           </Link>
-          <h1 className="text-3xl font-semibold tracking-[-0.03em] text-[#0A0B0A]">
-            {symbol}-PERP
-          </h1>
+          <div className="flex items-center gap-2.5">
+            <AssetIcon asset={symbol} size={32} />
+            <h1 className="text-3xl font-semibold tracking-[-0.03em] text-[#0A0B0A]">
+              {symbol}-PERP
+            </h1>
+          </div>
           <StatusBadge status="LIVE" label="PHOENIX L2 · MAINNET READ-ONLY" />
         </div>
 

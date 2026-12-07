@@ -5,6 +5,7 @@ import type { PredictionMarketDTO } from "@oracle/validation";
 import { oracleApi } from "@/lib/api";
 import { useOracleWallet } from "./WalletProvider";
 import { useToast } from "./ToastProvider";
+import { AssetIcon } from "./AssetIcon";
 
 interface PracticeSwipeProps {
   onFinish: (score: number, swipes: number) => void;
@@ -308,7 +309,10 @@ export function PracticeSwipeGame({ onFinish }: PracticeSwipeProps) {
         <div className="text-[11px] font-mono text-[#14F1D9]">
           {current!.category} · {liveMode ? "Live Devnet Execution" : "Live PREDICT Odds"}
         </div>
-        <div className="text-lg font-semibold text-[#F5F4EE] leading-snug">{current!.title}</div>
+        <div className="flex items-start gap-3">
+          <AssetIcon asset={current!.title} size={32} className="mt-0.5" />
+          <div className="text-lg font-semibold text-[#F5F4EE] leading-snug">{current!.title}</div>
+        </div>
 
         <div className="grid grid-cols-2 gap-3 font-mono text-xs">
           <div className="p-3 rounded-xl bg-[#7BCB45]/15 border border-[#7BCB45]/30">

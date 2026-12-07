@@ -70,11 +70,13 @@ async function executeAutonomousXCommand(args: {
   tweetId?: string;
 }): Promise<{
   executed: boolean;
+  action?: "SWAP" | "CREATE_MARKET";
   reason?: string;
   signature?: string;
   explorerUrl?: string | null;
   status?: string;
   marketTitle?: string;
+  marketAddress?: string;
   side?: "YES" | "NO";
   amountUsdc?: number;
 }> {
@@ -85,6 +87,120 @@ async function executeAutonomousXCommand(args: {
   if (new Date(binding.expiresAt).getTime() < Date.now()) {
     return { executed: false, reason: "Linked Buying Key has expired." };
   }
+
+  // -------------------------------------------------------------------------
+  // Branch A: Autonomous Create Market from X
+  // Example: "@oracle_fun create market BTC > $100,000 in 24h with 5 mUSDC"
+  // -------------------------------------------------------------------------
+  if (/\b(create|launch|open|new)\s+(?:a\s+)?market\b/i.test(args.commandText)) {
+    const seedMatch = args.commandText.match(/\bwith\s+(\d+(?:\.\d+)?)\s*(?:musdc|usdc|\$)?/i);
+    const seedUsdc = seedMatch ? Math.min(1000, Math.max(1, Number(seedMatch[1]))) : 5;
+    if (seedUsdc > binding.perTradeCapUsdc) {
+      return {
+        executed: false,
+        action: "CREATE_MARKET",
+        reason: `Requested ${seedUsdc} mUSDC seed liquidity exceeds Buying Key per-trade cap (${binding.perTradeCapUsdc} mUSDC).`,
+      };
+    }
+
+    const cleanedTitle = args.commandText
+      .replace(/@[a-z0-9_]+/gi, " ")
+      .replace(/\b(create|launch|open|new)\s+(?:a\s+)?market\b/i, " ")
+      .replace(/\bwith\s+\d+(?:\.\d+)?\s*(?:musdc|usdc|\$)?/gi, " ")
+      .replace(/^[:\-\s]+/, "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 64);
+
+    if (cleanedTitle.length < 4) {
+      return {
+        executed: false,
+        action: "CREATE_MARKET",
+        reason: 'Include a market title, target price, and timeframe (e.g. "@oracle_fun create market SOL > $200 in 24h").',
+      };
+    }
+
+    // Parse timeframe (relative e.g. 15m/2h/3d OR explicit date e.g. Dec 14 20:00 UTC)
+    let durationSecs = 86_400; // default 24h
+    const relMatch = cleanedTitle.match(/\b(?:in\s+)?(\d+)\s*(m|min|mins|h|hr|hrs|d|day|days)\b/i);
+    if (relMatch) {
+      const n = Number(relMatch[1]);
+      const unit = (relMatch[2] ?? "h").toLowerCase();
+      if (unit.startsWith("m")) durationSecs = n * 60;
+      else if (unit.startsWith("h")) durationSecs = n * 3600;
+      else if (unit.startsWith("d")) durationSecs = n * 86_400;
+    } else {
+      const dateStrMatch = cleanedTitle.match(
+        /\b((?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\s+\d{1,2}(?:\s+\d{1,2}:\d{2}(?:\s*utc)?)?|\d{4}-\d{2}-\d{2})\b/i,
+      );
+      if (dateStrMatch?.[1]) {
+        const year = new Date().getUTCFullYear();
+        const candidate = /\d{4}/.test(dateStrMatch[1])
+          ? dateStrMatch[1]
+          : `${dateStrMatch[1]} ${year} UTC`;
+        const parsedMs = Date.parse(candidate);
+        if (Number.isFinite(parsedMs) && parsedMs > Date.now() + 300_000) {
+          durationSecs = Math.floor((parsedMs - Date.now()) / 1000);
+        }
+      }
+    }
+    durationSecs = Math.max(300, Math.min(30 * 86_400, durationSecs));
+
+    const kp = Keypair.fromSecretKey(decryptSecretKey(binding.encryptedSecret));
+    const bundle = await args.predictProvider.prepareCreateMarketTransaction({
+      walletPublicKey: kp.publicKey.toBase58(),
+      name: cleanedTitle,
+      durationSecs,
+      initialPriceBps: 5000,
+      initialLiquidityMicro: Math.round(seedUsdc * 1_000_000),
+    });
+
+    const conn = createSolanaConnection();
+    const tx = Transaction.from(Buffer.from(bundle.transactionBase64, "base64"));
+    tx.partialSign(kp);
+    const signature = await conn.sendRawTransaction(tx.serialize(), { skipPreflight: false });
+    const rec = await reconcileSignature(conn, signature, "devnet");
+    const explorerUrl = getExplorerUrl(signature, "tx", "devnet");
+
+    await prisma.transaction
+      .upsert({
+        where: { network_signature: { network: "devnet", signature } },
+        create: {
+          walletAddress: kp.publicKey.toBase58(),
+          network: "devnet",
+          actionType: "PREDICT_CREATE_MARKET",
+          signature,
+          status: rec.status,
+          metadata: {
+            source: "X_AUTONOMOUS",
+            explorerUrl,
+            senderHandle: binding.handle,
+            tweetId: args.tweetId ?? null,
+            marketAddress: bundle.marketAddress,
+            marketTitle: cleanedTitle,
+            durationSecs,
+            amountUsdc: seedUsdc,
+          },
+        },
+        update: { status: rec.status },
+      })
+      .catch(() => {});
+
+    return {
+      executed: true,
+      action: "CREATE_MARKET",
+      signature,
+      explorerUrl,
+      status: rec.status,
+      marketTitle: cleanedTitle,
+      marketAddress: bundle.marketAddress,
+      amountUsdc: seedUsdc,
+    };
+  }
+
+  // -------------------------------------------------------------------------
+  // Branch B: Autonomous Trade Execution on Existing PREDICT Market
+  // -------------------------------------------------------------------------
 
   const amountMatch = args.commandText.match(/(\d+(?:\.\d+)?)\s*(?:musdc|usdc|\$)?/i);
   const amountUsdc = amountMatch ? Math.min(1000, Math.max(0.5, Number(amountMatch[1]))) : 2;
@@ -238,10 +354,12 @@ async function executeAutonomousXCommand(args: {
 
   return {
     executed: true,
+    action: "SWAP",
     signature,
     explorerUrl,
     status: rec.status,
     marketTitle: market.title,
+    marketAddress: market.address,
     side: isNo ? "NO" : "YES",
     amountUsdc,
   };
@@ -500,19 +618,24 @@ export function registerXRoutes(
       }));
 
       if (cfg.canPostReplies) {
+        const isCreate = autoExec.executed && autoExec.action === "CREATE_MARKET";
         const receiptLink =
           autoExec.executed && autoExec.signature
-            ? `${cfg.publicUrl}/app/trade-from-x?${new URLSearchParams({
-                market: autoExec.marketTitle ?? text,
-                side: autoExec.side ?? "YES",
-                amount: `${autoExec.amountUsdc ?? 2} mUSDC`,
-                handle: author,
-                tx: autoExec.signature,
-              }).toString()}`
+            ? isCreate && autoExec.marketAddress
+              ? `${cfg.publicUrl}/markets/${autoExec.marketAddress}`
+              : `${cfg.publicUrl}/app/trade-from-x?${new URLSearchParams({
+                  market: autoExec.marketTitle ?? text,
+                  side: autoExec.side ?? "YES",
+                  amount: `${autoExec.amountUsdc ?? 2} mUSDC`,
+                  handle: author,
+                  tx: autoExec.signature,
+                }).toString()}`
             : deepLink;
         const replyText =
           autoExec.executed && autoExec.signature
-            ? `${author} Position filled: ${autoExec.amountUsdc} mUSDC ${autoExec.side} on "${autoExec.marketTitle}". Tx: ${autoExec.signature.slice(0, 14)}… ${receiptLink}`
+            ? isCreate
+              ? `${author} Market created on Solana Devnet: "${autoExec.marketTitle}" (${autoExec.amountUsdc} mUSDC seed). Tx: ${autoExec.signature.slice(0, 14)}... ${receiptLink}`
+              : `${author} Position filled: ${autoExec.amountUsdc} mUSDC ${autoExec.side} on "${autoExec.marketTitle}". Tx: ${autoExec.signature.slice(0, 14)}... ${receiptLink}`
             : `${author} Review & sign your Solana Devnet order on ORACLE: ${deepLink}`;
         const sent = await postXReply(tweetId, replyText);
         replyId = sent.id;

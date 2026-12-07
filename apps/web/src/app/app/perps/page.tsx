@@ -6,6 +6,7 @@ import type { DataFreshness } from "@oracle/validation";
 import { DisclosureBanner, StatusBadge } from "@oracle/ui";
 import { oracleApi } from "@/lib/api";
 import { ReceiptCard } from "@/components/ReceiptCard";
+import { AssetIcon } from "@/components/AssetIcon";
 
 export default function PerpsReadOnlyPage() {
   const [markets, setMarkets] = useState<Array<Record<string, unknown>>>([]);
@@ -73,8 +74,12 @@ export default function PerpsReadOnlyPage() {
                     return (
                       <tr key={`${symbol}-${id}`} className="border-b border-[#0A0B0A]/8 hover:bg-[#F5F4EE]">
                         <td className="py-2.5 pr-4 font-semibold text-[#0A0B0A]">
-                          <Link href={`/app/perps/${encodeURIComponent(symbol)}`} className="underline hover:text-[#146C43]">
-                            {symbol}-PERP
+                          <Link
+                            href={`/app/perps/${encodeURIComponent(symbol)}`}
+                            className="inline-flex items-center gap-2 underline hover:text-[#146C43]"
+                          >
+                            <AssetIcon asset={symbol} size={20} />
+                            <span>{symbol}-PERP</span>
                           </Link>
                         </td>
                         <td className="py-2.5 pr-4 text-[#5C615B]">{id}</td>
