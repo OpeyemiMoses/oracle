@@ -768,7 +768,7 @@ export class PredictPmAmmProvider {
         action: "PREDICT pm-AMM Deposit Liquidity",
         marketAddress: input.marketAddress,
         marketTitle: pmAmmSdk.decodeName(account.name) || `Market #${account.marketId.toString()}`,
-        amountHuman: formatMicro(input.amountMicro, this.collateralDecimals),
+        amountHuman: formatMicro(BigInt(input.amountMicro), this.collateralDecimals),
         collateralSymbol: this.collateralSymbol,
       },
       warnings: [
@@ -888,6 +888,65 @@ export class PredictPmAmmProvider {
         marketAddress: input.marketAddress,
         marketTitle: pmAmmSdk.decodeName(account.name) || `Market #${account.marketId.toString()}`,
         sharesToBurnMicro: input.sharesToBurnMicro,
+      },
+    };
+  }
+
+  async prepareRedeemPairTransaction(input: {
+    marketAddress: string;
+    walletPublicKey: string;
+    amountMicro: string;
+  }) {
+    const walletPubkey = new PublicKey(input.walletPublicKey);
+    const marketPubkey = new PublicKey(input.marketAddress);
+    const account = await this.client.fetchMarket(marketPubkey);
+    if (!account) {
+      throw new Error(`PREDICT market ${input.marketAddress} not found on ${this.network}`);
+    }
+
+    const collateralAta = getAssociatedTokenAddressSync(account.collateralMint, walletPubkey);
+    const tx = new Transaction();
+    tx.add(ComputeBudgetProgram.setComputeUnitLimit({ units: 1_400_000 }));
+    tx.add(
+      createAssociatedTokenAccountIdempotentInstruction(
+        walletPubkey,
+        collateralAta,
+        walletPubkey,
+        account.collateralMint,
+      ),
+    );
+    tx.add(
+      await this.client.ix.redeemPair({
+        signer: walletPubkey,
+        market: marketPubkey,
+        amount: pmAmmSdk.bn(input.amountMicro),
+        collateralMint: account.collateralMint,
+      }),
+    );
+
+    const { blockhash, lastValidBlockHeight } = await withRpcRetry(
+      () => this.connection.getLatestBlockhash("confirmed"),
+      { maxAttempts: 3 },
+      this.breaker,
+    );
+    tx.recentBlockhash = blockhash;
+    tx.lastValidBlockHeight = lastValidBlockHeight;
+    tx.feePayer = walletPubkey;
+
+    return {
+      transactionBase64: tx
+        .serialize({ requireAllSignatures: false, verifySignatures: false })
+        .toString("base64"),
+      recentBlockhash: blockhash,
+      lastValidBlockHeight,
+      network: this.network,
+      programId: this.programId.toBase58(),
+      summary: {
+        action: "PREDICT pm-AMM Redeem Pair",
+        marketAddress: input.marketAddress,
+        marketTitle: pmAmmSdk.decodeName(account.name) || `Market #${account.marketId.toString()}`,
+        amountHuman: formatMicro(BigInt(input.amountMicro), this.collateralDecimals),
+        collateralSymbol: this.collateralSymbol,
       },
     };
   }

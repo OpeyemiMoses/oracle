@@ -455,6 +455,18 @@ export function registerPhase2Routes(
     return reply.send(bundle);
   });
 
+  app.post("/api/v1/markets/redeem-pair/prepare", async (req, reply) => {
+    const input = z
+      .object({
+        marketAddress: SolanaPublicKeySchema,
+        walletPublicKey: SolanaPublicKeySchema,
+        amountMicro: z.string().regex(/^\d+$/),
+      })
+      .parse(req.body);
+    const bundle = await predictProvider.prepareRedeemPairTransaction(input);
+    return reply.send(bundle);
+  });
+
   app.post("/api/v1/markets/create/prepare", async (req, reply) => {
     const body = (req.body ?? {}) as Record<string, unknown>;
     const visibility = body.visibility === "PRIVATE" ? "PRIVATE" : "PUBLIC";

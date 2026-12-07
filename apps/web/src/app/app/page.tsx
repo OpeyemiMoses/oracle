@@ -98,6 +98,54 @@ export default function AppOverviewPage() {
     }
   };
 
+  const handleRedeemPair = async (
+    marketAddress: string,
+    marketTitle: string,
+    pairMicro: string,
+  ) => {
+    if (!activePublicKey) return;
+    setClaimingMarket(marketAddress);
+    try {
+      const resp = await fetch("/api/v1/markets/redeem-pair/prepare", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          marketAddress,
+          walletPublicKey: activePublicKey,
+          amountMicro: pairMicro,
+        }),
+      });
+      const bundle = await resp.json();
+      if (!resp.ok) throw new Error(bundle?.error?.message ?? "Failed to prepare redeem pair tx");
+      const sig = await signAndSendPreparedTx(bundle.transactionBase64);
+      setPendingTx({
+        signature: sig,
+        status: "PENDING",
+        label: `Redeem Pair to mUSDC: ${marketTitle.slice(0, 26)}`,
+      });
+      await oracleApi
+        .reconcileTransaction({
+          signature: sig,
+          walletPublicKey: activePublicKey,
+          marketAddress,
+          actionType: "PREDICT_CLAIM",
+        })
+        .catch(() => {});
+      toast(`Redeemed YES+NO pair to mUSDC (${sig.slice(0, 10)}...)`, {
+        title: "Redeemed",
+        tone: "success",
+      });
+      await loadPortfolio();
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Redeem pair cancelled", {
+        title: "Redeem Pair",
+        tone: "error",
+      });
+    } finally {
+      setClaimingMarket(null);
+    }
+  };
+
   if (!isConnected) {
     return (
       <div className="space-y-6 max-w-3xl">
@@ -243,38 +291,62 @@ export default function AppOverviewPage() {
                         </tr>
                       </thead>
                       <tbody>
-                        {portfolio.predictions.positions.map((pos) => (
-                          <tr key={pos.marketAddress} className="border-b border-[#0A0B0A]/8">
-                            <td className="py-2.5 pr-3">
-                              <Link href={`/markets/${pos.marketAddress}`} className="underline text-[#0A0B0A]">
-                                {pos.marketTitle}
-                              </Link>
-                            </td>
-                            <td className="py-2.5 pr-3">{(Number(pos.yesBalanceMicro) / 1_000_000).toFixed(4)}</td>
-                            <td className="py-2.5 pr-3">{(Number(pos.noBalanceMicro) / 1_000_000).toFixed(4)}</td>
-                            <td className="py-2.5 pr-3">{(Number(pos.estimatedValueMicro) / 1_000_000).toFixed(2)} mUSDC</td>
-                            <td className="py-2.5 pr-3">{pos.status}</td>
-                            <td className="py-2.5">
-                              {pos.status === "RESOLVED" ? (
-                                <button
-                                  type="button"
-                                  disabled={claimingMarket === pos.marketAddress}
-                                  onClick={() => handleClaimWinnings(pos.marketAddress, pos.marketTitle)}
-                                  className="px-3 py-1 rounded-full bg-[#A3E635] text-[#0A0B0A] font-semibold disabled:opacity-45"
-                                >
-                                  {claimingMarket === pos.marketAddress ? "Claiming..." : "Claim Winnings"}
-                                </button>
-                              ) : (
-                                <Link
-                                  href={`/markets/${pos.marketAddress}`}
-                                  className="oracle-btn-secondary text-[11px]"
-                                >
-                                  Manage
+                        {portfolio.predictions.positions.map((pos) => {
+                          const yesMicro = BigInt(pos.yesBalanceMicro || "0");
+                          const noMicro = BigInt(pos.noBalanceMicro || "0");
+                          const pairMicro = yesMicro < noMicro ? yesMicro : noMicro;
+                          return (
+                            <tr key={pos.marketAddress} className="border-b border-[#0A0B0A]/8">
+                              <td className="py-2.5 pr-3">
+                                <Link href={`/markets/${pos.marketAddress}`} className="underline text-[#0A0B0A]">
+                                  {pos.marketTitle}
                                 </Link>
-                              )}
-                            </td>
-                          </tr>
-                        ))}
+                              </td>
+                              <td className="py-2.5 pr-3">{(Number(pos.yesBalanceMicro) / 1_000_000).toFixed(4)}</td>
+                              <td className="py-2.5 pr-3">{(Number(pos.noBalanceMicro) / 1_000_000).toFixed(4)}</td>
+                              <td className="py-2.5 pr-3">{(Number(pos.estimatedValueMicro) / 1_000_000).toFixed(2)} mUSDC</td>
+                              <td className="py-2.5 pr-3">{pos.status}</td>
+                              <td className="py-2.5">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  {pos.status === "RESOLVED" && (
+                                    <button
+                                      type="button"
+                                      disabled={claimingMarket === pos.marketAddress}
+                                      onClick={() => handleClaimWinnings(pos.marketAddress, pos.marketTitle)}
+                                      className="px-3 py-1 rounded-full bg-[#A3E635] text-[#0A0B0A] font-semibold disabled:opacity-45"
+                                    >
+                                      {claimingMarket === pos.marketAddress ? "Claiming..." : "Claim Winnings"}
+                                    </button>
+                                  )}
+                                  {pairMicro > 0n && (
+                                    <button
+                                      type="button"
+                                      disabled={claimingMarket === pos.marketAddress}
+                                      onClick={() =>
+                                        handleRedeemPair(
+                                          pos.marketAddress,
+                                          pos.marketTitle,
+                                          pairMicro.toString(),
+                                        )
+                                      }
+                                      className="px-3 py-1 rounded-full bg-[#0A0B0A] text-[#F5F4EE] font-semibold disabled:opacity-45"
+                                    >
+                                      {claimingMarket === pos.marketAddress
+                                        ? "Redeeming..."
+                                        : `Redeem ${(Number(pairMicro) / 1_000_000).toFixed(2)} mUSDC`}
+                                    </button>
+                                  )}
+                                  <Link
+                                    href={`/markets/${pos.marketAddress}`}
+                                    className="oracle-btn-secondary text-[11px]"
+                                  >
+                                    Manage
+                                  </Link>
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
                       </tbody>
                     </table>
                   </div>
