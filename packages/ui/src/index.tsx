@@ -98,15 +98,11 @@ export function StatusBadge({
         display: "inline-flex",
         alignItems: "center",
         gap: "6px",
-        padding: "3px 10px",
-        borderRadius: "999px",
-        fontSize: "10.5px",
+        fontSize: "11px",
         fontWeight: 600,
-        letterSpacing: "0.04em",
+        letterSpacing: "0.05em",
         fontFamily: "var(--oracle-font-mono)",
-        backgroundColor: s.bg,
         color: s.fg,
-        border: `1px solid ${s.border}`,
         whiteSpace: "nowrap",
       }}
     >

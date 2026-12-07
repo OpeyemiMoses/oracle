@@ -13,6 +13,7 @@ export default function PerpsReadOnlyPage() {
   const [observedAt, setObservedAt] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [visibleCount, setVisibleCount] = useState(10);
 
   useEffect(() => {
     oracleApi
@@ -65,7 +66,7 @@ export default function PerpsReadOnlyPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {markets.map((m, idx) => {
+                  {markets.slice(0, visibleCount).map((m, idx) => {
                     const symbol = String(m.symbol ?? m.name ?? `MKT-${idx}`);
                     const id = String(m.marketId ?? m.id ?? idx);
                     const status = String(m.status ?? "ACTIVE");
@@ -81,7 +82,7 @@ export default function PerpsReadOnlyPage() {
                         <td className="py-2.5">
                           <Link
                             href={`/app/perps/${encodeURIComponent(symbol)}`}
-                            className="px-3 py-1 rounded-full bg-[#0A0B0A] text-[#F5F4EE] text-[11px]"
+                            className="oracle-btn-secondary text-[11.5px]"
                           >
                             Open L2 Book →
                           </Link>
@@ -91,6 +92,19 @@ export default function PerpsReadOnlyPage() {
                   })}
                 </tbody>
               </table>
+              {markets.length > 10 && (
+                <div className="pt-4 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount((v) => (v < markets.length ? v + 15 : 10))}
+                    className="oracle-btn-secondary text-xs font-mono"
+                  >
+                    {visibleCount < markets.length
+                      ? `Show More (${markets.length - visibleCount} remaining)`
+                      : "Show Less"}
+                  </button>
+                </div>
+              )}
             </div>
           )
         }

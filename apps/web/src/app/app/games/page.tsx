@@ -42,6 +42,7 @@ export default function GamesPage() {
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [duelTitle, setDuelTitle] = useState("SOL > $180 in 1h");
   const [creatingDuel, setCreatingDuel] = useState(false);
+  const [visibleDuels, setVisibleDuels] = useState(6);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -364,7 +365,7 @@ export default function GamesPage() {
           />
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {vaults.map((v) => (
+            {vaults.slice(0, visibleDuels).map((v) => (
               <ReceiptCard
                 key={v.address}
                 top={
@@ -406,6 +407,19 @@ export default function GamesPage() {
               />
             ))}
           </div>
+          {vaults.length > 6 && (
+            <div className="flex justify-center pt-2">
+              <button
+                type="button"
+                onClick={() => setVisibleDuels((c) => (c < vaults.length ? c + 6 : 6))}
+                className="oracle-btn-secondary text-xs font-mono"
+              >
+                {visibleDuels < vaults.length
+                  ? `Show More (${vaults.length - visibleDuels} remaining)`
+                  : "Show Less"}
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>

@@ -126,7 +126,7 @@ export default function LandingPage() {
               href="#ecosystem"
               onMouseEnter={() => setMascotState("curious")}
               onMouseLeave={() => setMascotState("idle")}
-              className="inline-flex items-center gap-2 px-6 py-4 text-[15px] font-medium text-[#0A0B0A] border border-[#0A0B0A]/18 bg-white hover:border-[#0A0B0A] transition-colors rounded-full"
+              className="oracle-btn-secondary text-[15px]"
             >
               <span>Discover ORACLE</span>
               <ArrowRight className="w-4 h-4" />
@@ -638,7 +638,7 @@ export default function LandingPage() {
                 </Link>
                 <Link
                   href="/app/intelligence"
-                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-[13.5px] font-medium border border-[#0A0B0A]/18 bg-white text-[#0A0B0A] hover:border-[#0A0B0A] transition-colors"
+                  className="oracle-btn-secondary text-[13.5px]"
                 >
                   <span>Ask Oracle Intelligence</span>
                 </Link>

@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { DisclosureBanner, StatusBadge } from "@oracle/ui";
 import { useOracleWallet } from "@/components/WalletProvider";
+import { useToast } from "@/components/ToastProvider";
 import { ReceiptCard } from "@/components/ReceiptCard";
 
 interface PoolItem {
@@ -21,10 +22,11 @@ interface PoolItem {
 
 export default function EarnPage() {
   const { activePublicKey, isConnected, signAndSendPreparedTx, setPendingTx } = useOracleWallet();
+  const { toast } = useToast();
   const [pools, setPools] = useState<PoolItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [depositAmt, setDepositAmt] = useState("10");
-  const [msg, setMsg] = useState<string | null>(null);
+  const [visibleCount, setVisibleCount] = useState(8);
 
   useEffect(() => {
     fetch("/api/v1/earn/pools")
@@ -35,7 +37,6 @@ export default function EarnPage() {
 
   const handleDeposit = async (pool: PoolItem) => {
     if (!activePublicKey) return;
-    setMsg(null);
     try {
       const resp = await fetch("/api/v1/markets/liquidity/prepare", {
         method: "POST",
@@ -54,9 +55,12 @@ export default function EarnPage() {
         status: "PENDING",
         label: `LP Deposit ${depositAmt} mUSDC into ${pool.marketTitle.slice(0, 28)}`,
       });
-      setMsg(`Submitted LP deposit tx: ${sig}`);
+      toast(`LP deposit submitted (${sig.slice(0, 10)}…)`, { title: "Liquidity", tone: "success" });
     } catch (err) {
-      setMsg(err instanceof Error ? err.message : "LP deposit cancelled or failed");
+      toast(err instanceof Error ? err.message : "LP deposit cancelled", {
+        title: "Liquidity",
+        tone: "error",
+      });
     }
   };
 
@@ -88,8 +92,6 @@ export default function EarnPage() {
         are exposed to inventory and outcome-resolution risk. ORACLE never displays invented APY.
       </DisclosureBanner>
 
-      {msg && <DisclosureBanner title="Liquidity Action" tone="info">{msg}</DisclosureBanner>}
-
       <ReceiptCard
         top={
           <div>
@@ -119,7 +121,7 @@ export default function EarnPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {pools.map((p) => (
+                    {pools.slice(0, visibleCount).map((p) => (
                       <tr key={p.poolId} className="border-b border-[#0A0B0A]/8 hover:bg-[#F5F4EE]">
                         <td className="py-2.5 pr-3">
                           <Link href={`/markets/${p.poolId}`} className="underline text-[#0A0B0A] font-medium">
@@ -145,6 +147,19 @@ export default function EarnPage() {
                     ))}
                   </tbody>
                 </table>
+                {pools.length > 8 && (
+                  <div className="pt-4 flex justify-center">
+                    <button
+                      type="button"
+                      onClick={() => setVisibleCount((v) => (v < pools.length ? v + 10 : 8))}
+                      className="oracle-btn-secondary text-xs font-mono"
+                    >
+                      {visibleCount < pools.length
+                        ? `Show More (${pools.length - visibleCount} remaining)`
+                        : "Show Less"}
+                    </button>
+                  </div>
+                )}
               </div>
             )}
           </div>

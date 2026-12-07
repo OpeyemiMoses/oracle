@@ -810,7 +810,7 @@ export default function AgentsPage() {
                   type="button"
                   disabled={stage === 1}
                   onClick={() => setStage((s) => Math.max(1, s - 1) as 1 | 2 | 3 | 4)}
-                  className="px-4 py-1.5 rounded-full border border-[#0A0B0A]/15 text-[#0A0B0A] disabled:opacity-35"
+                  className="oracle-btn-secondary text-xs"
                 >
                   ← Previous Stage
                 </button>
@@ -962,7 +962,7 @@ export default function AgentsPage() {
                               <button
                                 type="button"
                                 onClick={() => handleInspectMemory(st.id)}
-                                className="px-3 py-1.5 rounded-full border border-[#0A0B0A]/15 bg-[#F5F4EE] text-[#0A0B0A] font-medium"
+                                className="oracle-btn-secondary text-xs"
                               >
                                 Memory &amp; Playbook
                               </button>
@@ -1065,7 +1065,7 @@ export default function AgentsPage() {
                           <button
                             type="button"
                             onClick={() => handleAction(ag.id, "pause")}
-                            className="px-3 py-1.5 rounded-full border border-[#0A0B0A]/15 bg-[#F5F4EE] text-[#0A0B0A]"
+                            className="oracle-btn-secondary text-xs"
                           >
                             Pause
                           </button>
