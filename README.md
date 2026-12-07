@@ -48,7 +48,8 @@ Judges can test ORACLE's core engines immediately without needing Devnet tokens:
 
 | Network | Action | Market / Details | Solscan Receipt |
 | :--- | :--- | :--- | :--- |
-| **Solana Devnet** | `PREDICT_SWAP` (Confirmed) | `BTC > $56,000 on Dec 14 20:00 UTC` | [`5zBKcvrW...vfFYbj4`](https://solscan.io/tx/5zBKcvrWYJG65gg33ZjFTabJmLMUQVBoiUkimjrsHwXokfYXvJdzeaVgn5cNS6Rr2cFbLYXCk86dZP2gyvfFYbj4?cluster=devnet) |
+| **Solana Devnet** | `PREDICT_SWAP` (Buy YES) | `BTC > $56,000 on Dec 14 20:00 UTC` | [`5zBKcvrW...vfFYbj4`](https://solscan.io/tx/5zBKcvrWYJG65gg33ZjFTabJmLMUQVBoiUkimjrsHwXokfYXvJdzeaVgn5cNS6Rr2cFbLYXCk86dZP2gyvfFYbj4?cluster=devnet) |
+| **Solana Devnet** | `PREDICT_SWAP` (Sell / Exit) | Position exit back to `mUSDC` | [`4gYKbmGY...kfwXTgs`](https://solscan.io/tx/4gYKbmGYRHEATQ7abzvcfjK3DqDvwSmB1UPWKJQyrPAgMtGsb4EP8HeBddwcNc7UQty6u1NNV7wGko9mTKfwXTgs?cluster=devnet) |
 
 *(Connect any Solana Devnet wallet like Phantom or Solflare to execute live PREDICT swaps, LP deposits on `/app/earn`, permissionless market creation on `/app/markets/create`, Bet Vault duels, and wallet-bound `@oracle_fun` X trading on `/app/trade-from-x`.)*
 
