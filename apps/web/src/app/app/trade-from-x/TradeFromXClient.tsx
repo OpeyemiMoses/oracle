@@ -437,37 +437,62 @@ function TradeFromXInner() {
         }
         bottom={
           linkedInfo?.linked && linkedInfo.buyingKeyPublicKey ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
-              <div className="space-y-0.5">
-                <div className="text-[#0A0B0A]">
-                  Buying Key: {linkedInfo.buyingKeyPublicKey.slice(0, 8)}…
-                  {linkedInfo.buyingKeyPublicKey.slice(-6)} ·{" "}
-                  <span className="text-[#146C43] font-semibold">
-                    {linkedInfo.balances
-                      ? `${linkedInfo.balances.collateralHuman} mUSDC · ${linkedInfo.balances.solHuman} SOL`
-                      : "0.00 mUSDC"}
-                  </span>
+            <div className="space-y-3 text-xs font-mono">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="space-y-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2 text-[#0A0B0A]">
+                    <span className="text-[#5C615B]">Buying Key:</span>
+                    <code className="px-2 py-0.5 rounded-lg bg-[#F5F4EE] border border-[#0A0B0A]/12 text-[11px] select-all break-all">
+                      {linkedInfo.buyingKeyPublicKey}
+                    </code>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (linkedInfo.buyingKeyPublicKey) {
+                          navigator.clipboard.writeText(linkedInfo.buyingKeyPublicKey).catch(() => {});
+                          toast("Buying Key address copied!", { title: "Copied", tone: "success" });
+                        }
+                      }}
+                      className="px-2.5 py-0.5 rounded-full bg-[#0A0B0A] text-[#F5F4EE] text-[11px] font-semibold hover:bg-[#1E221E]"
+                    >
+                      Copy Address
+                    </button>
+                    <a
+                      href={`https://solscan.io/account/${linkedInfo.buyingKeyPublicKey}?cluster=devnet`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-[11px] text-[#0B7A70] underline"
+                    >
+                      Solscan ↗
+                    </a>
+                  </div>
+                  <div className="text-[11px] text-[#7B807A]">
+                    Balance:{" "}
+                    <span className="text-[#146C43] font-semibold">
+                      {linkedInfo.balances
+                        ? `${linkedInfo.balances.collateralHuman} mUSDC · ${linkedInfo.balances.solHuman} SOL`
+                        : "0.00 mUSDC"}
+                    </span>{" "}
+                    · Cap: {linkedInfo.perTradeCapUsdc} mUSDC/tweet · {linkedInfo.dailyCapUsdc} mUSDC/day
+                  </div>
                 </div>
-                <div className="text-[11px] text-[#7B807A]">
-                  Cap: {linkedInfo.perTradeCapUsdc} mUSDC/tweet · {linkedInfo.dailyCapUsdc} mUSDC/day
+                <div className="flex items-center gap-4">
+                  <button
+                    type="button"
+                    disabled={fundingKey}
+                    onClick={handleFundLinkedKey}
+                    className="oracle-btn-secondary text-xs font-mono text-[#0B7A70]"
+                  >
+                    {fundingKey ? "Funding..." : "Fund Buying Key (Faucet) →"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleUnlink}
+                    className="oracle-btn-secondary text-xs font-mono text-[#B42318]"
+                  >
+                    Revoke X Key
+                  </button>
                 </div>
-              </div>
-              <div className="flex items-center gap-4">
-                <button
-                  type="button"
-                  disabled={fundingKey}
-                  onClick={handleFundLinkedKey}
-                  className="oracle-btn-secondary text-xs font-mono text-[#0B7A70]"
-                >
-                  {fundingKey ? "Funding..." : "Fund Buying Key (Faucet) →"}
-                </button>
-                <button
-                  type="button"
-                  onClick={handleUnlink}
-                  className="oracle-btn-secondary text-xs font-mono text-[#B42318]"
-                >
-                  Revoke X Key
-                </button>
               </div>
             </div>
           ) : (
