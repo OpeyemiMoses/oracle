@@ -18,6 +18,7 @@ interface BetVaultItem {
   yesTotalMicro: string;
   noTotalMicro: string;
   commitCount: number;
+  commitEndAt?: string;
   launched: boolean;
   settled: boolean;
 }
@@ -365,47 +366,84 @@ export default function GamesPage() {
           />
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {vaults.slice(0, visibleDuels).map((v) => (
-              <ReceiptCard
-                key={v.address}
-                top={
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-mono text-[#7B807A]">Duel #{v.vaultId}</span>
-                      <StatusBadge
-                        status="TESTNET"
-                        label={v.settled ? "SETTLED" : v.launched ? "LAUNCHED" : "OPEN"}
-                      />
-                    </div>
-                    <div className="text-base font-semibold text-[#0A0B0A]">{v.name}</div>
-                    <div className="text-xs font-mono text-[#5C615B]">
-                      YES: {(Number(v.yesTotalMicro) / 1_000_000).toFixed(2)} mUSDC · NO:{" "}
-                      {(Number(v.noTotalMicro) / 1_000_000).toFixed(2)} mUSDC
-                    </div>
-                  </div>
-                }
-                bottom={
-                  <div className="flex gap-2">
-                    <button
-                      type="button"
-                      disabled={!isConnected || v.launched}
-                      onClick={() => handleCommitDuel(v.address, "yes")}
-                      className="flex-1 py-2 rounded-full text-xs font-semibold bg-[#7BCB45] text-[#0A0B0A] disabled:opacity-40"
-                    >
-                      Commit 5 YES
-                    </button>
-                    <button
-                      type="button"
-                      disabled={!isConnected || v.launched}
-                      onClick={() => handleCommitDuel(v.address, "no")}
-                      className="flex-1 py-2 rounded-full text-xs font-semibold bg-[#F16B70] text-white disabled:opacity-40"
-                    >
-                      Commit 5 NO
-                    </button>
-                  </div>
-                }
-              />
-            ))}
+            {[...vaults]
+              .sort((a, b) => {
+                const aOpen =
+                  !a.settled &&
+                  !a.launched &&
+                  (!a.commitEndAt || new Date(a.commitEndAt).getTime() > Date.now());
+                const bOpen =
+                  !b.settled &&
+                  !b.launched &&
+                  (!b.commitEndAt || new Date(b.commitEndAt).getTime() > Date.now());
+                return Number(bOpen) - Number(aOpen);
+              })
+              .slice(0, visibleDuels)
+              .map((v) => {
+                const isExpired =
+                  !v.settled &&
+                  !v.launched &&
+                  Boolean(v.commitEndAt && new Date(v.commitEndAt).getTime() <= Date.now());
+                const isClosed = v.settled || v.launched || isExpired;
+                const badgeLabel = v.settled
+                  ? "SETTLED"
+                  : v.launched
+                    ? "LAUNCHED"
+                    : isExpired
+                      ? "EXPIRED"
+                      : "OPEN";
+                return (
+                  <ReceiptCard
+                    key={v.address}
+                    top={
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-mono text-[#7B807A]">Duel #{v.vaultId}</span>
+                          <StatusBadge
+                            status={isExpired ? "CACHED" : "TESTNET"}
+                            label={badgeLabel}
+                          />
+                        </div>
+                        <div className="text-base font-semibold text-[#0A0B0A]">{v.name}</div>
+                        <div className="text-xs font-mono text-[#5C615B]">
+                          YES: {(Number(v.yesTotalMicro) / 1_000_000).toFixed(2)} mUSDC · NO:{" "}
+                          {(Number(v.noTotalMicro) / 1_000_000).toFixed(2)} mUSDC
+                        </div>
+                      </div>
+                    }
+                    bottom={
+                      isClosed ? (
+                        <div className="text-xs font-mono text-[#7B807A] py-1">
+                          {isExpired
+                            ? "Commit window ended · create a fresh Duel above to play"
+                            : v.settled
+                              ? "Duel settled"
+                              : "Duel launched into AMM"}
+                        </div>
+                      ) : (
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            disabled={!isConnected}
+                            onClick={() => handleCommitDuel(v.address, "yes")}
+                            className="flex-1 py-2 rounded-full text-xs font-semibold bg-[#7BCB45] text-[#0A0B0A] disabled:opacity-40"
+                          >
+                            Commit 5 YES
+                          </button>
+                          <button
+                            type="button"
+                            disabled={!isConnected}
+                            onClick={() => handleCommitDuel(v.address, "no")}
+                            className="flex-1 py-2 rounded-full text-xs font-semibold bg-[#F16B70] text-white disabled:opacity-40"
+                          >
+                            Commit 5 NO
+                          </button>
+                        </div>
+                      )
+                    }
+                  />
+                );
+              })}
           </div>
           {vaults.length > 6 && (
             <div className="flex justify-center pt-2">
