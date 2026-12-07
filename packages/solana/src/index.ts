@@ -17,7 +17,6 @@ import {
 import type { SolanaNetwork } from "@oracle/validation";
 
 export const DEFAULT_MAINNET_RPC = "https://api.mainnet-beta.solana.com";
-export const DEFAULT_DEVNET_RPC = DEFAULT_MAINNET_RPC;
 
 export function getSolanaNetwork(): SolanaNetwork {
   const raw = process.env.SOLANA_NETWORK ?? process.env.NEXT_PUBLIC_SOLANA_NETWORK ?? "mainnet-beta";

@@ -728,7 +728,7 @@ export function registerPhase2Routes(
       });
     }
 
-    const items = await Promise.all(
+    const rawItems = await Promise.all(
       Array.from(latestByMarket.entries())
         .filter(([, r]) => !r.metadata.deleted)
         .map(async ([addr, r]) => {
@@ -737,21 +737,24 @@ export function registerPhase2Routes(
             predictProvider.getMarket(addr).catch(() => null),
             prisma.transaction.count({
               where: {
-                actionType: { in: ["PREDICT_SWAP", "PREDICT_LP_DEPOSIT"] },
+                network: getSolanaNetwork(),
+                actionType: { in: ["PREDICT_SWAP", "PREDICT_ADD_LP", "PREDICT_LP_DEPOSIT"] },
                 metadata: { path: ["marketAddress"], equals: addr },
               },
             }),
           ]);
 
-          const initMicro = meta.initialLiquidityMicro ?? 0;
-          const liveMicro = liveMarket ? Number(liveMarket.liquidityMicro) : initMicro;
+          // Exclude legacy Devnet market PDAs that do not exist on Solana Mainnet
+          if (!liveMarket) return null;
+
+          const liveMicro = Number(liveMarket.liquidityMicro);
           const hasStakers = tradeCount > 0;
 
           return {
             marketAddress: addr,
-            name: liveMarket?.title ?? meta.name ?? `Market ${addr.slice(0, 8)}`,
+            name: liveMarket.title ?? meta.name ?? `Market ${addr.slice(0, 8)}`,
             visibility: meta.visibility ?? "PUBLIC",
-            status: liveMarket?.status ?? "PENDING",
+            status: liveMarket.status,
             liquidityUsdc: (liveMicro / 1_000_000).toFixed(2),
             tradeCount,
             hasStakers,
@@ -761,6 +764,7 @@ export function registerPhase2Routes(
         }),
     );
 
+    const items = rawItems.filter((x): x is NonNullable<typeof x> => x !== null);
     return reply.send({ items });
   });
 

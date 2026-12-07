@@ -31,7 +31,6 @@ import { PredictPmAmmProvider } from "@oracle/protocol-predict";
 import { registerPhase2Routes } from "./routes/phase2.js";
 import { registerXRoutes } from "./routes/x.js";
 import {
-  FaucetRequestSchema,
   MarketListQuerySchema,
   PredictionQuoteInputSchema,
   PrepareTradeInputSchema,

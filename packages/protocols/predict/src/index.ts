@@ -65,7 +65,6 @@ export interface PredictionCapabilities {
     prepareSwap: boolean;
     createMarket: boolean;
     claimWinnings: boolean;
-    devnetFaucet: boolean;
     mainnetExecutionAuthorized: boolean;
   };
   riskDisclosures: string[];
@@ -108,7 +107,6 @@ export class PredictPmAmmProvider {
   readonly collateralMint: PublicKey;
   readonly collateralSymbol: string;
   readonly collateralDecimals = 6;
-  readonly faucetUrl: string;
   readonly client: PmAmmClient;
   private readonly breaker = new RpcCircuitBreaker(5, 20_000);
 
@@ -134,7 +132,6 @@ export class PredictPmAmmProvider {
       opts?.collateralMint ?? process.env.PREDICT_COLLATERAL_MINT ?? DEFAULT_MAINNET_USDC_MINT,
     );
     this.collateralSymbol = "USDC";
-    this.faucetUrl = opts?.faucetUrl ?? "";
     this.client = pmAmmSdk.PmAmmClient.readOnly(
       this.connection,
       this.programId,
@@ -161,7 +158,6 @@ export class PredictPmAmmProvider {
         prepareSwap: true,
         createMarket: true,
         claimWinnings: true,
-        devnetFaucet: false,
         mainnetExecutionAuthorized: true,
       },
       riskDisclosures: [
@@ -589,55 +585,6 @@ export class PredictPmAmmProvider {
     }
 
     return positions;
-  }
-
-  async requestDevnetFaucet(walletAddress: string): Promise<{
-    ok: boolean;
-    signature?: string;
-    amount?: number;
-    sol?: number;
-    error?: string;
-    retryAfter?: string | null;
-  }> {
-    if (this.network !== "devnet") {
-      throw new Error("Faucet is only available on Solana Devnet.");
-    }
-    let lastError = "Faucet unreachable";
-    for (let attempt = 1; attempt <= 3; attempt++) {
-      try {
-        const resp = await fetch(this.faucetUrl, {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ wallet: walletAddress }),
-        });
-        const body = (await resp.json().catch(() => ({}))) as {
-          ok?: boolean;
-          signature?: string;
-          amount?: number;
-          sol?: number;
-          error?: string;
-        };
-        if (!resp.ok) {
-          return {
-            ok: false,
-            error: body.error ?? `Faucet request failed with HTTP ${resp.status}`,
-            retryAfter: resp.headers.get("retry-after"),
-          };
-        }
-        return {
-          ok: Boolean(body.ok),
-          signature: body.signature,
-          amount: body.amount,
-          sol: body.sol,
-        };
-      } catch (err) {
-        lastError = err instanceof Error ? err.message : String(err);
-        if (attempt < 3) {
-          await new Promise((r) => setTimeout(r, 400 * attempt));
-        }
-      }
-    }
-    return { ok: false, error: `PREDICT devnet faucet unreachable: ${lastError}` };
   }
 
   /**
