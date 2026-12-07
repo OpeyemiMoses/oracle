@@ -39,37 +39,37 @@ export default function StatsPage() {
       value:
         stats?.activePredictMarkets !== null && stats?.activePredictMarkets !== undefined
           ? stats.activePredictMarkets.toLocaleString()
-          : "—",
+          : "--",
       accent: "#146C43",
     },
     {
       label: "Confirmed On-Chain Txs",
-      value: stats ? stats.counts.confirmedTransactions.toLocaleString() : "—",
+      value: stats ? stats.counts.confirmedTransactions.toLocaleString() : "--",
       accent: "#0B7A70",
     },
     {
       label: "Total Reconciled Txs",
-      value: stats ? stats.counts.transactions.toLocaleString() : "—",
+      value: stats ? stats.counts.transactions.toLocaleString() : "--",
       accent: "#0A0B0A",
     },
     {
       label: "Cited Research Reports",
-      value: stats ? stats.counts.researchReports.toLocaleString() : "—",
+      value: stats ? stats.counts.researchReports.toLocaleString() : "--",
       accent: "#6B21C8",
     },
     {
       label: "Bounded Trading Agents",
-      value: stats ? stats.counts.agents.toLocaleString() : "—",
+      value: stats ? stats.counts.agents.toLocaleString() : "--",
       accent: "#0A0B0A",
     },
     {
       label: "Published Public Strategies",
-      value: stats ? stats.counts.publishedStrategies.toLocaleString() : "—",
+      value: stats ? stats.counts.publishedStrategies.toLocaleString() : "--",
       accent: "#146C43",
     },
     {
       label: "Verified Arcade Sessions",
-      value: stats ? stats.counts.verifiedGameSessions.toLocaleString() : "—",
+      value: stats ? stats.counts.verifiedGameSessions.toLocaleString() : "--",
       accent: "#0B7A70",
     },
   ];
@@ -119,7 +119,7 @@ export default function StatsPage() {
               }
               bottom={
                 <div className="text-[11px] font-mono text-[#7B807A]">
-                  Observed {stats ? new Date(stats.observedAt).toLocaleTimeString() : "—"}
+                  Observed {stats ? new Date(stats.observedAt).toLocaleTimeString() : "--"}
                 </div>
               }
             />

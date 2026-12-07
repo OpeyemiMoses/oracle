@@ -18,7 +18,7 @@ interface SwipeRecord {
 
 /**
  * Tinder-style Practice Swipe Deck:
- * Drag a live PREDICT market card right (YES) or left (NO) — or click the buttons —
+ * Drag a live PREDICT market card right (YES) or left (NO) -- or click the buttons --
  * across a 5-card round against a Practice Bot. Zero wallet or stake required.
  */
 export function PracticeSwipeGame({ onFinish }: PracticeSwipeProps) {

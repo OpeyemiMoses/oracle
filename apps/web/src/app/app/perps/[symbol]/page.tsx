@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { DisclosureBanner, StatusBadge } from "@oracle/ui";
 import { ReceiptCard } from "@/components/ReceiptCard";
-import { AnimatedCandlestickChart } from "@/components/MotionPrimitives";
+import { LiveDepthChart } from "@/components/LiveDepthChart";
 
 interface OrderbookResponse {
   symbol: string;
@@ -101,19 +101,19 @@ export default function PerpsSymbolTerminalPage() {
                   <div>
                     <div className="text-[#F5F4EE]/55">Mid Price</div>
                     <div className="text-xl font-semibold text-[#F5F4EE] mt-0.5">
-                      {book?.midPrice ? `$${book.midPrice.toLocaleString()}` : "—"}
+                      {book?.midPrice ? `$${book.midPrice.toLocaleString()}` : "--"}
                     </div>
                   </div>
                   <div>
                     <div className="text-[#F5F4EE]/55">Best Bid</div>
                     <div className="text-base font-semibold text-[#A3E635] mt-1">
-                      {book?.bestBid ? `$${book.bestBid.toLocaleString()}` : "—"}
+                      {book?.bestBid ? `$${book.bestBid.toLocaleString()}` : "--"}
                     </div>
                   </div>
                   <div>
                     <div className="text-[#F5F4EE]/55">Best Ask</div>
                     <div className="text-base font-semibold text-[#F16B70] mt-1">
-                      {book?.bestAsk ? `$${book.bestAsk.toLocaleString()}` : "—"}
+                      {book?.bestAsk ? `$${book.bestAsk.toLocaleString()}` : "--"}
                     </div>
                   </div>
                   <div>
@@ -121,7 +121,7 @@ export default function PerpsSymbolTerminalPage() {
                     <div className="text-base font-semibold text-[#14F1D9] mt-1">
                       {book?.spreadBps !== null && book?.spreadBps !== undefined
                         ? `${book.spreadBps} bps`
-                        : "—"}
+                        : "--"}
                     </div>
                   </div>
                 </div>
@@ -135,16 +135,21 @@ export default function PerpsSymbolTerminalPage() {
                       DEMO CHART · LIVE L2 BOOK ON RIGHT
                     </span>
                   </div>
-                  <AnimatedCandlestickChart />
+                  <LiveDepthChart
+                    symbol={symbol}
+                    bids={book?.bids ?? []}
+                    asks={book?.asks ?? []}
+                    midPrice={book?.midPrice ?? null}
+                  />
                 </div>
               </div>
             }
             bottom={
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[#F5F4EE]/65">
-                <span>Slot: {book?.slot ?? "—"}</span>
+                <span>Slot: {book?.slot ?? "--"}</span>
                 <span>
                   Auto-refresh 4s · Observed{" "}
-                  {book?.observedAt ? new Date(book.observedAt).toLocaleTimeString() : "—"}
+                  {book?.observedAt ? new Date(book.observedAt).toLocaleTimeString() : "--"}
                 </span>
               </div>
             }
@@ -192,10 +197,10 @@ export default function PerpsSymbolTerminalPage() {
                     {/* Mid Spread Bar */}
                     <div className="py-1.5 px-2.5 rounded-xl bg-[#F5F4EE] border border-[#0A0B0A]/10 flex justify-between items-center text-[11px]">
                       <span className="font-semibold text-[#0A0B0A]">
-                        MID {book?.midPrice ? `$${book.midPrice.toFixed(2)}` : "—"}
+                        MID {book?.midPrice ? `$${book.midPrice.toFixed(2)}` : "--"}
                       </span>
                       <span className="text-[#5C615B]">
-                        Spread {book?.spreadBps ?? "—"} bps
+                        Spread {book?.spreadBps ?? "--"} bps
                       </span>
                     </div>
 

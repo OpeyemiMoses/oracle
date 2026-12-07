@@ -129,7 +129,9 @@ export function StackedWorkflowCards() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <StatusBadge status="DEMO DATA" label="INTERACTIVE WORKFLOW STACK" />
+          <span className="text-[11px] font-mono text-[#14F1D9] uppercase tracking-wider">
+            HOW ORACLE CONNECTS
+          </span>
           <span className="text-xs text-[#F5F4EE]/60">
             Select a card or toggle Stack / Fan view
           </span>

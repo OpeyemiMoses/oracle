@@ -254,13 +254,13 @@ export default function ParlayPage() {
                   <div>
                     <div className="text-[#F5F4EE]/55">Combined Implied</div>
                     <div className="text-lg font-semibold text-[#14F1D9]">
-                      {legs.length > 0 ? `${(combinedProb * 100).toFixed(2)}%` : "—"}
+                      {legs.length > 0 ? `${(combinedProb * 100).toFixed(2)}%` : "--"}
                     </div>
                   </div>
                   <div>
                     <div className="text-[#F5F4EE]/55">Implied Multiplier</div>
                     <div className="text-lg font-semibold text-[#A3E635]">
-                      {legs.length > 0 ? `${impliedMultiplier.toFixed(2)}x` : "—"}
+                      {legs.length > 0 ? `${impliedMultiplier.toFixed(2)}x` : "--"}
                     </div>
                   </div>
                 </div>

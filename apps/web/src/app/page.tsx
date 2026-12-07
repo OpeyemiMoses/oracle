@@ -20,26 +20,47 @@ import { StatusBadge } from "@oracle/ui";
 import { oracleApi } from "@/lib/api";
 import { OracleMascot, type MascotState } from "@/components/OracleMascot";
 import { ReceiptCard } from "@/components/ReceiptCard";
-import {
-  AnimatedCandlestickChart,
-  ScrollReveal,
-  StackedWorkflowCards,
-} from "@/components/MotionPrimitives";
+import { LiveDepthChart, type DepthLevel } from "@/components/LiveDepthChart";
+import { ScrollReveal, StackedWorkflowCards } from "@/components/MotionPrimitives";
 
 export default function LandingPage() {
   const [liveMarkets, setLiveMarkets] = useState<PredictionMarketDTO[]>([]);
+  const [activeMarketTotal, setActiveMarketTotal] = useState<number | null>(null);
   const [perpsCount, setPerpsCount] = useState<number | null>(null);
+  const [solBook, setSolBook] = useState<{
+    midPrice: number | null;
+    spreadBps: number | null;
+    bids: DepthLevel[];
+    asks: DepthLevel[];
+  } | null>(null);
   const [mascotState, setMascotState] = useState<MascotState>("idle");
 
   useEffect(() => {
     oracleApi
       .listMarkets({ status: "ACTIVE", sort: "liquidity", limit: 4 })
-      .then((res) => setLiveMarkets(res.items))
+      .then((res) => {
+        setLiveMarkets(res.items);
+        setActiveMarketTotal(res.total);
+      })
       .catch(() => {});
 
     oracleApi
       .listPerpsMarkets()
       .then((res) => setPerpsCount(res.total ?? res.markets.length))
+      .catch(() => {});
+
+    fetch("/api/v1/perps/orderbook/SOL")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d) {
+          setSolBook({
+            midPrice: typeof d.midPrice === "number" ? d.midPrice : null,
+            spreadBps: typeof d.spreadBps === "number" ? d.spreadBps : null,
+            bids: Array.isArray(d.bids) ? d.bids : [],
+            asks: Array.isArray(d.asks) ? d.asks : [],
+          });
+        }
+      })
       .catch(() => {});
   }, []);
 
@@ -48,7 +69,7 @@ export default function LandingPage() {
   return (
     <div className="w-full bg-[#F5F4EE] text-[#0A0B0A]">
       {/* ================================================================= */}
-      {/* SECTION 1 — EDITORIAL HERO + PERFORATED RECEIPT CARDS             */}
+      {/* SECTION 1 -- EDITORIAL HERO + PERFORATED RECEIPT CARDS             */}
       {/* ================================================================= */}
       <section className="relative pt-10 sm:pt-14 md:pt-16 pb-20 md:pb-28 px-6 md:px-10 max-w-[1380px] mx-auto">
         <div className="flex flex-wrap items-center justify-between gap-4 mb-12 sm:mb-16">
@@ -101,10 +122,9 @@ export default function LandingPage() {
         {/* Subcopy + Signature Ink CTA */}
         <div className="mt-10 md:mt-14 grid md:grid-cols-12 gap-8 items-end">
           <div className="md:col-span-6">
-            <p className="text-[17px] sm:text-[19px] leading-[1.55] text-[#5C615B] max-w-[540px]">
-              Prediction markets and live perpetuals on Solana. Swipe live odds, play the arcade,
-              run a trading agent, or tag{" "}
-              <span className="font-mono font-semibold text-[#0A0B0A]">@oracle_fun</span> on X.
+            <p className="text-[17px] sm:text-[19px] leading-[1.55] text-[#5C615B] max-w-[520px]">
+              Live Solana prediction markets, Phoenix perpetual orderbooks, and bounded AI agents
+              in one fast, non-custodial app.
             </p>
           </div>
 
@@ -156,13 +176,13 @@ export default function LandingPage() {
                       <div>
                         <div className="text-[12.5px] text-[#5C615B]">YES Implied</div>
                         <div className="mt-1 font-mono text-2xl font-semibold text-[#146C43]">
-                          {heroMarket ? `${(heroMarket.outcomes[0].price * 100).toFixed(1)}%` : "—"}
+                          {heroMarket ? `${(heroMarket.outcomes[0].price * 100).toFixed(1)}%` : "--"}
                         </div>
                       </div>
                       <div>
                         <div className="text-[12.5px] text-[#5C615B]">NO Implied</div>
                         <div className="mt-1 font-mono text-2xl font-semibold text-[#B42318]">
-                          {heroMarket ? `${(heroMarket.outcomes[1].price * 100).toFixed(1)}%` : "—"}
+                          {heroMarket ? `${(heroMarket.outcomes[1].price * 100).toFixed(1)}%` : "--"}
                         </div>
                       </div>
                       <div>
@@ -170,7 +190,7 @@ export default function LandingPage() {
                         <div className="mt-1 font-mono text-2xl font-semibold text-[#0A0B0A]">
                           {heroMarket
                             ? `${(Number(heroMarket.liquidityMicro) / 1_000_000).toFixed(1)} mUSDC`
-                            : "—"}
+                            : "--"}
                         </div>
                       </div>
                     </div>
@@ -211,28 +231,50 @@ export default function LandingPage() {
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
                       <span className="text-[13px] font-mono text-[#14F1D9] font-medium">
-                        Oracle Intelligence · Groq
+                        Live Solana Telemetry
                       </span>
                       <Sparkles className="w-4 h-4 text-[#A3E635]" />
                     </div>
 
-                    <div className="space-y-3 text-[13.5px]">
-                      <div className="rounded-2xl bg-[#1C1F1C] border border-[#F5F4EE]/10 px-4 py-3 text-[#F5F4EE]/90">
-                        “Analyze the resolution criteria, supporting evidence, and counter-risks for
-                        this PREDICT devnet market.”
+                    <div className="grid grid-cols-2 gap-3 font-mono text-xs">
+                      <div className="rounded-2xl bg-[#1C1F1C] border border-[#F5F4EE]/10 p-3.5">
+                        <div className="text-[#F5F4EE]/55 text-[11px]">PREDICT Markets</div>
+                        <div className="text-xl font-semibold text-[#A3E635] mt-1">
+                          {activeMarketTotal !== null ? activeMarketTotal.toLocaleString() : "..."}
+                        </div>
                       </div>
-                      <div className="rounded-2xl bg-[#A3E635] text-[#0A0B0A] px-4 py-3 font-medium">
-                        Retrieved 6 verified external sources. Implied YES odds checked on-chain;
-                        centralized creator resolution risk flagged explicitly.
+                      <div className="rounded-2xl bg-[#1C1F1C] border border-[#F5F4EE]/10 p-3.5">
+                        <div className="text-[#F5F4EE]/55 text-[11px]">Phoenix Perps</div>
+                        <div className="text-xl font-semibold text-[#14F1D9] mt-1">
+                          {perpsCount !== null ? perpsCount.toLocaleString() : "..."}
+                        </div>
+                      </div>
+                      <div className="rounded-2xl bg-[#1C1F1C] border border-[#F5F4EE]/10 p-3.5 col-span-2 flex items-center justify-between">
+                        <div>
+                          <div className="text-[#F5F4EE]/55 text-[11px]">Phoenix SOL-PERP Mid</div>
+                          <div className="text-lg font-semibold text-[#F5F4EE] mt-0.5">
+                            {solBook?.midPrice
+                              ? `$${solBook.midPrice.toLocaleString(undefined, { maximumFractionDigits: 2 })}`
+                              : "Syncing..."}
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <div className="text-[#F5F4EE]/55 text-[11px]">L2 Spread</div>
+                          <div className="text-sm font-semibold text-[#14F1D9] mt-0.5">
+                            {solBook?.spreadBps !== null && solBook?.spreadBps !== undefined
+                              ? `${solBook.spreadBps.toFixed(1)} bps`
+                              : "..."}
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
                 }
                 bottom={
                   <div className="flex items-center justify-between text-[12.5px] text-[#F5F4EE]/70">
-                    <span>Citations &amp; SSRF guards active</span>
+                    <span>Direct on-chain &amp; Phoenix REST reads</span>
                     <Link href="/app/intelligence" className="text-[#14F1D9] font-medium hover:underline">
-                      Open desk →
+                      Open Research Desk →
                     </Link>
                   </div>
                 }
@@ -243,7 +285,7 @@ export default function LandingPage() {
       </section>
 
       {/* ================================================================= */}
-      {/* SECTION 2 — THE PROBLEM (PERFORATED RECEIPT CARDS)                */}
+      {/* SECTION 2 -- THE PROBLEM (PERFORATED RECEIPT CARDS)                */}
       {/* ================================================================= */}
       <section id="problem" className="scroll-mt-24 py-24 md:py-28 px-6 md:px-10 max-w-[1380px] mx-auto border-t border-[#0A0B0A]/10">
         <div className="grid lg:grid-cols-12 gap-12 items-start">
@@ -320,7 +362,7 @@ export default function LandingPage() {
       </section>
 
       {/* ================================================================= */}
-      {/* SECTION 3 — DEEP INK ARCHITECTURAL CHAPTER + STACKED CARDS        */}
+      {/* SECTION 3 -- DEEP INK ARCHITECTURAL CHAPTER + STACKED CARDS        */}
       {/* ================================================================= */}
       <section id="ecosystem" className="scroll-mt-24 bg-[#0A0B0A] text-[#F5F4EE] py-24 md:py-32 px-6 md:px-10">
         <div className="max-w-[1380px] mx-auto space-y-12">
@@ -339,7 +381,7 @@ export default function LandingPage() {
       </section>
 
       {/* ================================================================= */}
-      {/* SECTION 4 — PREDICTION MARKETS (PERFORATED LIVE MARKET RECEIPTS)  */}
+      {/* SECTION 4 -- PREDICTION MARKETS (PERFORATED LIVE MARKET RECEIPTS)  */}
       {/* ================================================================= */}
       <section id="live-markets" className="scroll-mt-24 py-24 px-6 md:px-10 max-w-[1380px] mx-auto">
         <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
@@ -413,7 +455,7 @@ export default function LandingPage() {
       </section>
 
       {/* ================================================================= */}
-      {/* SECTION 5 — PERPETUALS (DARK RECEIPT TERMINAL ON WARM CANVAS)     */}
+      {/* SECTION 5 -- PERPETUALS (DARK RECEIPT TERMINAL ON WARM CANVAS)     */}
       {/* ================================================================= */}
       <section id="perps" className="scroll-mt-24 py-20 px-6 md:px-10 max-w-[1380px] mx-auto border-t border-[#0A0B0A]/10">
         <div className="grid lg:grid-cols-12 gap-10 items-center">
@@ -424,9 +466,10 @@ export default function LandingPage() {
               <span className="font-serif-editorial italic font-normal">represented.</span>
             </h2>
             <p className="text-[15.5px] leading-relaxed text-[#5C615B]">
-              Connected directly to Phoenix on Solana ({perpsCount ?? 115} live mainnet perpetual
-              markets). Because trader onboarding is currently gated, ORACLE shows live market data
-              as read-only rather than fabricating execution.
+              Connected directly to Phoenix on Solana (
+              {perpsCount !== null ? `${perpsCount} live mainnet perpetual markets` : "live mainnet perpetual markets"}
+              ). Because trader onboarding is currently gated, ORACLE shows real live orderbooks as
+              read-only rather than fabricating execution.
             </p>
             <Link
               href="/app/perps"
@@ -444,13 +487,18 @@ export default function LandingPage() {
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-xs text-[#F5F4EE] font-medium">
-                      SOL-PERP · Illustrative Candlestick Preview
+                      SOL-PERP · Live Phoenix L2 Depth
                     </span>
-                    <span className="font-mono text-[10.5px] px-2.5 py-1 rounded-full bg-[#181B18] border border-[#14F1D9]/35 text-[#14F1D9]">
-                      DEMO DATA
+                    <span className="font-mono text-[10.5px] text-[#14F1D9]">
+                      LIVE MAINNET BOOK
                     </span>
                   </div>
-                  <AnimatedCandlestickChart />
+                  <LiveDepthChart
+                    symbol="SOL"
+                    bids={solBook?.bids ?? []}
+                    asks={solBook?.asks ?? []}
+                    midPrice={solBook?.midPrice ?? null}
+                  />
                 </div>
               }
               bottom={
@@ -461,7 +509,9 @@ export default function LandingPage() {
                   </div>
                   <div>
                     <div className="text-[#F5F4EE]/55">Live Markets</div>
-                    <div className="text-[#14F1D9]">{perpsCount ?? 115}</div>
+                    <div className="text-[#14F1D9]">
+                      {perpsCount !== null ? perpsCount : "..."}
+                    </div>
                   </div>
                   <div>
                     <div className="text-[#F5F4EE]/55">Execution</div>
@@ -475,7 +525,7 @@ export default function LandingPage() {
       </section>
 
       {/* ================================================================= */}
-      {/* SECTIONS 6–11 — ECOSYSTEM RECEIPT CARDS                           */}
+      {/* SECTIONS 6–11 -- ECOSYSTEM RECEIPT CARDS                           */}
       {/* ================================================================= */}
       <section id="features" className="scroll-mt-24 py-20 px-6 md:px-10 max-w-[1380px] mx-auto border-t border-[#0A0B0A]/10 space-y-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
@@ -589,7 +639,7 @@ export default function LandingPage() {
       </section>
 
       {/* ================================================================= */}
-      {/* SECTION 12 & 13 — CUSTODY RECEIPT & FINAL CTA                     */}
+      {/* SECTION 12 & 13 -- CUSTODY RECEIPT & FINAL CTA                     */}
       {/* ================================================================= */}
       <section id="security" className="scroll-mt-24 py-20 px-6 md:px-10 max-w-[1380px] mx-auto border-t border-[#0A0B0A]/10">
         <ReceiptCard

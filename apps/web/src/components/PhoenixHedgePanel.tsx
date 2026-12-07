@@ -148,7 +148,7 @@ export function PhoenixHedgePanel({
               <div className="p-3 rounded-xl bg-[#F5F4EE] border border-[#0A0B0A]/8">
                 <div className="text-[10.5px] text-[#7B807A]">Book Spread</div>
                 <div className="text-base font-semibold text-[#0B7A70] mt-0.5">
-                  {book.spreadBps !== null ? `${book.spreadBps.toFixed(1)} bps` : "—"}
+                  {book.spreadBps !== null ? `${book.spreadBps.toFixed(1)} bps` : "--"}
                 </div>
               </div>
               <div className="p-3 rounded-xl bg-[#F5F4EE] border border-[#0A0B0A]/8">
@@ -172,7 +172,7 @@ export function PhoenixHedgePanel({
               <div className="p-3 rounded-xl bg-[#F5F4EE] border border-[#0A0B0A]/8">
                 <div className="text-[10.5px] text-[#7B807A]">Est. Perp Hedge</div>
                 <div className="text-base font-semibold text-[#6B21C8] mt-0.5">
-                  {hedgeUnits !== null ? `${hedgeUnits.toFixed(3)} ${symbol}` : "—"}
+                  {hedgeUnits !== null ? `${hedgeUnits.toFixed(3)} ${symbol}` : "--"}
                 </div>
               </div>
             </div>

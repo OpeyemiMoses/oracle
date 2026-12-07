@@ -6,7 +6,7 @@ interface OracleLogoMarkProps {
 }
 
 /**
- * Official ORACLE Logo Mark — traced faithfully from the user's brand mark:
+ * Official ORACLE Logo Mark -- traced faithfully from the user's brand mark:
  * Split geometric circular ring framing three ascending vertical chart bars,
  * with the tallest bar breaking cleanly above the top arc.
  */
@@ -36,7 +36,7 @@ export function OracleLogoMark({ className = "", size = 34 }: OracleLogoMarkProp
       <rect x="20.2" y="34.2" width="5.3" height="19.6" rx="0.6" fill="currentColor" />
       {/* Bar 2 (Middle, medium) */}
       <rect x="27.8" y="23.2" width="5.4" height="22.8" rx="0.6" fill="currentColor" />
-      {/* Bar 3 (Right, tallest — breaks cleanly above the top of the circle) */}
+      {/* Bar 3 (Right, tallest -- breaks cleanly above the top of the circle) */}
       <rect x="35.4" y="8.8" width="5.4" height="30.2" rx="0.6" fill="currentColor" />
     </svg>
   );

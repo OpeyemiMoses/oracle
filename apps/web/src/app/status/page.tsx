@@ -66,7 +66,7 @@ export default function StatusPage() {
                   />
                 </div>
                 <div className="text-xs font-mono text-[#5C615B]">
-                  Latency: {p.latencyMs !== null ? `${p.latencyMs}ms` : "—"}
+                  Latency: {p.latencyMs !== null ? `${p.latencyMs}ms` : "--"}
                 </div>
               </div>
             }
@@ -101,7 +101,7 @@ export default function StatusPage() {
         }
         bottom={
           <div className="text-xs font-mono text-[#F5F4EE]/65">
-            Last checked: {health?.checkedAt ? new Date(health.checkedAt).toLocaleString() : "—"}
+            Last checked: {health?.checkedAt ? new Date(health.checkedAt).toLocaleString() : "--"}
           </div>
         }
       />

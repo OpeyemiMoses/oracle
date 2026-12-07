@@ -12,7 +12,7 @@ interface SenseiDrawerProps {
 }
 
 /**
- * Contextual Oracle Intelligence Drawer — opens right over any live market or Reel card,
+ * Contextual Oracle Intelligence Drawer -- opens right over any live market or Reel card,
  * reading the exact same on-chain market state and running cited Groq + evidence synthesis.
  */
 export function SenseiDrawer({ open, onClose, market }: SenseiDrawerProps) {

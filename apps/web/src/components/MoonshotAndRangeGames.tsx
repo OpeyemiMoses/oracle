@@ -250,7 +250,7 @@ export function MoonshotAndRangeGames({ mode, onRecorded }: MoonshotRangeProps) 
             <div className="flex justify-between font-mono text-[11px] pt-1 border-t border-[#F5F4EE]/10">
               <span className="text-[#F5F4EE]/60">Boundary Rule</span>
               <span className="text-[#F5F4EE]">
-                ${lowBand.toFixed(2)} — ${highBand.toFixed(2)}
+                ${lowBand.toFixed(2)} -- ${highBand.toFixed(2)}
               </span>
             </div>
           </div>
