@@ -66,7 +66,7 @@ export default function LandingPage() {
 
         {/* Giant Editorial Headline with Green Candlestick Mascot Perched */}
         <div className="relative max-w-[1160px] pt-8 sm:pt-12">
-          <h1 className="text-[44px] sm:text-[66px] md:text-[84px] lg:text-[98px] font-semibold tracking-[-0.045em] leading-[1.0] text-[#0A0B0A]">
+          <h1 className="text-[44px] sm:text-[64px] md:text-[80px] lg:text-[92px] font-semibold tracking-[-0.045em] leading-[1.02] text-[#0A0B0A]">
             <span className="block">
               <span className="relative inline-block">
                 <span
@@ -76,20 +76,18 @@ export default function LandingPage() {
                 >
                   <OracleMascot state={mascotState} size={96} trackPointer />
                 </span>
-                S
+                T
               </span>
-              ee the market
-            </span>
-            <span className="block">
-              with{" "}
+              ap it.{" "}
               <span className="font-serif-editorial italic font-normal text-[#0A0B0A]">
-                verified
+                Play it.
               </span>
             </span>
+            <span className="block">Hand it to an agent.</span>
             <span className="block">
-              Solana{" "}
+              Or just{" "}
               <span className="relative inline-block">
-                <span className="relative z-10">intelligence.</span>
+                <span className="relative z-10">tweet at it.</span>
                 <span
                   aria-hidden="true"
                   className="absolute left-0 right-0 bottom-1.5 sm:bottom-2.5 md:bottom-3.5 h-3 sm:h-4 md:h-5 bg-[#A3E635] -z-0"
@@ -102,10 +100,10 @@ export default function LandingPage() {
         {/* Subcopy + Signature Ink CTA */}
         <div className="mt-10 md:mt-14 grid md:grid-cols-12 gap-8 items-end">
           <div className="md:col-span-6">
-            <p className="text-[17px] sm:text-[19px] leading-[1.55] text-[#5C615B] max-w-[540px]">
-              Discover on-chain PREDICT pm-AMM markets, inspect live Phoenix perpetuals, run
-              evidence-backed Groq research, and deploy bounded trading agents — without ever giving
-              up custody of your Solana wallet.
+            <p className="text-[17px] sm:text-[19px] leading-[1.55] text-[#5C615B] max-w-[560px]">
+              A Solana prediction market and live Phoenix perps ecosystem you can swipe, play in
+              fullscreen arcade rounds, fund a bounded AI agent to trade, or trigger straight from
+              X by tagging <span className="font-mono font-semibold text-[#0A0B0A]">@oracle_fun</span>.
             </p>
           </div>
 

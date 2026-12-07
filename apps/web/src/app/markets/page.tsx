@@ -147,7 +147,7 @@ export default function MarketsPage() {
             type="button"
             onClick={loadMarkets}
             disabled={loading}
-            className="px-4 py-2 text-xs font-medium rounded-full border border-[#0A0B0A]/15 bg-white text-[#0A0B0A] hover:border-[#0A0B0A] transition-colors"
+            className="oracle-btn-secondary text-xs"
           >
             {loading ? "Refreshing..." : "Refresh Chain"}
           </button>

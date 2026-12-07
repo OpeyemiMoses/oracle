@@ -1,8 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { ShieldCheck, X, Zap } from "lucide-react";
+import { oracleApi } from "@/lib/api";
 import { useOracleWallet } from "./WalletProvider";
+import { useToast } from "./ToastProvider";
 
 interface TapTradingModalProps {
   open: boolean;
@@ -10,12 +12,35 @@ interface TapTradingModalProps {
 }
 
 export function TapTradingModal({ open, onClose }: TapTradingModalProps) {
-  const { tapSession, armTapSession, revokeTapSession, isBurner } = useOracleWallet();
+  const { activePublicKey, tapSession, armTapSession, revokeTapSession, isBurner } =
+    useOracleWallet();
+  const { toast } = useToast();
   const [perTap, setPerTap] = useState(String(tapSession?.perTapCapUsdc ?? 5));
   const [dailyCap, setDailyCap] = useState(String(tapSession?.dailyCapUsdc ?? 50));
   const [hours, setHours] = useState("4");
   const [busy, setBusy] = useState(false);
+  const [funding, setFunding] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [balances, setBalances] = useState<{ sol: string; musdc: string } | null>(null);
+
+  const loadBalances = useCallback(async () => {
+    if (!activePublicKey) return;
+    try {
+      const summary = await oracleApi.getPortfolioSummary(activePublicKey);
+      setBalances({
+        sol: summary.balances.solHuman,
+        musdc: summary.balances.collateralHuman,
+      });
+    } catch {
+      setBalances(null);
+    }
+  }, [activePublicKey]);
+
+  useEffect(() => {
+    if (open && activePublicKey) {
+      loadBalances();
+    }
+  }, [open, activePublicKey, loadBalances]);
 
   if (!open) return null;
 
@@ -29,11 +54,32 @@ export function TapTradingModal({ open, onClose }: TapTradingModalProps) {
         dailyCapUsdc: Number(dailyCap) || 50,
         expiresInHours: Number(hours) || 4,
       });
+      toast("Agent Buying Key armed within your caps.", { title: "Buying Key", tone: "success" });
       onClose();
     } catch (error) {
-      setErr(error instanceof Error ? error.message : "Failed to arm tap-trading");
+      setErr(error instanceof Error ? error.message : "Failed to arm buying key");
     } finally {
       setBusy(false);
+    }
+  };
+
+  const handleFundKey = async () => {
+    if (!activePublicKey) return;
+    setFunding(true);
+    try {
+      const res = await oracleApi.requestFaucet(activePublicKey);
+      toast(`Funded ${res.amount ?? 1000} mUSDC to Agent Buying Key`, {
+        title: "Funded",
+        tone: "success",
+      });
+      await loadBalances();
+    } catch (error) {
+      toast(error instanceof Error ? error.message : "Faucet rate-limited", {
+        title: "Faucet",
+        tone: "error",
+      });
+    } finally {
+      setFunding(false);
     }
   };
 
@@ -42,7 +88,7 @@ export function TapTradingModal({ open, onClose }: TapTradingModalProps) {
       className="fixed inset-0 z-50 flex items-center justify-center bg-[#0A0B0A]/45 backdrop-blur-sm p-4"
       role="dialog"
       aria-modal="true"
-      aria-label="Tap-Trading Session Controls"
+      aria-label="Limited Agent Buying Key"
       onClick={onClose}
     >
       <div
@@ -55,37 +101,64 @@ export function TapTradingModal({ open, onClose }: TapTradingModalProps) {
               <Zap className="w-3.5 h-3.5" /> AGENT BUYING KEY · DEVNET
             </div>
             <h2 className="text-lg font-semibold text-[#0A0B0A] mt-1">
-              Limited Browser Buying Key
+              Fund &amp; Cap Your Agent Key
             </h2>
             <p className="text-xs text-[#5C615B] mt-0.5">
-              Authorize a capped Devnet key for your trading agent. It can only place trades within
-              your per-trade, daily, and expiry limits — and you can revoke it in one click.
+              Agents trade only from this capped Devnet key — never from your main wallet. Fund it
+              with SOL + mUSDC and revoke anytime.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="p-2 rounded-full bg-[#F5F4EE] text-[#0A0B0A]"
+            className="oracle-btn-secondary p-1"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
+        {/* Live Buying Key Address & Funding Status */}
+        {activePublicKey && (
+          <div className="rounded-2xl bg-[#F5F4EE] border border-[#0A0B0A]/10 p-3.5 text-xs font-mono space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-[#7B807A]">KEY ADDRESS ({isBurner ? "BURNER" : "WALLET"})</span>
+              <span className="text-[#0A0B0A]">
+                {activePublicKey.slice(0, 6)}…{activePublicKey.slice(-6)}
+              </span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-[#7B807A]">LIVE BALANCE</span>
+              <span className="text-[#146C43] font-semibold">
+                {balances ? `${balances.musdc} mUSDC · ${balances.sol} SOL` : "Checking..."}
+              </span>
+            </div>
+            <div className="pt-1 flex justify-end">
+              <button
+                type="button"
+                disabled={funding}
+                onClick={handleFundKey}
+                className="oracle-btn-secondary text-[11.5px] font-mono text-[#0B7A70]"
+              >
+                {funding ? "Funding..." : "Fund Key via Devnet Faucet →"}
+              </button>
+            </div>
+          </div>
+        )}
+
         {tapSession?.armed && (
           <div className="rounded-2xl bg-[#7BCB45]/12 border border-[#146C43]/25 p-3.5 text-xs font-mono space-y-1">
             <div className="flex items-center justify-between text-[#146C43] font-semibold">
               <span className="inline-flex items-center gap-1">
-                <ShieldCheck className="w-3.5 h-3.5" /> SESSION ARMED
+                <ShieldCheck className="w-3.5 h-3.5" /> KEY ARMED
               </span>
-              <span>{isBurner ? "DEVNET BURNER" : "CONNECTED WALLET"}</span>
-            </div>
-            <div className="text-[#0A0B0A]">
-              Per-tap: {tapSession.perTapCapUsdc} mUSDC · Daily: {tapSession.spentTodayUsdc.toFixed(1)}/
-              {tapSession.dailyCapUsdc} mUSDC
+              <span>
+                {tapSession.spentTodayUsdc.toFixed(1)}/{tapSession.dailyCapUsdc} mUSDC today
+              </span>
             </div>
             <div className="text-[#5C615B]">
-              Expires: {new Date(tapSession.expiresAt).toLocaleString()}
+              Per-trade cap: {tapSession.perTapCapUsdc} mUSDC · Expires{" "}
+              {new Date(tapSession.expiresAt).toLocaleTimeString()}
             </div>
           </div>
         )}
@@ -93,7 +166,7 @@ export function TapTradingModal({ open, onClose }: TapTradingModalProps) {
         <form onSubmit={handleArm} className="space-y-3 text-xs">
           <div className="grid grid-cols-3 gap-2.5">
             <div>
-              <label className="block text-[#5C615B] mb-1">Per Tap (mUSDC)</label>
+              <label className="block text-[#5C615B] mb-1">Per Trade (mUSDC)</label>
               <input
                 type="number"
                 min="0.5"
@@ -133,13 +206,13 @@ export function TapTradingModal({ open, onClose }: TapTradingModalProps) {
 
           {err && <div className="text-xs font-mono text-[#B42318]">{err}</div>}
 
-          <div className="flex gap-2 pt-1">
+          <div className="flex items-center gap-3 pt-1">
             <button
               type="submit"
               disabled={busy}
               className="flex-1 py-2.5 rounded-full bg-[#0A0B0A] text-[#F5F4EE] font-semibold hover:bg-[#1A1C1A] disabled:opacity-45"
             >
-              {busy ? "Arming..." : tapSession?.armed ? "Update Session Caps" : "Arm Tap-Trading"}
+              {busy ? "Arming..." : tapSession?.armed ? "Update Key Caps" : "Arm Agent Buying Key"}
             </button>
             {tapSession?.armed && (
               <button
@@ -148,7 +221,7 @@ export function TapTradingModal({ open, onClose }: TapTradingModalProps) {
                   revokeTapSession();
                   onClose();
                 }}
-                className="px-4 py-2.5 rounded-full border border-[#B42318]/30 bg-[#F16B70]/12 text-[#B42318] font-semibold"
+                className="oracle-btn-secondary text-xs text-[#B42318]"
               >
                 Revoke
               </button>

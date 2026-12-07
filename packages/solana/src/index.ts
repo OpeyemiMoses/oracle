@@ -1,4 +1,5 @@
-import { Connection, PublicKey, type Commitment } from "@solana/web3.js";
+import { Connection, Keypair, PublicKey, Transaction, type Commitment } from "@solana/web3.js";
+export { Keypair, Transaction };
 import { getAssociatedTokenAddressSync } from "@solana/spl-token";
 import type { SolanaNetwork } from "@oracle/validation";
 

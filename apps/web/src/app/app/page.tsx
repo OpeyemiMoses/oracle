@@ -123,12 +123,12 @@ export default function AppOverviewPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-4">
           {!isAuthenticated && (
             <button
               type="button"
               onClick={handleVerifySession}
-              className="px-4 py-2 text-xs font-medium rounded-full border border-[#0A0B0A]/15 bg-white text-[#0A0B0A]"
+              className="oracle-btn-secondary text-xs"
             >
               Verify Wallet Session
             </button>
@@ -144,7 +144,7 @@ export default function AppOverviewPage() {
             type="button"
             onClick={loadPortfolio}
             disabled={loading}
-            className="px-4 py-2 text-xs font-medium rounded-full border border-[#0A0B0A]/15 bg-white text-[#0A0B0A]"
+            className="oracle-btn-secondary text-xs"
           >
             {loading ? "Syncing..." : "Reconcile Chain"}
           </button>

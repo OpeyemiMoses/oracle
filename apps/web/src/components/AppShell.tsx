@@ -237,7 +237,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 type="button"
                 onClick={() => setCmdOpen(true)}
                 aria-label="Open command palette"
-                className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-[#0A0B0A]/14 bg-white text-xs font-mono text-[#5C615B] hover:text-[#0A0B0A] transition-colors"
+                className="hidden sm:inline-flex oracle-btn-secondary text-xs font-mono text-[#5C615B] hover:text-[#0A0B0A]"
               >
                 <Command className="w-3.5 h-3.5" />
                 <span>K</span>
@@ -248,7 +248,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   type="button"
                   onClick={handleEnableBurner}
                   disabled={burnerLoading}
-                  className="hidden xl:inline-flex px-3 py-1.5 text-[12.5px] font-medium rounded-full border border-[#0A0B0A]/18 bg-white text-[#0A0B0A] hover:border-[#9945FF] transition-colors"
+                  className="hidden xl:inline-flex oracle-btn-secondary text-[13px] text-[#0A0B0A]"
                 >
                   {burnerLoading ? "Funding..." : "Burner"}
                 </button>

@@ -2,7 +2,174 @@ import crypto from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { prisma } from "@oracle/database";
+import {
+  Keypair,
+  Transaction,
+  createSolanaConnection,
+  getExplorerUrl,
+  getWalletBalances,
+  reconcileSignature,
+} from "@oracle/solana";
 import type { PredictPmAmmProvider } from "@oracle/protocol-predict";
+
+function getEncryptionKey(): Buffer {
+  const secret = process.env.AUTH_SECRET ?? "oracle_devnet_x_binding_key_32bytes";
+  return crypto.createHash("sha256").update(secret).digest();
+}
+
+function encryptSecretKey(secretKey: Uint8Array): string {
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv("aes-256-gcm", getEncryptionKey(), iv);
+  const enc = Buffer.concat([cipher.update(Buffer.from(secretKey)), cipher.final()]);
+  const tag = cipher.getAuthTag();
+  return `${iv.toString("base64")}.${tag.toString("base64")}.${enc.toString("base64")}`;
+}
+
+function decryptSecretKey(payload: string): Uint8Array {
+  const [ivB64, tagB64, dataB64] = payload.split(".");
+  if (!ivB64 || !tagB64 || !dataB64) throw new Error("Invalid encrypted key payload");
+  const decipher = crypto.createDecipheriv(
+    "aes-256-gcm",
+    getEncryptionKey(),
+    Buffer.from(ivB64, "base64"),
+  );
+  decipher.setAuthTag(Buffer.from(tagB64, "base64"));
+  const dec = Buffer.concat([decipher.update(Buffer.from(dataB64, "base64")), decipher.final()]);
+  return new Uint8Array(dec);
+}
+
+interface LinkedXBinding {
+  handle: string;
+  ownerWallet: string | null;
+  buyingKeyPublicKey: string;
+  encryptedSecret: string;
+  perTradeCapUsdc: number;
+  dailyCapUsdc: number;
+  expiresAt: string;
+  revoked: boolean;
+}
+
+async function getLatestXBinding(rawHandle: string): Promise<LinkedXBinding | null> {
+  const normalized = (rawHandle.startsWith("@") ? rawHandle : `@${rawHandle}`).toLowerCase();
+  const row = await prisma.auditLog.findFirst({
+    where: {
+      action: "X_HANDLE_BINDING",
+      resourceType: "X_HANDLE",
+      resourceId: normalized,
+    },
+    orderBy: { createdAt: "desc" },
+  });
+  if (!row || !row.metadata) return null;
+  return row.metadata as unknown as LinkedXBinding;
+}
+
+async function executeAutonomousXCommand(args: {
+  predictProvider: PredictPmAmmProvider;
+  senderHandle: string;
+  commandText: string;
+  tweetId?: string;
+}): Promise<{
+  executed: boolean;
+  reason?: string;
+  signature?: string;
+  explorerUrl?: string | null;
+  status?: string;
+  marketTitle?: string;
+  side?: "YES" | "NO";
+  amountUsdc?: number;
+}> {
+  const binding = await getLatestXBinding(args.senderHandle);
+  if (!binding || binding.revoked) {
+    return { executed: false, reason: "X handle has no active linked Buying Key." };
+  }
+  if (new Date(binding.expiresAt).getTime() < Date.now()) {
+    return { executed: false, reason: "Linked Buying Key has expired." };
+  }
+
+  const amountMatch = args.commandText.match(/(\d+(?:\.\d+)?)\s*(?:musdc|usdc|\$)?/i);
+  const amountUsdc = amountMatch ? Math.min(1000, Math.max(0.5, Number(amountMatch[1]))) : 2;
+  if (amountUsdc > binding.perTradeCapUsdc) {
+    return {
+      executed: false,
+      reason: `Requested ${amountUsdc} mUSDC exceeds Buying Key per-trade cap (${binding.perTradeCapUsdc} mUSDC).`,
+    };
+  }
+
+  const isNo = /\b(no|down|short)\b/i.test(args.commandText);
+  const direction = isNo ? "usdcToNo" : "usdcToYes";
+  const searchMatch = args.commandText.match(/\bon\s+(.+)$/i);
+  const searchQuery = searchMatch?.[1]?.trim() ?? "";
+
+  const list = await args.predictProvider.listMarkets({
+    search: searchQuery || undefined,
+    status: "ACTIVE",
+    sort: "liquidity",
+    limit: 1,
+    offset: 0,
+  });
+  const market =
+    list.items[0] ??
+    (
+      await args.predictProvider.listMarkets({
+        status: "ACTIVE",
+        sort: "liquidity",
+        limit: 1,
+        offset: 0,
+      })
+    ).items[0];
+  if (!market) {
+    return { executed: false, reason: "No active PREDICT Devnet market found." };
+  }
+
+  const kp = Keypair.fromSecretKey(decryptSecretKey(binding.encryptedSecret));
+  const bundle = await args.predictProvider.prepareSwapTransaction({
+    marketAddress: market.address,
+    direction,
+    amountInMicro: Math.round(amountUsdc * 1_000_000),
+    slippageBps: 200,
+    walletPublicKey: kp.publicKey.toBase58(),
+  });
+
+  const conn = createSolanaConnection();
+  const tx = Transaction.from(Buffer.from(bundle.transactionBase64, "base64"));
+  tx.partialSign(kp);
+  const signature = await conn.sendRawTransaction(tx.serialize(), { skipPreflight: false });
+  const rec = await reconcileSignature(conn, signature, "devnet");
+  const explorerUrl = getExplorerUrl(signature, "tx", "devnet");
+
+  await prisma.transaction
+    .upsert({
+      where: { network_signature: { network: "devnet", signature } },
+      create: {
+        walletAddress: kp.publicKey.toBase58(),
+        network: "devnet",
+        actionType: "PREDICT_SWAP",
+        signature,
+        status: rec.status,
+        metadata: {
+          source: "X_AUTONOMOUS",
+          explorerUrl,
+          senderHandle: binding.handle,
+          tweetId: args.tweetId ?? null,
+          marketAddress: market.address,
+          side: isNo ? "NO" : "YES",
+          amountUsdc,
+        },
+      },
+      update: { status: rec.status },
+    })
+    .catch(() => {});
+
+  return {
+    executed: true,
+    signature,
+    explorerUrl,
+    status: rec.status,
+    marketTitle: market.title,
+    side: isNo ? "NO" : "YES",
+    amountUsdc,
+  };
+}
 
 function getXConfig() {
   const rawHandle = (process.env.X_HANDLE ?? "@oracle_fun").trim();
@@ -245,8 +412,22 @@ export function registerXRoutes(
       const deepLink = buildDeepLink(cfg.publicUrl, text, author);
       let replyId: string | undefined;
 
+      // Attempt autonomous capped execution if author has an active linked Buying Key
+      const autoExec = await executeAutonomousXCommand({
+        predictProvider,
+        senderHandle: author,
+        commandText: text,
+        tweetId,
+      }).catch((e) => ({
+        executed: false as const,
+        reason: e instanceof Error ? e.message : "Execution skipped",
+      }));
+
       if (cfg.canPostReplies) {
-        const replyText = `${author} Sign your non-custodial Solana Devnet quote on ORACLE: ${deepLink}`;
+        const replyText =
+          autoExec.executed && autoExec.explorerUrl
+            ? `${author} Filled ${autoExec.amountUsdc} mUSDC ${autoExec.side} on "${autoExec.marketTitle?.slice(0, 60)}" via ORACLE Devnet. Proof: ${autoExec.explorerUrl}`
+            : `${author} Sign your non-custodial Solana Devnet quote on ORACLE: ${deepLink}`;
         const sent = await postXReply(tweetId, replyText);
         replyId = sent.id;
       }
@@ -259,7 +440,7 @@ export function registerXRoutes(
             action: "X_WEBHOOK_MENTION",
             resourceType: "X_TWEET",
             resourceId: tweetId,
-            metadata: { author, text, deepLink, replyId: replyId ?? null },
+            metadata: { author, text, deepLink, replyId: replyId ?? null, autoExec },
           },
         })
         .catch(() => {});
@@ -369,5 +550,131 @@ export function registerXRoutes(
       mentions: results,
       predictNetwork: predictProvider.network,
     });
+  });
+
+  // 5. Link X Handle -> Capped Devnet Buying Key (for Autonomous Tweet Execution)
+  app.post("/api/v1/x/link-handle", async (req, reply) => {
+    const input = z
+      .object({
+        handle: z.string().trim().min(2).max(40),
+        ownerWallet: z.string().trim().optional(),
+        perTradeCapUsdc: z.coerce.number().positive().max(1000).default(5),
+        dailyCapUsdc: z.coerce.number().positive().max(5000).default(25),
+        expiresInDays: z.coerce.number().int().min(1).max(30).default(7),
+      })
+      .parse(req.body);
+
+    const normalized = (input.handle.startsWith("@") ? input.handle : `@${input.handle}`).toLowerCase();
+    const existing = await getLatestXBinding(normalized);
+    const kp =
+      existing && !existing.revoked
+        ? Keypair.fromSecretKey(decryptSecretKey(existing.encryptedSecret))
+        : Keypair.generate();
+
+    const binding: LinkedXBinding = {
+      handle: normalized,
+      ownerWallet: input.ownerWallet ?? null,
+      buyingKeyPublicKey: kp.publicKey.toBase58(),
+      encryptedSecret: encryptSecretKey(kp.secretKey),
+      perTradeCapUsdc: input.perTradeCapUsdc,
+      dailyCapUsdc: input.dailyCapUsdc,
+      expiresAt: new Date(Date.now() + input.expiresInDays * 86_400_000).toISOString(),
+      revoked: false,
+    };
+
+    await prisma.auditLog.create({
+      data: {
+        actorType: "X_USER",
+        actorId: input.ownerWallet ?? normalized,
+        action: "X_HANDLE_BINDING",
+        resourceType: "X_HANDLE",
+        resourceId: normalized,
+        metadata: JSON.parse(JSON.stringify(binding)),
+      },
+    });
+
+    const conn = createSolanaConnection();
+    const balances = await getWalletBalances(
+      conn,
+      kp.publicKey.toBase58(),
+      predictProvider.collateralMint.toBase58(),
+    ).catch(() => null);
+
+    return reply.status(201).send({
+      handle: binding.handle,
+      buyingKeyPublicKey: binding.buyingKeyPublicKey,
+      perTradeCapUsdc: binding.perTradeCapUsdc,
+      dailyCapUsdc: binding.dailyCapUsdc,
+      expiresAt: binding.expiresAt,
+      revoked: false,
+      balances,
+    });
+  });
+
+  app.get("/api/v1/x/link-handle", async (req, reply) => {
+    const q = req.query as { handle?: string };
+    if (!q.handle) {
+      return reply.status(400).send({ error: { code: "MISSING_HANDLE", message: "handle required" } });
+    }
+    const binding = await getLatestXBinding(q.handle);
+    if (!binding || binding.revoked) {
+      return reply.send({ linked: false, handle: q.handle });
+    }
+    const conn = createSolanaConnection();
+    const balances = await getWalletBalances(
+      conn,
+      binding.buyingKeyPublicKey,
+      predictProvider.collateralMint.toBase58(),
+    ).catch(() => null);
+    return reply.send({
+      linked: true,
+      handle: binding.handle,
+      buyingKeyPublicKey: binding.buyingKeyPublicKey,
+      perTradeCapUsdc: binding.perTradeCapUsdc,
+      dailyCapUsdc: binding.dailyCapUsdc,
+      expiresAt: binding.expiresAt,
+      balances,
+    });
+  });
+
+  app.post("/api/v1/x/unlink-handle", async (req, reply) => {
+    const input = z.object({ handle: z.string().trim().min(2).max(40) }).parse(req.body);
+    const normalized = (input.handle.startsWith("@") ? input.handle : `@${input.handle}`).toLowerCase();
+    const existing = await getLatestXBinding(normalized);
+    if (existing) {
+      await prisma.auditLog.create({
+        data: {
+          actorType: "X_USER",
+          actorId: normalized,
+          action: "X_HANDLE_BINDING",
+          resourceType: "X_HANDLE",
+          resourceId: normalized,
+          metadata: JSON.parse(JSON.stringify({ ...existing, revoked: true })),
+        },
+      });
+    }
+    return reply.send({ ok: true, revoked: true, handle: normalized });
+  });
+
+  // 6. Execute Autonomous Tweet Command using Linked Buying Key
+  app.post("/api/v1/x/execute-tweet", async (req, reply) => {
+    const input = z
+      .object({
+        senderHandle: z.string().trim().min(2).max(40),
+        commandText: z.string().trim().min(5).max(280),
+      })
+      .parse(req.body);
+
+    const res = await executeAutonomousXCommand({
+      predictProvider,
+      senderHandle: input.senderHandle,
+      commandText: input.commandText,
+    });
+    if (!res.executed) {
+      return reply.status(400).send({
+        error: { code: "AUTONOMOUS_EXECUTION_BLOCKED", message: res.reason ?? "Execution failed" },
+      });
+    }
+    return reply.send(res);
   });
 }

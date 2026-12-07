@@ -26,9 +26,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ORACLE — See the Market Differently",
+  title: "ORACLE — Tap it. Play it. Hand it to an agent. Or just tweet at it.",
   description:
-    "Prediction markets, perpetuals, AI market intelligence, bounded trading agents, and unified portfolio — connected in one Solana-native ecosystem.",
+    "A Solana prediction market and live Phoenix perps ecosystem you can swipe, play in fullscreen arcade rounds, hand to a funded AI agent, or trigger straight from X (@oracle_fun).",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
