@@ -83,7 +83,7 @@ export default function ActivityPage() {
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="text-3xl font-semibold tracking-[-0.03em] text-[#0A0B0A]">
-              Activity &amp; Transaction Hashes
+              Activity
             </h1>
             <StatusBadge status="INDEXED" label="ON-CHAIN RECEIPT LEDGER" />
           </div>
