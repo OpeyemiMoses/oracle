@@ -59,6 +59,33 @@ export default function MarketDetailPage() {
   const [tradeMessage, setTradeMessage] = useState<string | null>(null);
   const [faucetMsg, setFaucetMsg] = useState<string | null>(null);
   const [senseiOpen, setSenseiOpen] = useState(false);
+  const [userBalances, setUserBalances] = useState<{
+    usdc: number;
+    yesShares: number;
+    noShares: number;
+  }>({ usdc: 0, yesShares: 0, noShares: 0 });
+
+  const loadBalances = useCallback(async () => {
+    if (!activePublicKey || !market?.address) {
+      setUserBalances({ usdc: 0, yesShares: 0, noShares: 0 });
+      return;
+    }
+    try {
+      const p = await oracleApi.getPortfolioSummary(activePublicKey);
+      const pos = p.predictions.positions.find((x) => x.marketAddress === market.address);
+      setUserBalances({
+        usdc: Number(p.balances.collateralMicro) / 1_000_000,
+        yesShares: pos ? Number(pos.yesBalanceMicro) / 1_000_000 : 0,
+        noShares: pos ? Number(pos.noBalanceMicro) / 1_000_000 : 0,
+      });
+    } catch {
+      // Keep previous balances on transient RPC error
+    }
+  }, [activePublicKey, market?.address]);
+
+  useEffect(() => {
+    void loadBalances();
+  }, [loadBalances]);
 
   const loadMarket = useCallback(async () => {
     if (!marketId) return;
@@ -379,13 +406,47 @@ export default function MarketDetailPage() {
 
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-[11.5px] text-[#F5F4EE]/60 mb-1">
-                          Amount ({activeDirMeta.inputSymbol})
-                        </label>
+                        <div className="flex items-center justify-between gap-2 mb-1">
+                          <label className="text-[11.5px] text-[#F5F4EE]/60">
+                            Amount ({activeDirMeta.inputSymbol})
+                          </label>
+                          {isConnected && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const avail =
+                                  direction === "yesToUsdc"
+                                    ? userBalances.yesShares
+                                    : direction === "noToUsdc"
+                                      ? userBalances.noShares
+                                      : userBalances.usdc;
+                                if (avail > 0) {
+                                  // Floor to 6 decimals so we never exceed on-chain micro balance
+                                  const floored = Math.floor(avail * 1_000_000) / 1_000_000;
+                                  setAmountHuman(String(floored));
+                                }
+                              }}
+                              className="inline-flex items-center gap-1 text-[10.5px] font-mono text-[#A3E635] hover:underline"
+                            >
+                              <span>
+                                Bal:{" "}
+                                {(direction === "yesToUsdc"
+                                  ? userBalances.yesShares
+                                  : direction === "noToUsdc"
+                                    ? userBalances.noShares
+                                    : userBalances.usdc
+                                ).toFixed(direction === "yesToUsdc" || direction === "noToUsdc" ? 4 : 2)}
+                              </span>
+                              <span className="px-1.5 py-0.5 rounded bg-[#A3E635]/15 text-[#A3E635] font-bold">
+                                MAX
+                              </span>
+                            </button>
+                          )}
+                        </div>
                         <input
                           type="number"
-                          min="0.1"
-                          step="0.5"
+                          min="0.0001"
+                          step="any"
                           value={amountHuman}
                           onChange={(e) => setAmountHuman(e.target.value)}
                           className="w-full px-3 py-2 text-sm font-mono rounded-xl border border-[#F5F4EE]/15 bg-[#181B18] text-[#F5F4EE]"
