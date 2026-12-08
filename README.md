@@ -239,7 +239,33 @@ flowchart LR
 
 ---
 
-## Product Walkthrough
+## Screenshots and Product Walkthrough
+
+### Landing Page (`https://oracle.devhub.forum`)
+![ORACLE Landing Page](docs/screenshots/01-landing.png)
+*Consumer-first landing experience introducing ORACLE on Solana Mainnet.*
+
+### Live Solana Mainnet Prediction Markets (`/markets`)
+![ORACLE Prediction Markets](docs/screenshots/02-markets.png)
+*Live Solana Mainnet PREDICT pm-AMM markets with real USDC liquidity pools, vector asset icons, and instant YES/NO odds.*
+
+### Binary Trade Ticket & Phoenix Perps Hedge Bridge (`/markets/[marketId]`)
+![ORACLE Market Detail and Perps Hedge Bridge](docs/screenshots/03-market-detail.png)
+*Live PREDICT pm-AMM trade ticket (`Buy`/`Sell`/`MAX`) paired side-by-side with the Phoenix Perps Hedge Calculator.*
+
+### Phoenix Perpetuals Mainnet Terminal (`/app/perps/SOL`)
+![ORACLE Phoenix Perpetuals Terminal](docs/screenshots/04-perps-sol.png)
+*Real-time Phoenix L2 cumulative depth chart, live bid/ask orderbook ladder, and non-custodial Mainnet order and USDC margin execution.*
+
+### Autonomous X.com Trading (`/app/trade-from-x`)
+![ORACLE Trade from X](docs/screenshots/05-trade-from-x.png)
+*Wallet-scoped `@oracle_fun` X handle binding, capped Buying Key management, and instant owner-wallet withdrawal.*
+
+### Bounded AI Agent Builder (`/app/agents`)
+![ORACLE AI Agent Builder](docs/screenshots/06-agents.png)
+*4-stage AI agent studio with live Groq model test reads, deterministic risk caps, and instant revoke/delete controls.*
+
+### Route Directory
 
 Key production routes live at `https://oracle.devhub.forum`:
 
