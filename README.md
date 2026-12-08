@@ -82,7 +82,7 @@ Solana and PREDICT already built the hard on-chain infrastructure: the markets, 
 
 ### Technology and Ecosystem Integration
 
-- **PREDICT pm-AMM (`@pm-amm/sdk` v0.2.0):** Live Solana Mainnet binary prediction markets, exact time-decaying liquidity (`L_eff`) quote math, 200 bps swap fee model, LP management, market creation, and Bet Vault v2 duels.
+- **PREDICT pm-AMM (`@pm-amm/sdk` v0.2.0):** Live Solana Mainnet binary prediction markets, exact time-decaying liquidity (`L_eff`) quote math, 200 bps swap fee model (50% DAO / 50% creator), LP management, market creation, and Bet Vault v2 duels. Unlike orderbooks that launch empty on brand-new social or tweet-created markets (or constant-product AMMs and LMSR curves that expose LPs to severe inventory loss near expiry), PREDICT's time-decaying `L_eff` curve guarantees live execution from trade #1 while automatically tapering LP exposure as resolution approaches.
 - **Phoenix Perpetuals (`@ellipsis-labs/rise` + `perp-api.phoenix.trade`):** Live Solana Mainnet perpetual CLOB orderbooks, L2 cumulative depth, USDC margin deposits/withdrawals, and Market/Limit order instruction building.
 - **Solana Web3 & SPL Token (`@solana/web3.js`, `@solana/spl-token`, Wallet Standard):** Non-custodial transaction signing, 1.4M compute unit budgets for complex pm-AMM instructions, and authoritative on-chain signature reconciliation.
 - **X API v2 + Railway Worker:** Automated 2-minute mention polling, OAuth 2.0 auto-refresh persisted in Postgres, and automatic tweet replies with Solscan links and dynamic Next.js Edge OG images (`/api/og`).
