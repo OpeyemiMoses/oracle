@@ -2,7 +2,7 @@
 
 **The Consumer Prediction and Perpetuals Layer on Solana**
 
-Solana and PREDICT already built the hard on-chain infrastructure: the markets, the pm-AMM pricing curve, the rules, and the settlement. However, almost every interface on top of them was built for pro traders, not everyday users. **ORACLE** brings live Solana Mainnet prediction markets, perpetual hedging, private friend-group markets, interactive arcade games, and one-tweet trading (`@oracle_fun`) to everyday users like Alex, who have conviction about crypto and global events and want to act seamlessly from a dashboard or straight from X.com.
+Solana and PREDICT already built the hard on-chain infrastructure: the markets, the pm-AMM pricing curve, the rules, and the settlement. However, almost every interface on top of them was built for pro traders, not everyday users. **ORACLE** brings live Solana Mainnet prediction markets, perpetual hedging, private friend-group markets, interactive arcade games, and one-tweet trading (`@oracle_fun`) to everyday users who have conviction about crypto and global events and want to act seamlessly from a dashboard or straight from X.com.
 
 | Attribute | Details |
 | :--- | :--- |
@@ -22,8 +22,8 @@ Solana and PREDICT already built the hard on-chain infrastructure: the markets, 
 ### Project Summary
 
 - **What ORACLE does:** Turns Solana Mainnet prediction markets (**PREDICT pm-AMM**) and perpetual futures (**Phoenix Perpetuals** via `@ellipsis-labs/rise`) into an accessible consumer product. Users can trade in two clicks on the dashboard, swipe through markets in Market Reels and Arcade Games, create Public or Private (link-only) markets for their community, hedge with live Phoenix Perps, or simply tag `@oracle_fun` on X.com from their phone.
-- **The problem it solves:** Prediction markets are live globally, and Solana + PREDICT solved the hard settlement and AMM math, yet existing frontends remain intimidating pro-trader terminals. Everyday users with clear opinions (like Alex, who wants to back a call on BTC or SOL without navigating complex orderbooks or staying glued to a desktop dashboard) bounce before placing their first trade.
-- **Core innovation:** A consumer-grade interface layered over **PREDICT pm-AMM** and **Phoenix Perpetuals**, powered by **wallet-scoped, AES-256-GCM encrypted, per-trade and daily-capped Buying Keys**. Whether Alex clicks YES on the dashboard, tweets `@oracle_fun buy 1 yes on SOL above $60 Dec 15` on the go, or launches a public market straight from X (or a private link-only market from the dashboard), ORACLE settles real Solana Mainnet USDC transactions and replies with clickable Solscan receipts and 1200x630 OpenGraph preview cards.
+- **The problem it solves:** Prediction markets are live globally, and Solana + PREDICT solved the hard settlement and AMM math, yet existing frontends remain intimidating pro-trader terminals. Everyday users with clear opinions who want to back a call on BTC or SOL without navigating complex orderbooks or staying glued to a desktop dashboard bounce before placing their first trade.
+- **Core innovation:** A consumer-grade interface layered over **PREDICT pm-AMM** and **Phoenix Perpetuals**, powered by **wallet-scoped, AES-256-GCM encrypted, per-trade and daily-capped Buying Keys**. Whether a user clicks YES on the dashboard, tweets `@oracle_fun buy 1 yes on SOL above $60 Dec 15` on the go, or launches a public market straight from X (or a private link-only market from the dashboard), ORACLE settles real Solana Mainnet USDC transactions and replies with clickable Solscan receipts and 1200x630 OpenGraph preview cards.
 - **Why it matters:** Bridges institutional-grade Solana DeFi primitives (PREDICT pm-AMM + Phoenix CLOB) to mainstream, mobile-first social users without compromising non-custodial security.
 
 ### Live Demo
@@ -124,8 +124,8 @@ Social and tweet-launched prediction markets start with **zero external market m
 
 Prediction markets are already live globally, and Solana + PREDICT have already built the hardest infrastructure: on-chain binary markets, time-decaying AMM liquidity, settlement rules, and rewards. Yet the user experience remains built for professional traders, not everyday people:
 
-1. **Built for Pro Traders, Not Everyday Users:** Someone like Alex has strong views on crypto and world events and wants to put small amounts of USDC to work, but existing terminals overwhelm him with fragmented dashboards, orderbook jargon, and multi-step workflows.
-2. **Disconnected From Where Conviction Happens:** Breaking news and market debates happen on X.com and mobile feeds. If Alex is away from his desktop dashboard when a catalyst hits, he misses the move.
+1. **Built for Pro Traders, Not Everyday Users:** Everyday users have strong views on crypto and world events and want to put small amounts of USDC to work, but existing terminals overwhelm them with fragmented dashboards, orderbook jargon, and multi-step workflows.
+2. **Disconnected From Where Conviction Happens:** Breaking news and market debates happen on X.com and mobile feeds. When users are away from their desktop dashboard as a catalyst hits, they miss the move.
 3. **No Easy Way to Create Markets With Friends:** Creating a prediction market for a group chat or community (private, link-only) or launching a public market straight from a social thread requires tooling that everyday users do not have.
 4. **Unsafe Autonomy & Opaque Venues:** Giving bots full access to a primary wallet is dangerous, and many DeFi frontends obscure real risk behind fabricated APYs or unverified leaderboards.
 
@@ -135,8 +135,8 @@ Prediction markets are already live globally, and Solana + PREDICT have already 
 
 ORACLE is the consumer layer built on top of Solana, PREDICT pm-AMM, and Phoenix Perpetuals to make predicting effortless for everyday users while keeping full non-custodial depth for power traders:
 
-- **Two-Click Dashboard Trading:** Alex opens `https://oracle.devhub.forum`, connects his Solana wallet, picks a market (for example, `SOL above $60 at 20:00 UTC on 15 Dec 2026?`), clicks YES or NO, signs once, and his Mainnet position is live.
-- **Trade or Launch Markets From X.com (`@oracle_fun`):** Away from his laptop, Alex tweets `@oracle_fun buy 1 yes on SOL above $60 Dec 15` (or `@oracle_fun create market ...`). His scoped, capped Buying Key executes on Solana Mainnet and `@oracle_fun` replies right under his tweet with a clickable Solscan link and a live `oracle.devhub.forum` receipt card.
+- **Two-Click Dashboard Trading:** Users open `https://oracle.devhub.forum`, connect a Solana wallet, pick a market (for example, `SOL above $60 at 20:00 UTC on 15 Dec 2026?`), click YES or NO, sign once, and their Mainnet position is live.
+- **Trade or Launch Markets From X.com (`@oracle_fun`):** Away from a laptop, users tweet `@oracle_fun buy 1 yes on SOL above $60 Dec 15` (or `@oracle_fun create market ...`). Their scoped, capped Buying Key executes on Solana Mainnet and `@oracle_fun` replies right under the tweet with a clickable Solscan link and a live `oracle.devhub.forum` receipt card.
 - **Public vs. Private (Link-Only) Markets:** Public markets can be created from either X.com or the dashboard and appear across all feeds. Private markets are created exclusively from the dashboard, stay hidden from public feeds and search, and are shared strictly by invite link with chosen participants.
 - **Hedge, Play, and Automate in One Place:** Power users get a live **Phoenix Perps Hedge Bridge** and Mainnet CLOB execution (`/app/perps`), while casual users enjoy 60fps Arcade games, Swipe Trade (`/app/games`), and bounded AI Agents (`/app/agents`).
 
