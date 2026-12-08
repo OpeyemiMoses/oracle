@@ -46,6 +46,8 @@ const EXPLORE_NAV = [
   { href: "/app/games", label: "Games & Arena", desc: "Candle Hop, Line Rider, Swipe & Duels" },
   { href: "/app/earn", label: "Earn & Liquidity", desc: "PREDICT pm-AMM pools" },
   { href: "/app/activity", label: "Activity", desc: "Your transactions & Solscan hashes" },
+  { href: "/guide", label: "How to Use ORACLE", desc: "Rules, market safety & getting your money back" },
+  { href: "/privacy", label: "Privacy & Policy", desc: "Custody, anonymous trading & data policy" },
   { href: "/docs", label: "Docs", desc: "Architecture, contracts & API reference" },
 ];
 

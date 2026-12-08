@@ -70,10 +70,12 @@ export function OracleFooter() {
               Docs &amp; Legal
             </div>
             <ul className="space-y-2.5 text-[14px] text-[#0A0B0A]">
+              <li><Link href="/guide" className="hover:text-[#5C615B]">How to Use ORACLE</Link></li>
               <li><Link href="/docs" className="hover:text-[#5C615B]">Documentation</Link></li>
-              <li><Link href="/status" className="hover:text-[#5C615B]">Service Status</Link></li>
+              <li><Link href="/privacy" className="hover:text-[#5C615B]">Privacy &amp; Policy</Link></li>
               <li><Link href="/risk-disclosures" className="hover:text-[#5C615B]">Risk Disclosures</Link></li>
               <li><Link href="/terms" className="hover:text-[#5C615B]">Terms</Link></li>
+              <li><Link href="/status" className="hover:text-[#5C615B]">Service Status</Link></li>
             </ul>
           </div>
         </div>
@@ -81,7 +83,7 @@ export function OracleFooter() {
         <div className="py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-[12.5px] text-[#5C615B]">
           <span>© {new Date().getFullYear()} ORACLE. See the market differently.</span>
           <span className="font-mono text-[12px]">
-            PREDICT pm-AMM (Solana Mainnet) · Phoenix Perps (Mainnet Read-Only)
+            PREDICT pm-AMM (Solana Mainnet) · Phoenix Perps (Solana Mainnet)
           </span>
         </div>
       </div>

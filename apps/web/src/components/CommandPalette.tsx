@@ -8,7 +8,7 @@ const COMMAND_ROUTES = [
   { href: "/", label: "Landing Page", group: "Public" },
   { href: "/markets", label: "Prediction Markets Discovery", group: "Trading" },
   { href: "/app/markets/create", label: "Create Prediction Market", group: "Trading" },
-  { href: "/app/perps", label: "Perpetuals (Phoenix Read-Only)", group: "Trading" },
+  { href: "/app/perps", label: "Phoenix Perpetuals (Solana Mainnet)", group: "Trading" },
   { href: "/app/intelligence", label: "Oracle Intelligence Research Desk", group: "AI" },
   { href: "/app/agents", label: "AI Trading Agents", group: "AI" },
   { href: "/app/earn", label: "Earn & Liquidity Pools", group: "DeFi" },
@@ -18,6 +18,8 @@ const COMMAND_ROUTES = [
   { href: "/app/activity", label: "Activity & Audit Log", group: "Account" },
   { href: "/app/notifications", label: "Notifications", group: "Account" },
   { href: "/app/settings/profile", label: "Settings", group: "Account" },
+  { href: "/guide", label: "How to Use ORACLE (Rules & Fund Recovery)", group: "Docs" },
+  { href: "/privacy", label: "Privacy & Policy", group: "Docs" },
   { href: "/docs", label: "Documentation & Risk Disclosures", group: "Docs" },
 ];
 

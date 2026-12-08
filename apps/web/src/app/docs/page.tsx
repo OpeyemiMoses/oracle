@@ -72,6 +72,18 @@ export default function DocsPage() {
         </nav>
 
         <div className="pt-3 border-t border-[#0A0B0A]/10 space-y-2 text-xs font-mono">
+          <div>
+            <Link href="/guide" className="oracle-btn-secondary text-xs text-[#146C43]">
+              <span>How to Use ORACLE</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+          <div>
+            <Link href="/privacy" className="oracle-btn-secondary text-xs">
+              <span>Privacy &amp; Policy</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
           <a href="/llms.txt" className="oracle-btn-secondary text-xs text-[#0B7A70]">
             <span>llms.txt (AI / Judge Index)</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
@@ -207,15 +219,16 @@ export default function DocsPage() {
             05 / Perpetuals
           </div>
           <h2 className="text-2xl font-semibold tracking-[-0.03em] text-[#0A0B0A]">
-            Phoenix on Solana (Mainnet Read-Only)
+            Phoenix Perpetuals (Solana Mainnet)
           </h2>
           <p className="text-[14.5px] leading-relaxed text-[#5C615B]">
             ORACLE reads live perpetual markets and L2 orderbook bids/asks directly from{" "}
-            <code className="font-mono text-[#0A0B0A]">https://perp-api.phoenix.trade</code>.
-            Because Phoenix mainnet trading currently requires gated referral/builder onboarding,
-            order submission is honestly disabled while live mid-prices, spreads, and cumulative
-            depth charts power both <Link href="/app/perps" className="underline text-[#0A0B0A]">Perps</Link>{" "}
-            and the Perps x Prediction Hedge calculator.
+            <code className="font-mono text-[#0A0B0A]">https://perp-api.phoenix.trade</code> and builds
+            non-custodial Mainnet orders and USDC margin deposits via{" "}
+            <code className="font-mono text-[#0A0B0A]">@ellipsis-labs/rise</code>. Live mid-prices,
+            spreads, cumulative depth charts, and the Perps Hedge Calculator work immediately for
+            everyone; submitting live Phoenix Mainnet orders requires an onboarded Phoenix Trader
+            Account via <code className="font-mono text-[#0A0B0A]">phoenix.trade</code>.
           </p>
         </section>
 
