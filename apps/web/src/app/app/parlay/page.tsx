@@ -24,7 +24,7 @@ interface LegResult {
 }
 
 export default function ParlayPage() {
-  const { activePublicKey, isConnected, burnerEnabled, enableDevnetBurner, signAndSendPreparedTx } =
+  const { activePublicKey, isConnected, signAndSendPreparedTx } =
     useOracleWallet();
 
   const [markets, setMarkets] = useState<PredictionMarketDTO[]>([]);

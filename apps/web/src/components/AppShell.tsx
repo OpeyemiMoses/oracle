@@ -69,10 +69,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const {
     network,
     activePublicKey,
-    isBurner,
-    burnerEnabled,
-    enableDevnetBurner,
-    disableDevnetBurner,
     pendingTx,
     setPendingTx,
   } = useOracleWallet();
@@ -81,7 +77,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [exploreOpen, setExploreOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
-  const [burnerLoading, setBurnerLoading] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 36);
@@ -105,15 +100,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     setExploreOpen(false);
     setMobileOpen(false);
   }, [pathname]);
-
-  const handleEnableBurner = async () => {
-    setBurnerLoading(true);
-    try {
-      await enableDevnetBurner();
-    } finally {
-      setBurnerLoading(false);
-    }
-  };
 
   return (
     <div className={`min-h-screen flex flex-col bg-[#F5F4EE] text-[#0A0B0A] ${isLanding ? "" : "pb-16 md:pb-0"}`}>

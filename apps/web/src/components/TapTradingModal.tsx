@@ -12,7 +12,7 @@ interface TapTradingModalProps {
 }
 
 export function TapTradingModal({ open, onClose }: TapTradingModalProps) {
-  const { activePublicKey, tapSession, armTapSession, revokeTapSession, isBurner } =
+  const { activePublicKey, tapSession, armTapSession, revokeTapSession } =
     useOracleWallet();
   const { toast } = useToast();
   const [perTap, setPerTap] = useState(String(tapSession?.perTapCapUsdc ?? 5));

@@ -36,9 +36,6 @@ export default function MarketDetailPage() {
   const {
     activePublicKey,
     isConnected,
-    isBurner,
-    burnerEnabled,
-    enableDevnetBurner,
     signAndSendPreparedTx,
     setPendingTx,
   } = useOracleWallet();
@@ -515,7 +512,7 @@ export default function MarketDetailPage() {
                         <div className="font-mono text-[#F5F4EE]/75 space-y-1">
                           <div>Spend: {prepared.summary.inputAmountHuman} {prepared.summary.inputSymbol}</div>
                           <div>Est. Receive: {prepared.summary.expectedOutputHuman} {prepared.summary.outputSymbol}</div>
-                          <div>Signer: {isBurner ? "Mainnet Burner" : "Connected Wallet"}</div>
+                          <div>Signer: Connected Wallet</div>
                         </div>
                         <div className="flex gap-2">
                           <button

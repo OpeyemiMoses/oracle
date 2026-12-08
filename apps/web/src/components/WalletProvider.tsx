@@ -2,7 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { Buffer } from "buffer";
-import { Connection, Keypair, Transaction } from "@solana/web3.js";
+import { Connection, Transaction } from "@solana/web3.js";
 import {
   ConnectionProvider,
   WalletProvider as SolanaWalletProvider,
@@ -11,18 +11,15 @@ import {
 } from "@solana/wallet-adapter-react";
 import { WalletModalProvider } from "@solana/wallet-adapter-react-ui";
 import bs58 from "bs58";
-import nacl from "tweetnacl";
 import { oracleApi } from "@/lib/api";
 
 if (typeof window !== "undefined" && !(window as unknown as { Buffer?: typeof Buffer }).Buffer) {
   (window as unknown as { Buffer: typeof Buffer }).Buffer = Buffer;
 }
 
-const BURNER_STORAGE_KEY = "oracle_burner_secret_v1";
 const TAP_SESSION_KEY = "oracle_tap_session_v1";
 const NETWORK = process.env.NEXT_PUBLIC_SOLANA_NETWORK ?? "mainnet-beta";
 const RPC_URL = process.env.NEXT_PUBLIC_SOLANA_RPC_URL ?? "https://api.mainnet-beta.solana.com";
-const BURNER_ENABLED = false;
 
 export interface PendingTxState {
   signature?: string;
@@ -44,8 +41,6 @@ interface OracleWalletContextValue {
   network: string;
   activePublicKey: string | null;
   isConnected: boolean;
-  isBurner: boolean;
-  burnerEnabled: boolean;
   isAuthenticated: boolean;
   pendingTx: PendingTxState | null;
   setPendingTx: (tx: PendingTxState | null) => void;
@@ -53,8 +48,6 @@ interface OracleWalletContextValue {
   armTapSession: (caps: { perTapCapUsdc: number; dailyCapUsdc: number; expiresInHours: number }) => Promise<void>;
   revokeTapSession: () => void;
   recordTapSpend: (amountUsdc: number) => void;
-  enableDevnetBurner: () => Promise<void>;
-  disableDevnetBurner: () => void;
   signAndSendPreparedTx: (transactionBase64: string) => Promise<string>;
   authenticateWalletSession: () => Promise<void>;
   connection: Connection;
@@ -65,7 +58,6 @@ const OracleWalletContext = createContext<OracleWalletContextValue | null>(null)
 function OracleWalletInner({ children }: { children: React.ReactNode }) {
   const { connection } = useConnection();
   const standardWallet = useWallet();
-  const [burnerKeypair, setBurnerKeypair] = useState<Keypair | null>(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [pendingTx, setPendingTx] = useState<PendingTxState | null>(null);
   const [tapSession, setTapSession] = useState<TapSessionState | null>(null);
@@ -89,28 +81,7 @@ function OracleWalletInner({ children }: { children: React.ReactNode }) {
   }, []);
 
   const standardPubkey = standardWallet.publicKey?.toBase58() ?? null;
-  const burnerPubkey = burnerKeypair?.publicKey.toBase58() ?? null;
-  const activePublicKey = standardPubkey ?? burnerPubkey;
-  const isBurner = !standardPubkey && Boolean(burnerPubkey);
-
-  const enableDevnetBurner = useCallback(async () => {
-    if (!BURNER_ENABLED) {
-      throw new Error("Burner wallets are disabled on Solana Mainnet.");
-    }
-    const kp = Keypair.generate();
-    window.localStorage.setItem(BURNER_STORAGE_KEY, bs58.encode(kp.secretKey));
-    setBurnerKeypair(kp);
-  }, []);
-
-  const disableDevnetBurner = useCallback(() => {
-    if (typeof window !== "undefined") {
-      window.localStorage.removeItem(BURNER_STORAGE_KEY);
-      window.localStorage.removeItem(TAP_SESSION_KEY);
-    }
-    setBurnerKeypair(null);
-    setTapSession(null);
-    setIsAuthenticated(false);
-  }, []);
+  const activePublicKey = standardPubkey;
 
   const armTapSession = useCallback(
     async (caps: { perTapCapUsdc: number; dailyCapUsdc: number; expiresInHours: number }) => {
@@ -183,18 +154,9 @@ function OracleWalletInner({ children }: { children: React.ReactNode }) {
         });
       }
 
-      if (burnerKeypair) {
-        tx.partialSign(burnerKeypair);
-        const raw = tx.serialize();
-        return await connection.sendRawTransaction(raw, {
-          skipPreflight: false,
-          preflightCommitment: "confirmed",
-        });
-      }
-
       throw new Error("No connected wallet available to sign transaction.");
     },
-    [burnerKeypair, connection, standardPubkey, standardWallet],
+    [connection, standardPubkey, standardWallet],
   );
 
   const authenticateWalletSession = useCallback(async () => {
@@ -202,31 +164,25 @@ function OracleWalletInner({ children }: { children: React.ReactNode }) {
     const { nonce, message } = await oracleApi.requestAuthNonce(activePublicKey);
     const msgBytes = new TextEncoder().encode(message);
 
-    let sigBytes: Uint8Array;
-    if (standardPubkey && standardWallet.signMessage) {
-      sigBytes = await standardWallet.signMessage(msgBytes);
-    } else if (burnerKeypair) {
-      sigBytes = nacl.sign.detached(msgBytes, burnerKeypair.secretKey);
-    } else {
+    if (!standardPubkey || !standardWallet.signMessage) {
       throw new Error("Connected wallet does not support message signing.");
     }
+    const sigBytes = await standardWallet.signMessage(msgBytes);
 
     await oracleApi.verifyAuthSignature({
       publicKey: activePublicKey,
       nonce,
       signature: bs58.encode(sigBytes),
-      label: isBurner ? "Mainnet Burner Wallet" : standardWallet.wallet?.adapter.name,
+      label: standardWallet.wallet?.adapter.name,
     });
     setIsAuthenticated(true);
-  }, [activePublicKey, burnerKeypair, isBurner, standardPubkey, standardWallet]);
+  }, [activePublicKey, standardPubkey, standardWallet]);
 
   const value = useMemo<OracleWalletContextValue>(
     () => ({
       network: NETWORK,
       activePublicKey,
       isConnected: Boolean(activePublicKey),
-      isBurner,
-      burnerEnabled: BURNER_ENABLED,
       isAuthenticated,
       pendingTx,
       setPendingTx,
@@ -234,8 +190,6 @@ function OracleWalletInner({ children }: { children: React.ReactNode }) {
       armTapSession,
       revokeTapSession,
       recordTapSpend,
-      enableDevnetBurner,
-      disableDevnetBurner,
       signAndSendPreparedTx,
       authenticateWalletSession,
       connection,
@@ -245,10 +199,7 @@ function OracleWalletInner({ children }: { children: React.ReactNode }) {
       armTapSession,
       authenticateWalletSession,
       connection,
-      disableDevnetBurner,
-      enableDevnetBurner,
       isAuthenticated,
-      isBurner,
       pendingTx,
       recordTapSpend,
       revokeTapSession,

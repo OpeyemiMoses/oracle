@@ -121,7 +121,6 @@ export class PredictPmAmmProvider {
     network?: SolanaNetwork;
     programId?: string;
     collateralMint?: string;
-    faucetUrl?: string;
   }) {
     this.network = opts?.network ?? getSolanaNetwork();
     this.connection = opts?.connection ?? createSolanaConnection();
@@ -641,7 +640,7 @@ export class PredictPmAmmProvider {
   }
 
   /**
-   * Prepares an unsigned transaction to deposit liquidity into a PREDICT pm-AMM binary market (Devnet only).
+   * Prepares an unsigned transaction to deposit liquidity into a PREDICT pm-AMM binary market.
    */
   async prepareDepositLiquidityTransaction(input: {
     marketAddress: string;
@@ -717,7 +716,7 @@ export class PredictPmAmmProvider {
   }
 
   /**
-   * Prepares an unsigned transaction to create a new binary PREDICT pm-AMM market on Devnet.
+   * Prepares an unsigned transaction to create a new binary PREDICT pm-AMM market on Solana Mainnet.
    */
   async listUserLpPositions(
     walletPublicKey: string,
@@ -1125,7 +1124,7 @@ export class PredictPmAmmProvider {
   }
 
   /**
-   * Prepares an unsigned transaction to create a PREDICT Bet Vault v2 on-chain duel (Devnet only).
+   * Prepares an unsigned transaction to create a PREDICT Bet Vault v2 on-chain duel.
    */
   async prepareCreateBetVaultTransaction(input: {
     walletPublicKey: string;

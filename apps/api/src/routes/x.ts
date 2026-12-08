@@ -991,7 +991,7 @@ export function registerXRoutes(
     });
   });
 
-  // 5. Link X Handle -> Capped Devnet Buying Key (REQUIRES connected Solana wallet)
+  // 5. Link X Handle -> Capped Mainnet Buying Key (REQUIRES connected Solana wallet)
   app.post("/api/v1/x/link-handle", async (req, reply) => {
     const input = z
       .object({

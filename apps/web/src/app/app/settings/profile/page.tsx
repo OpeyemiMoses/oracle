@@ -5,7 +5,7 @@ import { Panel, StatusBadge } from "@oracle/ui";
 import { useOracleWallet } from "@/components/WalletProvider";
 
 export default function SettingsProfilePage() {
-  const { activePublicKey, network, isBurner, isAuthenticated, authenticateWalletSession } =
+  const { activePublicKey, network, isAuthenticated, authenticateWalletSession } =
     useOracleWallet();
   const [visibility, setVisibility] = useState("PRIVATE");
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
@@ -31,7 +31,7 @@ export default function SettingsProfilePage() {
               {activePublicKey ?? "Not connected"}
             </span>
           </div>
-          <div>Type: {isBurner ? "Mainnet Burner (localStorage)" : "Solana Wallet Standard"}</div>
+          <div>Type: Solana Wallet Standard</div>
           <div>Session Verified: {isAuthenticated ? "Yes (ed25519)" : "Not yet signed"}</div>
         </div>
         {activePublicKey && !isAuthenticated && (
