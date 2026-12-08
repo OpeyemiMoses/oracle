@@ -19,7 +19,10 @@ if (typeof window !== "undefined" && !(window as unknown as { Buffer?: typeof Bu
 
 const TAP_SESSION_KEY = "oracle_tap_session_v1";
 const NETWORK = process.env.NEXT_PUBLIC_SOLANA_NETWORK ?? "mainnet-beta";
-const RPC_URL = process.env.NEXT_PUBLIC_SOLANA_RPC_URL ?? "https://api.mainnet-beta.solana.com";
+const RPC_URL =
+  typeof window !== "undefined"
+    ? `${window.location.origin}/api/rpc`
+    : "https://oracle.devhub.forum/api/rpc";
 
 export interface PendingTxState {
   signature?: string;
