@@ -8,18 +8,21 @@ Solana and PREDICT already built the hard on-chain infrastructure: the markets, 
 | :--- | :--- |
 | **Category** | DeFi / Prediction Markets / Perpetuals / AI Agents (Solana Perps & Prediction Markets Hackathon: Main Track + PREDICT Spark Bounty) |
 | **Status** | Production (Live on Solana Mainnet-Beta with native SPL USDC) |
-| **Demo Video** | [Watch 3-Minute Demo on YouTube](https://youtu.be/7s9eXBNrQEw) |
+| **Pitch & Story Demo** | [Watch 3-Minute Pitch Demo on YouTube](https://youtu.be/7s9eXBNrQEw) |
+| **Technical Walkthrough** | [Watch 3-Minute Technical Demo on YouTube](https://youtu.be/AVqQ65DnD7c) |
 | **Live Web App** | https://oracle.devhub.forum |
+| **User Guide & Safety Rules** | https://oracle.devhub.forum/guide |
 | **Documentation Hub** | https://oracle.devhub.forum/docs |
 | **AI & Judge Index** | https://oracle.devhub.forum/llms.txt |
 | **Autonomous X Bot** | [@oracle_fun](https://x.com/oracle_fun) |
 | **Repository** | https://github.com/OpeyemiMoses/oracle |
 
-### Demo Video Preview
+### Video Previews (Pitch + Technical Walkthrough)
 
-[![Watch the ORACLE Demo Video on YouTube](https://img.youtube.com/vi/7s9eXBNrQEw/maxresdefault.jpg)](https://youtu.be/7s9eXBNrQEw)
-
-*Click the preview above to watch the 3-minute ORACLE demo on YouTube ([https://youtu.be/7s9eXBNrQEw](https://youtu.be/7s9eXBNrQEw)).*
+| Pitch & Product Story Demo (3 min) | Technical Architecture & On-Chain Walkthrough (3 min) |
+| :---: | :---: |
+| [![Watch ORACLE Pitch Demo on YouTube](https://img.youtube.com/vi/7s9eXBNrQEw/maxresdefault.jpg)](https://youtu.be/7s9eXBNrQEw) | [![Watch ORACLE Technical Demo on YouTube](https://img.youtube.com/vi/AVqQ65DnD7c/maxresdefault.jpg)](https://youtu.be/AVqQ65DnD7c) |
+| [Watch Pitch Demo](https://youtu.be/7s9eXBNrQEw) | [Watch Technical Walkthrough](https://youtu.be/AVqQ65DnD7c) |
 
 ### Product Preview (Live on Solana Mainnet)
 
@@ -44,8 +47,10 @@ Solana and PREDICT already built the hard on-chain infrastructure: the markets, 
 
 ### Live Demo
 
-- **Demo Video (YouTube):** https://youtu.be/7s9eXBNrQEw
+- **Pitch & Story Demo (YouTube):** https://youtu.be/7s9eXBNrQEw
+- **Technical Walkthrough (YouTube):** https://youtu.be/AVqQ65DnD7c
 - **Production Application:** https://oracle.devhub.forum
+- **User Guide & Safety Rules:** https://oracle.devhub.forum/guide
 - **Documentation & API Reference:** https://oracle.devhub.forum/docs
 - **Machine-Readable Judge Index:** https://oracle.devhub.forum/llms.txt
 - **Access:** No account registration or API key is required to inspect live markets, orderbooks, hedge calculations, liquidity pools, arcade games, or AI agent test reads. Connect any Solana Mainnet wallet (Phantom, Solflare, Backpack) with SOL and SPL USDC to sign on-chain transactions.
