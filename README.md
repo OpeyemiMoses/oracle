@@ -8,11 +8,28 @@ Solana and PREDICT already built the hard on-chain infrastructure: the markets, 
 | :--- | :--- |
 | **Category** | DeFi / Prediction Markets / Perpetuals / AI Agents (Solana Perps & Prediction Markets Hackathon: Main Track + PREDICT Spark Bounty) |
 | **Status** | Production (Live on Solana Mainnet-Beta with native SPL USDC) |
+| **Demo Video** | [Watch 3-Minute Demo on YouTube](https://youtu.be/7s9eXBNrQEw) |
 | **Live Web App** | https://oracle.devhub.forum |
 | **Documentation Hub** | https://oracle.devhub.forum/docs |
 | **AI & Judge Index** | https://oracle.devhub.forum/llms.txt |
 | **Autonomous X Bot** | [@oracle_fun](https://x.com/oracle_fun) |
 | **Repository** | https://github.com/OpeyemiMoses/oracle |
+
+### Demo Video Preview
+
+[![Watch the ORACLE Demo Video on YouTube](https://img.youtube.com/vi/7s9eXBNrQEw/maxresdefault.jpg)](https://youtu.be/7s9eXBNrQEw)
+
+*Click the preview above to watch the 3-minute ORACLE demo on YouTube ([https://youtu.be/7s9eXBNrQEw](https://youtu.be/7s9eXBNrQEw)).*
+
+### Product Preview (Live on Solana Mainnet)
+
+| Live Landing Experience | Solana Mainnet Prediction Markets |
+| :---: | :---: |
+| ![ORACLE Landing](docs/screenshots/01-landing.png) | ![ORACLE Markets](docs/screenshots/02-markets.png) |
+| **Binary Trade + Phoenix Perps Hedge Bridge** | **Autonomous X.com Trading (`@oracle_fun`)** |
+| ![ORACLE Market Detail](docs/screenshots/03-market-detail.png) | ![ORACLE Trade from X](docs/screenshots/05-trade-from-x.png) |
+| **Earn & Liquidity Pools (`/app/earn`)** | **Games & Arena (`/app/games`)** |
+| ![ORACLE Earn Pools](docs/screenshots/07-earn.png) | ![ORACLE Games Arena](docs/screenshots/08-games.png) |
 
 ---
 
@@ -27,6 +44,7 @@ Solana and PREDICT already built the hard on-chain infrastructure: the markets, 
 
 ### Live Demo
 
+- **Demo Video (YouTube):** https://youtu.be/7s9eXBNrQEw
 - **Production Application:** https://oracle.devhub.forum
 - **Documentation & API Reference:** https://oracle.devhub.forum/docs
 - **Machine-Readable Judge Index:** https://oracle.devhub.forum/llms.txt
@@ -248,6 +266,14 @@ flowchart LR
 ### Bounded AI Agent Builder (`/app/agents`)
 ![ORACLE AI Agent Builder](docs/screenshots/06-agents.png)
 *4-stage AI agent studio with live model test reads, deterministic risk caps, and instant revoke/delete controls.*
+
+### Earn & Liquidity Pools (`/app/earn`)
+![ORACLE Earn and Liquidity Pools](docs/screenshots/07-earn.png)
+*Live Solana Mainnet PREDICT liquidity pools with real reserves, 2% swap fee shares, and one-click withdrawal.*
+
+### Games & Arena (`/app/games`)
+![ORACLE Games and Arena](docs/screenshots/08-games.png)
+*Five interactive games right inside ORACLE: Candle Hop, Line Rider, Swipe Trade, Lucky Draw, and On-Chain Duels.*
 
 ### Route Directory
 
