@@ -94,6 +94,8 @@ Social and tweet-launched prediction markets start with **zero external market m
 | **Solana Mainnet** | `PREDICT_REMOVE_LP` | `100%` on-chain LP share burn & withdrawal (`/app/earn`, Slot `478793687`) | [`3LLtqwLp...ZCM65ARf`](https://solscan.io/tx/3LLtqwLpc1uWXo6jKjnm59hJXeyrxXAgefBnVe8sQ89uVZZiP9LC8d5peWTWSEcvjkjsGyvMgybnqUH5ZCM65ARf) |
 | **Solana Mainnet** | `PREDICT_REDEEM_PAIR` | 1:1 `YES + NO -> USDC` pair redemption (`/app`, Slot `478793878`) | [`4BtwE7ek...ZWiCYQZa`](https://solscan.io/tx/4BtwE7ekkwrdKTJkisqvEfSVowYe1zCiihaFm63sV8NKowEHXST5m1S3yDJgqZdxH1iREYFXkgeGFxcZDWiCYQZa) |
 | **Solana Mainnet + X.com** | `LIVE X.COM BUY + AUTO-REPLY` | Live tweet by `@yemigraffix` (`1 USDC YES` on `SOL above $60 Dec 15`) picked up automatically by `oracle-worker` + [`@oracle_fun` reply](https://x.com/oracle_fun/status/2130102515685564745) | [`5hZv4jga...UzJnbZ1mH`](https://solscan.io/tx/5hZv4jgaWGD9PKnbt1kvwjz31Ydnkvd9tsXKD4iV7TpsxkDUTqL4GSt7JX1TG5EhCMYKa1ETPUavA67UzJnbZ1mH) |
+| **Solana Mainnet** | `PREDICT_SWAP` (`Sell YES`, X Key) | Owner-verified position exit via linked `@yemigraffix` Buying Key (`/app`) | [`4gNUKuyu...LybTUo59`](https://solscan.io/tx/4gNUKuyuQDaow5aLEacqNsxNhsGXsvnhix8oBhC68wVzJ2u1zGFkj3mWJhq9ww8SqffMDx3qHjLdsiJTLybTUo59) |
+| **Solana Mainnet** | `X_KEY_WITHDRAW` | Owner-verified Buying Key sweep (`1.46 USDC` returned to main Phantom wallet) | [`2925V22e...AFkFDY9z`](https://solscan.io/tx/2925V22eWbK7Au3WDZXgzYjpxbkmzGUnFtk3K9fMRZX48fkBnszjCcxkZox3Aqw5WcvCf7ZWqCH88h74AFkFDY9z) |
 
 #### Pre-Launch Solana Devnet Verification Archive
 
