@@ -1255,7 +1255,11 @@ export function registerPhase2Routes(
   app.get("/api/v1/activity", async (_req, reply) => {
     const net = getSolanaNetwork();
     const [auditLogs, transactions] = await Promise.all([
-      prisma.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 30 }),
+      prisma.auditLog.findMany({
+        where: { action: { notIn: ["X_OAUTH2_TOKEN_CACHE", "X_HANDLE_BINDING"] } },
+        orderBy: { createdAt: "desc" },
+        take: 30,
+      }),
       prisma.transaction.findMany({
         where: { network: net },
         orderBy: { createdAt: "desc" },
