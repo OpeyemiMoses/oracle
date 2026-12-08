@@ -90,6 +90,9 @@ Social and tweet-launched prediction markets start with **zero external market m
 | :--- | :--- | :--- | :--- |
 | **Solana Mainnet** | `PREDICT_SWAP` (Buy NO) | `SOL above $60 at 20:00 UTC on 15 Dec 2026?` (`1.00 USDC` -> `1.7473 NO`, Slot `478791647`) | [`4yDgZfPZ...kcJEuydx`](https://solscan.io/tx/4yDgZfPZpRD9ief7ANMRJ4RYU5ADyC9JqBSd9a5gFViU7p4KsT9XkuGBbpX7airC9SwWrq5jwARVXW5xkcJEuydx) |
 | **Solana Mainnet** | `PREDICT_SWAP` (Sell NO / Exit `MAX`) | `SOL above $60 at 20:00 UTC on 15 Dec 2026?` (`1.7473 NO` -> `USDC`, Slot `478792855`) | [`4YixLCog...VwmqQqSC`](https://solscan.io/tx/4YixLCog6CMkFeg8fj6iBZ5GM7xVomdwbJ3HuYrDncYVjKywsoi1Bk7erExmLuZLwBGf8MPTHh8VFHeuVwmqQqSC) |
+| **Solana Mainnet** | `PREDICT_ADD_LP` | `1.00 USDC` pm-AMM liquidity deposit (`/app/earn`, Slot `478793499`) | [`61NFdPBt...99m1AMQK`](https://solscan.io/tx/61NFdPBtcPnBSmxfo3raTSXnjqb1QykjkQ6VbKrCzWqEAuE6WKRpV2mKmVPqtio7gJ1ira9vBYoNdWqc99m1AMQK) |
+| **Solana Mainnet** | `PREDICT_REMOVE_LP` | `100%` on-chain LP share burn & withdrawal (`/app/earn`, Slot `478793687`) | [`3LLtqwLp...ZCM65ARf`](https://solscan.io/tx/3LLtqwLpc1uWXo6jKjnm59hJXeyrxXAgefBnVe8sQ89uVZZiP9LC8d5peWTWSEcvjkjsGyvMgybnqUH5ZCM65ARf) |
+| **Solana Mainnet** | `PREDICT_REDEEM_PAIR` | 1:1 `YES + NO -> USDC` pair redemption (`/app`, Slot `478793878`) | [`4BtwE7ek...ZWiCYQZa`](https://solscan.io/tx/4BtwE7ekkwrdKTJkisqvEfSVowYe1zCiihaFm63sV8NKowEHXST5m1S3yDJgqZdxH1iREYFXkgeGFxcZDWiCYQZa) |
 
 #### Pre-Launch Solana Devnet Verification Archive
 
