@@ -10,11 +10,11 @@ export function OracleFooter() {
     <footer className="bg-[#F5F4EE] border-t border-[#0A0B0A]/12 pt-20 pb-6 overflow-hidden mt-16">
       <div className="max-w-[1380px] mx-auto px-6 md:px-10">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-12 pb-16 border-b border-[#0A0B0A]/10">
-          <div className="md:col-span-4 space-y-5">
+          <div className="md:col-span-6 space-y-5">
             <OracleLogo size="lg" />
-            <p className="text-[14.5px] leading-relaxed text-[#5C615B] max-w-sm">
-              Prediction markets, perpetuals, evidence-backed AI research, and bounded trading
-              agents, connected in one non-custodial Solana ecosystem.
+            <p className="text-[14.5px] leading-relaxed text-[#5C615B] max-w-md">
+              Prediction markets, perpetuals, liquidity pools, games, and bounded AI agents,
+              connected in one non-custodial Solana Mainnet experience.
             </p>
             <div className="pt-1">
               <Link
@@ -27,55 +27,44 @@ export function OracleFooter() {
             </div>
           </div>
 
-          <div className="md:col-span-2 space-y-3">
+          <div className="md:col-span-3 space-y-3">
             <div className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#7B807A]">
-              Trading
-            </div>
-            <ul className="space-y-2.5 text-[14px] text-[#0A0B0A]">
-              <li><Link href="/markets" className="hover:text-[#5C615B]">Prediction Markets</Link></li>
-              <li><Link href="/reels" className="hover:text-[#5C615B]">Market Reels</Link></li>
-              <li><Link href="/app/parlay" className="hover:text-[#5C615B]">Parlay Builder</Link></li>
-              <li><Link href="/app/perps" className="hover:text-[#5C615B]">Perpetuals</Link></li>
-              <li><Link href="/app/earn" className="hover:text-[#5C615B]">Earn &amp; Liquidity</Link></li>
-            </ul>
-          </div>
-
-          <div className="md:col-span-2 space-y-3">
-            <div className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#7B807A]">
-              Intelligence
-            </div>
-            <ul className="space-y-2.5 text-[14px] text-[#0A0B0A]">
-              <li><Link href="/app/intelligence" className="hover:text-[#5C615B]">Research Desk</Link></li>
-              <li><Link href="/app/agents" className="hover:text-[#5C615B]">Agent Studio</Link></li>
-              <li><Link href="/app/trade-from-x" className="hover:text-[#5C615B]">Trade from X</Link></li>
-              <li><Link href="/app/social" className="hover:text-[#5C615B]">Social Trading</Link></li>
-              <li><Link href="/app/games" className="hover:text-[#5C615B]">Games &amp; Arena</Link></li>
-            </ul>
-          </div>
-
-          <div className="md:col-span-2 space-y-3">
-            <div className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#7B807A]">
-              Account
-            </div>
-            <ul className="space-y-2.5 text-[14px] text-[#0A0B0A]">
-              <li><Link href="/app" className="hover:text-[#5C615B]">Portfolio</Link></li>
-              <li><Link href="/app/activity" className="hover:text-[#5C615B]">Activity &amp; Audit</Link></li>
-              <li><Link href="/app/notifications" className="hover:text-[#5C615B]">Notifications</Link></li>
-              <li><Link href="/app/settings/profile" className="hover:text-[#5C615B]">Settings</Link></li>
-            </ul>
-          </div>
-
-          <div className="md:col-span-2 space-y-3">
-            <div className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#7B807A]">
-              Docs &amp; Legal
+              Guides &amp; Docs
             </div>
             <ul className="space-y-2.5 text-[14px] text-[#0A0B0A]">
               <li><Link href="/guide" className="hover:text-[#5C615B]">How to Use ORACLE</Link></li>
               <li><Link href="/docs" className="hover:text-[#5C615B]">Documentation</Link></li>
+              <li>
+                <a
+                  href="https://x.com/oracle_fun"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="hover:text-[#5C615B]"
+                >
+                  X (@oracle_fun)
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://github.com/OpeyemiMoses/oracle"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="hover:text-[#5C615B]"
+                >
+                  GitHub
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div className="md:col-span-3 space-y-3">
+            <div className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#7B807A]">
+              Legal
+            </div>
+            <ul className="space-y-2.5 text-[14px] text-[#0A0B0A]">
               <li><Link href="/privacy" className="hover:text-[#5C615B]">Privacy &amp; Policy</Link></li>
               <li><Link href="/risk-disclosures" className="hover:text-[#5C615B]">Risk Disclosures</Link></li>
-              <li><Link href="/terms" className="hover:text-[#5C615B]">Terms</Link></li>
-              <li><Link href="/status" className="hover:text-[#5C615B]">Service Status</Link></li>
+              <li><Link href="/terms" className="hover:text-[#5C615B]">Terms of Service</Link></li>
             </ul>
           </div>
         </div>
