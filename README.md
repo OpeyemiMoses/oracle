@@ -1,8 +1,8 @@
 # ORACLE
 
-**Solana Prediction Markets, Perpetuals, AI Intelligence, and Bounded Autonomous Execution**
+**The Social-Native Prediction and Perpetuals Terminal on Solana**
 
-ORACLE is a unified Solana Mainnet trading terminal that combines **PREDICT pm-AMM** binary prediction markets, **Phoenix Perpetuals** L2 orderbook trading, deterministic **AI research and bounded autonomous agents**, **60fps trading arcade & swipe markets**, and **live X.com (`@oracle_fun`) social execution** inside one non-custodial workspace. Built for active Solana traders, liquidity providers, and social-first market creators who want prediction odds, perpetual hedging, and one-tweet execution without switching venues.
+ORACLE is a single Solana Mainnet trading terminal built around one cohesive loop: **discover markets where news happens (on X.com and Market Reels), trade and delta-hedge in one workspace (PREDICT pm-AMM + Phoenix Perpetuals), and automate safely with capped Buying Keys**. Built for Solana traders, liquidity providers, and social-first market creators who want instant binary odds, perpetual hedging, and one-tweet execution without juggling fragmented venues.
 
 | Attribute | Details |
 | :--- | :--- |
@@ -65,6 +65,13 @@ ORACLE is a unified Solana Mainnet trading terminal that combines **PREDICT pm-A
 - **X API v2 + Railway Worker:** Automated 2-minute mention polling, OAuth 2.0 auto-refresh persisted in Postgres, and automatic tweet replies with Solscan links and dynamic Next.js Edge OG images (`/api/og`).
 - **Groq Inference:** Low-latency structured probability estimation and edge calculation for agents and market intelligence.
 
+### Why PREDICT pm-AMM (Technical Fit for PREDICTSpark Bounty)
+
+Social and tweet-launched prediction markets start with **zero external market makers**:
+- **Orderbooks fail on launch:** A brand-new market created from a tweet has an empty orderbook and wide spreads, so traders bounce immediately.
+- **Constant-product AMMs bleed LPs near expiry:** Standard `x * y = k` curves suffer severe loss-versus-rebalancing (LVR) as binary outcome probabilities approach `0` or `1` near resolution.
+- **Why PREDICT pm-AMM works for ORACLE:** PREDICT's time-decaying liquidity curve (`L_eff`) provides instant, guaranteed execution from trade #1 on any newly launched public or private market while automatically tapering liquidity exposure as expiry approaches. Combined with PREDICT's 200 bps swap fee split (50% protocol DAO / 50% creator), market creators and LPs earn real fee flow from day one.
+
 ### Onchain Verification
 
 #### Pinned Solana Mainnet Contracts
@@ -81,7 +88,7 @@ ORACLE is a unified Solana Mainnet trading terminal that combines **PREDICT pm-A
 
 | Network | Action | Market / Details | Solscan Receipt |
 | :--- | :--- | :--- | :--- |
-| **Solana Mainnet** | *Pending live Mainnet test run* | Live Mainnet swaps, LP, Phoenix Perps, and `@oracle_fun` receipts will be added here upon execution | — |
+| **Solana Mainnet** | *Pending live Mainnet test run* | Live Mainnet swaps, LP, Phoenix Perps, and `@oracle_fun` receipts will be added here upon execution | Pending |
 
 #### Pre-Launch Solana Devnet Verification Archive
 
