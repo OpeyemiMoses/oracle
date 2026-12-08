@@ -423,7 +423,16 @@ export default function PerpsSymbolTerminalPage() {
             }
             bottom={
               <div className="text-[11px] font-mono text-[#5C615B]">
-                Deposit USDC margin first if trading Phoenix Perps for the first time · Non-custodial Solana Mainnet execution
+                Requires an onboarded Phoenix Perps trader account (
+                <a
+                  href="https://phoenix.trade"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline text-[#0A0B0A]"
+                >
+                  phoenix.trade
+                </a>{" "}
+                invite) and USDC margin · Non-custodial Solana Mainnet execution
               </div>
             }
           />

@@ -123,7 +123,7 @@ Social and tweet-launched prediction markets start with **zero external market m
 
 - **Real Funds on Mainnet:** Production ORACLE executes on Solana Mainnet-Beta with real SOL and native SPL USDC. Use small sizes (1 to 5 USDC) when testing live transactions.
 - **PREDICT Market Resolution:** Resolution on PREDICT pm-AMM markets is performed by each market's creator authority (no decentralized oracle or dispute module).
-- **Phoenix Perps Margin:** First-time Phoenix Perpetuals traders should deposit USDC margin on `/app/perps/[symbol]` (USDC Margin tab) before placing Market or Limit orders.
+- **Phoenix Perps Onboarding & Margin:** Live L2 orderbooks and the Perps Hedge Bridge work for everyone without login. Submitting Mainnet orders or margin deposits on `/app/perps/[symbol]` requires a wallet onboarded as a Phoenix Perps trader (via `phoenix.trade` invite) plus USDC margin.
 
 ---
 
