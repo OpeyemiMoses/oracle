@@ -88,7 +88,7 @@ Social and tweet-launched prediction markets start with **zero external market m
 
 | Network | Action | Market / Details | Solscan Receipt |
 | :--- | :--- | :--- | :--- |
-| **Solana Mainnet** | *Pending live Mainnet test run* | Live Mainnet swaps, LP, Phoenix Perps, and `@oracle_fun` receipts will be added here upon execution | Pending |
+| **Solana Mainnet** | `PREDICT_SWAP` (Buy NO) | `SOL above $60 at 20:00 UTC on 15 Dec 2026?` (`1.00 USDC` -> `1.7473 NO`, Slot `478791647`) | [`4yDgZfPZ...kcJEuydx`](https://solscan.io/tx/4yDgZfPZpRD9ief7ANMRJ4RYU5ADyC9JqBSd9a5gFViU7p4KsT9XkuGBbpX7airC9SwWrq5jwARVXW5xkcJEuydx) |
 
 #### Pre-Launch Solana Devnet Verification Archive
 
