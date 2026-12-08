@@ -83,13 +83,6 @@ Solana and PREDICT already built the hard on-chain infrastructure: the markets, 
 - **X API v2 + Railway Worker:** Automated 2-minute mention polling, OAuth 2.0 auto-refresh persisted in Postgres, and automatic tweet replies with Solscan links and dynamic Next.js Edge OG images (`/api/og`).
 - **AI Inference Layer:** Low-latency structured probability estimation and edge calculation for autonomous agents and market intelligence.
 
-### Why PREDICT pm-AMM (Technical Fit for PREDICTSpark Bounty)
-
-Social and tweet-launched prediction markets start with **zero external market makers**:
-- **Orderbooks fail on launch:** A brand-new market created from a tweet has an empty orderbook and wide spreads, so traders bounce immediately.
-- **Constant-product AMMs bleed LPs near expiry:** Standard `x * y = k` curves suffer severe loss-versus-rebalancing (LVR) as binary outcome probabilities approach `0` or `1` near resolution.
-- **Why PREDICT pm-AMM works for ORACLE:** PREDICT's time-decaying liquidity curve (`L_eff`) provides instant, guaranteed execution from trade #1 on any newly launched public or private market while automatically tapering liquidity exposure as expiry approaches. Combined with PREDICT's 200 bps swap fee split (50% protocol DAO / 50% creator), market creators and LPs earn real fee flow from day one.
-
 ### Onchain Verification
 
 #### Pinned Solana Mainnet Contracts
@@ -123,7 +116,7 @@ Social and tweet-launched prediction markets start with **zero external market m
 
 ### Important Notes
 
-- **Real Funds on Mainnet:** Production ORACLE executes on Solana Mainnet-Beta with real SOL and native SPL USDC. Use small sizes (1 to 5 USDC) when testing live transactions.
+- **Live on Solana Mainnet:** ORACLE runs live in production on Solana Mainnet-Beta with real SOL and native SPL USDC. Every flow (swaps, liquidity pools, market creation, X trading, and withdrawals) is active end-to-end, so users can trade or provide liquidity at any size they choose.
 - **PREDICT Market Resolution:** Resolution on PREDICT pm-AMM markets is performed by each market's creator authority (no decentralized oracle or dispute module).
 - **Phoenix Perps Onboarding & Margin:** Live L2 orderbooks and the Perps Hedge Bridge work for everyone without login. Submitting Mainnet orders or margin deposits on `/app/perps/[symbol]` requires a wallet onboarded as a Phoenix Perps trader (via `phoenix.trade` invite) plus USDC margin.
 
