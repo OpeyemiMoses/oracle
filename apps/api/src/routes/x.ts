@@ -441,9 +441,10 @@ function getXConfig() {
   const accessSecret = process.env.X_ACCESS_SECRET?.trim() || null;
   const webhookSecret = process.env.X_WEBHOOK_SECRET?.trim() || apiSecret || oauth2ClientSecret;
   const publicUrl = (
+    process.env.PUBLIC_WEB_URL ??
     process.env.NEXT_PUBLIC_APP_URL ??
     process.env.APP_URL ??
-    "http://localhost:3005"
+    "https://oracle.devhub.forum"
   ).replace(/\/$/, "");
 
   const canReadMentions = Boolean(bearerToken || oauth2AccessToken);
@@ -806,8 +807,8 @@ export function registerXRoutes(
         const replyText =
           autoExec.executed && autoExec.signature
             ? isCreate
-              ? `Market created on Solana Mainnet: "${autoExec.marketTitle}" (${autoExec.amountUsdc} USDC seed)\nSolscan: ${solscanUrl}\nTrade: ${receiptLink}`
-              : `Position filled: ${autoExec.amountUsdc} USDC ${autoExec.side} on "${autoExec.marketTitle}"\nSolscan: ${solscanUrl}\nReceipt: ${receiptLink}`
+              ? `Market created on Solana Mainnet: "${autoExec.marketTitle}" (${autoExec.amountUsdc} USDC seed)\nTrade: ${receiptLink}\nSolscan: ${solscanUrl}`
+              : `Position filled: ${autoExec.amountUsdc} USDC ${autoExec.side} on "${autoExec.marketTitle}"\nReceipt: ${receiptLink}\nSolscan: ${solscanUrl}`
             : `Review & sign your Solana Mainnet order on ORACLE: ${deepLink}`;
         const sent = await postXReply(tweetId, replyText);
         replyId = sent.id;
@@ -949,8 +950,8 @@ export function registerXRoutes(
           const replyText =
             autoExec.executed && autoExec.signature
               ? isCreate
-                ? `Market created on Solana Mainnet: "${autoExec.marketTitle}" (${autoExec.amountUsdc} USDC seed)\nSolscan: ${solscanUrl}\nTrade: ${receiptLink}`
-                : `Position filled: ${autoExec.amountUsdc} USDC ${autoExec.side} on "${autoExec.marketTitle}"\nSolscan: ${solscanUrl}\nReceipt: ${receiptLink}`
+                ? `Market created on Solana Mainnet: "${autoExec.marketTitle}" (${autoExec.amountUsdc} USDC seed)\nTrade: ${receiptLink}\nSolscan: ${solscanUrl}`
+                : `Position filled: ${autoExec.amountUsdc} USDC ${autoExec.side} on "${autoExec.marketTitle}"\nReceipt: ${receiptLink}\nSolscan: ${solscanUrl}`
               : `${autoExec.reason ?? "Review & sign your Solana Mainnet order on ORACLE:"} ${deepLink}`;
           replyResult = await postXReply(tw.id, replyText);
         }
