@@ -139,7 +139,7 @@ ORACLE is the consumer layer built on top of Solana, PREDICT pm-AMM, and Phoenix
 
 - **Two-Click Dashboard Trading:** Users open `https://oracle.devhub.forum`, connect a Solana wallet, pick a market (for example, `SOL above $60 at 20:00 UTC on 15 Dec 2026?`), click YES or NO, sign once, and their Mainnet position is live.
 - **Trade or Launch Markets From X.com (`@oracle_fun`):** Away from a laptop, users tweet `@oracle_fun buy 1 yes on SOL above $60 Dec 15` (or `@oracle_fun create market ...`). Their scoped, capped Buying Key executes on Solana Mainnet and `@oracle_fun` replies right under the tweet with a clickable Solscan link and a live `oracle.devhub.forum` receipt card.
-- **Public vs. Private (Link-Only) Markets:** Public markets can be created from either X.com or the dashboard and appear across all feeds. Private markets are created exclusively from the dashboard, stay hidden from public feeds and search, and are shared strictly by invite link with chosen participants.
+- **Public vs. Private (Link-Only) Markets & Anonymous Trading:** Public markets can be created from either X.com or the dashboard and appear across all feeds. Private markets are created exclusively from the dashboard, stay hidden from public feeds and search, and are shared strictly by invite link with chosen participants. Users can also trade completely anonymously using only a Solana wallet, with no email, signup, or social profile required.
 - **Hedge, Play, and Automate in One Place:** Power users get a live **Phoenix Perps Hedge Bridge** and Mainnet CLOB execution (`/app/perps`), while casual users enjoy 60fps Arcade games, Swipe Trade (`/app/games`), and bounded AI Agents (`/app/agents`).
 
 ---
@@ -155,7 +155,7 @@ ORACLE is the consumer layer built on top of Solana, PREDICT pm-AMM, and Phoenix
 - **Why it matters:** Traders can size and execute perpetual hedges in the same workspace where they hold binary event exposure.
 
 ### 3. Permissionless Public & Private Market Creation (`/app/markets/create`)
-- **How it works:** Creators deploy real binary PREDICT pm-AMM market PDAs on Mainnet with custom seed USDC liquidity and starting YES probability, earning 50% of the 2% swap fee. Markets can be marked **Public** (indexed everywhere) or **Private (Link-Only)** (hidden from feeds/search/X, tradable only via direct invite URL).
+- **How it works:** Creators deploy real binary PREDICT pm-AMM market PDAs on Mainnet with custom seed USDC liquidity and starting YES probability, earning 50% of the 2% swap fee. Markets can be marked **Public** (indexed everywhere) or **Private (Link-Only)** (hidden from feeds/search/X, tradable only via direct invite URL), and any participant can trade anonymously with just a Solana wallet.
 - **Why it matters:** Includes a **My Created Markets** manager with zero-staker delete guards and a server-enforced **creator-seed LP lock** once external traders enter.
 
 ### 4. On-Chain Liquidity Provision & 1:1 Pair Redemption (`/app/earn`, `/app`)
