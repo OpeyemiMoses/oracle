@@ -11,7 +11,6 @@ Solana and PREDICT already built the hard on-chain infrastructure: the markets, 
 | **Live Web App** | https://oracle.devhub.forum |
 | **Documentation Hub** | https://oracle.devhub.forum/docs |
 | **AI & Judge Index** | https://oracle.devhub.forum/llms.txt |
-| **Live API** | https://oracle-api-production-3361c714.up.railway.app |
 | **Autonomous X Bot** | [@oracle_fun](https://x.com/oracle_fun) |
 | **Repository** | https://github.com/OpeyemiMoses/oracle |
 
@@ -31,16 +30,17 @@ Solana and PREDICT already built the hard on-chain infrastructure: the markets, 
 - **Production Application:** https://oracle.devhub.forum
 - **Documentation & API Reference:** https://oracle.devhub.forum/docs
 - **Machine-Readable Judge Index:** https://oracle.devhub.forum/llms.txt
-- **Access:** No account registration or API key is required to inspect live markets, orderbooks, hedge calculations, arcade games, or Groq AI test reads. Connect any Solana Mainnet wallet (Phantom, Solflare, Backpack) with SOL and SPL USDC to sign on-chain transactions.
+- **Access:** No account registration or API key is required to inspect live markets, orderbooks, hedge calculations, liquidity pools, arcade games, or AI agent test reads. Connect any Solana Mainnet wallet (Phantom, Solflare, Backpack) with SOL and SPL USDC to sign on-chain transactions.
 
 ### How to Evaluate (2-Minute Walkthrough)
 
 #### Part A: Zero-Wallet Evaluation (Immediate)
 1. **Live Mainnet Markets & Perps Hedge Bridge:** Open https://oracle.devhub.forum/markets, select any active Solana Mainnet market (such as `SOL above $60 at 20:00 UTC on 15 Dec 2026?`), and inspect the live PREDICT pm-AMM quote alongside the **Phoenix Perps Hedge Calculator** (live mid-price, bid/ask spread, percent move to target, and hedge sizing).
-2. **Live Phoenix Perpetuals Terminal:** Open https://oracle.devhub.forum/app/perps and click `SOL`, `BTC`, or `ETH` to view real-time cumulative L2 depth charts, live bid/ask ladders, and the Mainnet order & USDC margin ticket.
-3. **Live Groq AI Agent Read:** Open https://oracle.devhub.forum/app/agents and click **Run Live Model Test Read** to trigger a real Groq LLM + external evidence evaluation returning `BUY_YES`, `BUY_NO`, or `HOLD` with edge bps and citations.
-4. **60fps Arcade & Market Reels:** Open https://oracle.devhub.forum/app/games to play **Candle Hop**, **Line Rider**, **Swipe Trade**, and **Lucky Draw**, or browse https://oracle.devhub.forum/reels.
-5. **Docs & System Status:** Open https://oracle.devhub.forum/docs and https://oracle.devhub.forum/status.
+2. **Earn & Liquidity Pools:** Open https://oracle.devhub.forum/app/earn to inspect live Mainnet PREDICT liquidity pools, real reserves, and transparent 2% swap fee shares.
+3. **Live Phoenix Perpetuals Terminal:** Open https://oracle.devhub.forum/app/perps and click `SOL`, `BTC`, or `ETH` to view real-time cumulative L2 depth charts, live bid/ask ladders, and the Mainnet order and USDC margin ticket.
+4. **AI Trading Agents:** Open https://oracle.devhub.forum/app/agents and click **Run Live Model Test Read** to trigger a live evidence-backed market evaluation returning `BUY_YES`, `BUY_NO`, or `HOLD` with edge bps and citations.
+5. **Games & Arena:** Open https://oracle.devhub.forum/app/games to explore **Candle Hop**, **Line Rider**, **Swipe Trade**, **Lucky Draw**, and **On-Chain Duels**, or browse https://oracle.devhub.forum/reels.
+6. **Docs & System Status:** Open https://oracle.devhub.forum/docs and https://oracle.devhub.forum/status.
 
 #### Part B: Live Solana Mainnet Wallet Evaluation (Phantom / Solflare on Mainnet)
 1. **Binary Swap & Exit (`/markets/[marketId]`):** Connect Phantom on Solana Mainnet, buy `1 USDC` of `YES` or `NO`, view the live position in https://oracle.devhub.forum/app, and sell `MAX` back to USDC.
@@ -54,7 +54,7 @@ Solana and PREDICT already built the hard on-chain infrastructure: the markets, 
 - Full PREDICT pm-AMM instruction lifecycle (Buy, Sell, Create Public/Private Market, Deposit LP, Withdraw LP with creator-seed lock, 1:1 Redeem Pair, Claim Winnings, Bet Vault v2 Duels)
 - Live Phoenix Perpetuals Mainnet L2 orderbooks and `@ellipsis-labs/rise` order/margin execution
 - Live X.com mention polling (`oracle-worker`), smart market resolution, autonomous Buying Key execution, and auto-replies with clickable Solscan links + dynamic OG cards
-- 4-Stage AI Agent Builder with Groq test reads, deterministic policy guardrails, revoke/delete controls, and background runner
+- 4-Stage AI Trading Agent Builder with live model test reads, deterministic spending caps, instant revoke/delete controls, and background runner
 - Unified Portfolio combining main wallet balances/positions and owner-linked X Buying Key positions
 
 ### Technology and Ecosystem Integration
@@ -63,7 +63,7 @@ Solana and PREDICT already built the hard on-chain infrastructure: the markets, 
 - **Phoenix Perpetuals (`@ellipsis-labs/rise` + `perp-api.phoenix.trade`):** Live Solana Mainnet perpetual CLOB orderbooks, L2 cumulative depth, USDC margin deposits/withdrawals, and Market/Limit order instruction building.
 - **Solana Web3 & SPL Token (`@solana/web3.js`, `@solana/spl-token`, Wallet Standard):** Non-custodial transaction signing, 1.4M compute unit budgets for complex pm-AMM instructions, and authoritative on-chain signature reconciliation.
 - **X API v2 + Railway Worker:** Automated 2-minute mention polling, OAuth 2.0 auto-refresh persisted in Postgres, and automatic tweet replies with Solscan links and dynamic Next.js Edge OG images (`/api/og`).
-- **Groq Inference:** Low-latency structured probability estimation and edge calculation for agents and market intelligence.
+- **AI Inference Layer:** Low-latency structured probability estimation and edge calculation for autonomous agents and market intelligence.
 
 ### Why PREDICT pm-AMM (Technical Fit for PREDICTSpark Bounty)
 
@@ -84,7 +84,7 @@ Social and tweet-launched prediction markets start with **zero external market m
 
 #### Solana Mainnet Transactions (Live Production)
 
-*ORACLE is live on Solana Mainnet-Beta (`https://oracle.devhub.forum`). Mainnet Solscan transaction receipts are recorded here as live Mainnet tests are executed.*
+*Every transaction below was executed and finalized on Solana Mainnet-Beta with real SOL and native SPL USDC (`EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v`):*
 
 | Network | Action | Market / Details | Solscan Receipt |
 | :--- | :--- | :--- | :--- |
@@ -96,22 +96,6 @@ Social and tweet-launched prediction markets start with **zero external market m
 | **Solana Mainnet + X.com** | `LIVE X.COM BUY + AUTO-REPLY` | Live tweets by `@yemigraffix` (`1 USDC YES` on `SOL above $60 Dec 15`) picked up automatically by `oracle-worker` + [`@oracle_fun` OG Card Reply](https://x.com/oracle_fun/status/2130107547822780862) · [Reply #1](https://x.com/oracle_fun/status/2130102515685564745) | [`2qPtGQpQ...xQqBRpkA`](https://solscan.io/tx/2qPtGQpQjLx1R2zNLx83Rr6gtw9tNMFJE4XFiCdPZdjHtBvVgcWLEP4MtcDeYsWGgnvPCRu76cUPRNAAxQqBRpkA) · [`5hZv4jga...UzJnbZ1mH`](https://solscan.io/tx/5hZv4jgaWGD9PKnbt1kvwjz31Ydnkvd9tsXKD4iV7TpsxkDUTqL4GSt7JX1TG5EhCMYKa1ETPUavA67UzJnbZ1mH) |
 | **Solana Mainnet** | `PREDICT_SWAP` (`Sell YES`, X Key) | Owner-verified position exits via linked `@yemigraffix` Buying Key (`/app`) | [`4rNoChb1...rhF71JcKa`](https://solscan.io/tx/4rNoChb1wuYJ3hQu9jiMvR9tuPhBwxUq7T4Bu3SjpbMhRRxj8nQ1JENVdYJKdNGtsmMuZngv1R4sqj7rhF71JcKa) · [`4gNUKuyu...LybTUo59`](https://solscan.io/tx/4gNUKuyuQDaow5aLEacqNsxNhsGXsvnhix8oBhC68wVzJ2u1zGFkj3mWJhq9ww8SqffMDx3qHjLdsiJTLybTUo59) |
 | **Solana Mainnet** | `X_KEY_WITHDRAW` | Owner-verified Buying Key sweeps back to main Phantom wallet | [`4QMn46bt...DswQkQdz`](https://solscan.io/tx/4QMn46btYoHraXbScPGYhi3UNyBRXTh6ugs1TERy8vbprdP5brCc1Q9jFCw27X5JsbkLMdb4pjSWn1x8DswQkQdz) · [`2925V22e...AFkFDY9z`](https://solscan.io/tx/2925V22eWbK7Au3WDZXgzYjpxbkmzGUnFtk3K9fMRZX48fkBnszjCcxkZox3Aqw5WcvCf7ZWqCH88h74AFkFDY9z) |
-
-#### Pre-Launch Solana Devnet Verification Archive
-
-*Before migrating to Solana Mainnet-Beta, every instruction in the PREDICT pm-AMM lifecycle and live X.com `@oracle_fun` auto-reply pipeline was executed and verified end-to-end on Solana Devnet (`?cluster=devnet`):*
-
-| Network | Action | Market / Details | Solscan Receipt (Devnet Archive) |
-| :--- | :--- | :--- | :--- |
-| **Solana Devnet** | `PREDICT_SWAP` (Buy YES) | `BTC > $56,000 on Dec 14 20:00 UTC` | [`5zBKcvrW...vfFYbj4`](https://solscan.io/tx/5zBKcvrWYJG65gg33ZjFTabJmLMUQVBoiUkimjrsHwXokfYXvJdzeaVgn5cNS6Rr2cFbLYXCk86dZP2gyvfFYbj4?cluster=devnet) · [`2He2Qnbg...HSKQ3Sx`](https://solscan.io/tx/2He2Qnbgp6aHiS2cJTtMrtr89UXcyT6TZKk1swWQaVVuGmBoz6qm1r86PqgJCHpeJ39CYP8cUJWpypUrkHSKQ3Sx?cluster=devnet) |
-| **Solana Devnet** | `PREDICT_SWAP` (Sell / Exit) | Position exit back to collateral (`MAX`) | [`4gYKbmGY...kfwXTgs`](https://solscan.io/tx/4gYKbmGYRHEATQ7abzvcfjK3DqDvwSmB1UPWKJQyrPAgMtGsb4EP8HeBddwcNc7UQty6u1NNV7wGko9mTKfwXTgs?cluster=devnet) · [`4gEMg8ys...f7AmwL1H`](https://solscan.io/tx/4gEMg8yswRikAGuvuQMQiDGvXuLXGS4EmY39QUoF93K7cAKDu4HRUBxAsxfvVubwB63Jz5aWfkcPMBwwf7AmwL1H?cluster=devnet) |
-| **Solana Devnet** | `PREDICT_CREATE_MARKET` | Permissionless binary market PDA creation | [`5yxX3aTz...1kpEGAKkJ`](https://solscan.io/tx/5yxX3aTzvbZycaLLwJC4zsWRbgXcRtu6TUaPf2hykFjubQ6r4TGQVB2VxbvjNUvgqAtNkh4Efiqo9PV1kpEGAKkJ?cluster=devnet) |
-| **Solana Devnet** | `PREDICT_ADD_LP` | pm-AMM liquidity pool deposit (`/app/earn`) | [`548j4Ksp...iYfbpzei`](https://solscan.io/tx/548j4Kspzv9hwu9MzqMVZo6KMqMvr7nmNeAWV3uno5LFkJ8XHLcfESBrRQv61p6Et9iCQbfkE2uU2vETiYfbpzei?cluster=devnet) |
-| **Solana Devnet** | `PREDICT_REMOVE_LP` | Wallet & X-Key LP share burn and withdrawal | [`2t3af5X2...oLpB8cZ1`](https://solscan.io/tx/2t3af5X2Zm3AxZtptmvKg9iLhahRgcZKHr1vmpkkNsMXtRQkKrErjPcvPMtkvFwbf8EGkZV1t3JzsezboLpB8cZ1?cluster=devnet) · [`3jRSogYi...f3noH85X`](https://solscan.io/tx/3jRSogYiecpZG9BZHf6tCKxyY2W5xT91GwNB8M2EsAWzVcAuj2JBycjN6eNPL8QFUTq1tqi6cedZevhRf3noH85X?cluster=devnet) |
-| **Solana Devnet** | `PREDICT_REDEEM_PAIR` | 1:1 YES+NO pair redemption (Wallet & X Key) | [`3isSFVrw...8igLmUM1f`](https://solscan.io/tx/3isSFVrwStHYohkJXbSvAX75ySGK89upaxkowtaPE6dipg5N7Ke5jiwdZDBcs25G5xpT1sBuuk9VZng8igLmUM1f?cluster=devnet) · [`4DXi5AXo...Aqa5PwtR`](https://solscan.io/tx/4DXi5AXoc69j2ufKZRTsKrQLmdesAY8vbmu66FhnSLKLG6ddDoZrt1CiWKFTbVp3SbgfUUTwfb8Bd5seAqa5PwtR?cluster=devnet) |
-| **Solana Devnet** | `PREDICT_SWAP` (Swipe Trade) | Live Swipe Trade execution (`/app/games`) | [`5oWYFMzH...i3GcWBGd`](https://solscan.io/tx/5oWYFMzHwgrn3Cf8JLhVw2CAFZTdZAAmaheuEUkQ7g64dLPdL8182JsWbwoDBdUcBaW6kqR6yKVcvsC6i3GcWBGd?cluster=devnet) · [`pdwyQhW9...ZGdrx3NH`](https://solscan.io/tx/pdwyQhW9MRR1M3KTJoWFUWpTjt8QFWj4AiV5s2utUy7XMaJ2rNG2RUQdNNMyeXP1d2LAE4PMkDyWC9yZGdrx3NH?cluster=devnet) |
-| **Solana Devnet + X.com** | `LIVE X.COM BUY + REPLY` | Live tweet by `@yemigraffix` executed on-chain + [`@oracle_fun` reply](https://x.com/oracle_fun/status/2130061534575341619) | [`3ohcStX7...Znfxd1P2`](https://solscan.io/tx/3ohcStX7n1bXotaUv1EoSiQcbdfH3CFucbJoDyiinML4uab9soa1auhmc3ukssPg1jmLg7LF5KR735FkZnfxd1P2?cluster=devnet) |
-| **Solana Devnet + X.com** | `LIVE X.COM CREATE + REPLY` | Live tweet launched `SOL > $210 in 24h` + [`@oracle_fun` reply](https://x.com/oracle_fun/status/2130061532054602178) | [`5Pgj1g5y...SXVzsjdQ`](https://solscan.io/tx/5Pgj1g5yQAJJQVEwCqAnCgrprW5UwytpRpG4ApKeKELgEqfQCkSWQttAfRf5SGqbf1HTijgxguU8Ju6hSXVzsjdQ?cluster=devnet) |
 
 ### Testing Evidence
 
@@ -171,7 +155,7 @@ ORACLE is the consumer layer built on top of Solana, PREDICT pm-AMM, and Phoenix
 - **Why it matters:** Turns X.com into a live Solana Mainnet trading terminal with instant owner-wallet sweep (`Withdraw to Main Wallet`) and full portfolio visibility.
 
 ### 6. Bounded AI Agents & Intelligence (`/app/agents`, `/app/intelligence`)
-- **How it works:** 4-stage agent builder with Groq LLM live test reads (`BUY_YES` / `BUY_NO` / `HOLD` with edge bps and citations), deterministic policy guardrails (max trade size, max exposure, daily loss limit, slippage cap), 5-minute background `oracle-worker` evaluation loop, and instant `Revoke` -> `Delete Agent` lifecycle controls.
+- **How it works:** 4-stage agent builder with live AI model test reads (`BUY_YES` / `BUY_NO` / `HOLD` with edge bps and citations), deterministic policy guardrails (max trade size, max exposure, daily loss limit, slippage cap), 5-minute background `oracle-worker` evaluation loop, and instant `Revoke` -> `Delete Agent` lifecycle controls.
 
 ### 7. Trading Arcade, Swipe Trade & Bet Vault v2 Duels (`/app/games`)
 - **How it works:** 60fps HTML5 Canvas games (**Candle Hop**, **Line Rider**, **Lucky Draw**), **Swipe Trade** (Practice or Live Solana Mainnet swaps), and on-chain **PREDICT Bet Vault v2** peer-to-peer duels.
@@ -263,7 +247,7 @@ flowchart LR
 
 ### Bounded AI Agent Builder (`/app/agents`)
 ![ORACLE AI Agent Builder](docs/screenshots/06-agents.png)
-*4-stage AI agent studio with live Groq model test reads, deterministic risk caps, and instant revoke/delete controls.*
+*4-stage AI agent studio with live model test reads, deterministic risk caps, and instant revoke/delete controls.*
 
 ### Route Directory
 
@@ -279,7 +263,7 @@ Key production routes live at `https://oracle.devhub.forum`:
 | `/app/earn` | PREDICT Mainnet LP pools + **My Liquidity Positions** with `Withdraw 100%` (Wallet & X-Key) and creator-seed lock |
 | `/app` | Unified Portfolio showing Mainnet SOL/USDC balances, main wallet + X Buying Key positions, `Sell`, `Claim`, and 1:1 `Redeem` |
 | `/app/trade-from-x` | Wallet-scoped X handle binding, capped Buying Key management, `Withdraw to Main Wallet`, and live `@oracle_fun` composer |
-| `/app/agents` | 4-Stage AI Agent Builder, Groq live test reads, bounded caps, and `Revoke` -> `Delete Agent` controls |
+| `/app/agents` | 4-Stage AI Agent Builder, live test reads, bounded caps, and `Revoke` -> `Delete Agent` controls |
 | `/app/games` | 60fps Arcade (Candle Hop, Line Rider, Lucky Draw), Swipe Trade, and Bet Vault v2 Duels |
 | `/app/activity` | Reconciled Solana Mainnet transaction receipts with Copy Hash and Copy All Solscan Links |
 | `/docs` & `/llms.txt` | Full technical documentation hub and machine-readable index |
@@ -403,15 +387,11 @@ pnpm build     # Full Turborepo TypeScript + Next.js 15 production build (27 rou
 ## Roadmap
 
 ### Completed
-- Full Solana Mainnet-Beta migration across API, Worker, Web, and native SPL USDC (`EPjFWdd5...TDt1v`).
-- Complete PREDICT pm-AMM instruction coverage (Swaps, LP Deposit/Withdraw, Creator-Seed Lock, 1:1 Redeem Pair, Public & Private Market Creation, Claims, Bet Vault v2 Duels).
+- Full Solana Mainnet-Beta deployment across API, Worker, Web, and native SPL USDC (`EPjFWdd5...TDt1v`).
+- Complete PREDICT pm-AMM instruction coverage (Swaps, LP Deposit/Withdraw, Creator-Seed Lock, 1:1 Redeem Pair, Public & Private Market Creation, Claims, Bet Vault v2 Duels) backed by 11 finalized Solana Mainnet Solscan proofs.
 - Live Phoenix Perpetuals L2 orderbooks, cumulative depth charts, Perps Hedge Bridge, and `@ellipsis-labs/rise` Mainnet order + USDC margin execution.
 - Live X.com `@oracle_fun` mention ingestion, autonomous Buying Key execution, OAuth 2.0 auto-refresh, and replies with clickable Solscan links + dynamic 1200x630 OG cards.
-- 4-Stage AI Agent Builder, Groq test reads, revoke/delete lifecycle, 60fps Arcade, and custom production domain (`https://oracle.devhub.forum`).
-
-### In Progress
-- Recording live Solana Mainnet Solscan transaction proofs across swaps, LP, Phoenix Perps, and `@oracle_fun` into the Onchain Verification table above.
-- Finalizing the 2-minute hackathon demo walkthrough video.
+- 4-Stage AI Agent Builder, bounded spending caps, revoke/delete lifecycle, 5 interactive arcade games, and custom production domain (`https://oracle.devhub.forum`).
 
 ### Planned
 - Dedicated RPC failover and WebSocket streaming for sub-second orderbook and position updates.

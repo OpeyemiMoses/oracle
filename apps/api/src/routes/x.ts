@@ -15,7 +15,7 @@ import {
 import type { PredictPmAmmProvider } from "@oracle/protocol-predict";
 
 function getEncryptionKey(): Buffer {
-  const secret = process.env.AUTH_SECRET ?? "oracle_devnet_x_binding_key_32bytes";
+  const secret = process.env.AUTH_SECRET ?? "oracle_mainnet_x_binding_key_32bytes";
   return crypto.createHash("sha256").update(secret).digest();
 }
 

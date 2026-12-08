@@ -261,7 +261,7 @@ export async function reconcileSignature(
 }
 
 /**
- * Sweeps all SPL collateral (mUSDC) and excess SOL (leaving a 0.005 SOL gas reserve)
+ * Sweeps all SPL collateral (USDC) and excess SOL (leaving a 0.005 SOL gas reserve)
  * from a linked Buying Key directly back to its verified owner wallet in one atomic tx.
  */
 export async function sweepBuyingKeyToOwner(args: {
@@ -295,7 +295,7 @@ export async function sweepBuyingKeyToOwner(args: {
   const excessLamports = Math.max(0, lamports - reserveLamports);
 
   if (tokenAmountBigInt === 0n && excessLamports === 0) {
-    throw new Error("Buying Key has no withdrawable mUSDC or excess SOL (above 0.005 SOL gas reserve).");
+    throw new Error("Buying Key has no withdrawable USDC or excess SOL (above 0.005 SOL gas reserve).");
   }
 
   const tx = new Transaction();

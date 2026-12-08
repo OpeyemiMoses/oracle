@@ -186,7 +186,7 @@ export function registerPhase2Routes(
   });
 
   // -------------------------------------------------------------------------
-  // Trading Agents (Deterministic Policy Engine + Paper Mode + Audit Trail)
+  // Trading Agents (Deterministic Policy Engine + Bounded Buying Keys + Audit Trail)
   // -------------------------------------------------------------------------
   app.get("/api/v1/agents", async (_req, reply) => {
     const agents = await prisma.agent.findMany({

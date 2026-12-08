@@ -68,7 +68,7 @@ export type MarketListQuery = z.infer<typeof MarketListQuerySchema>;
 export const PredictionQuoteInputSchema = z.object({
   marketAddress: SolanaPublicKeySchema,
   direction: SwapDirectionSchema,
-  /** Raw 6-decimal integer units as string or safe integer (e.g. "5000000" = 5 mUSDC) */
+  /** Raw 6-decimal integer units as string or safe integer (e.g. "5000000" = 5 USDC) */
   amountInMicro: z.coerce.number().int().positive().max(1_000_000_000_000),
   slippageBps: z.coerce.number().int().min(10).max(5000).default(100),
 });

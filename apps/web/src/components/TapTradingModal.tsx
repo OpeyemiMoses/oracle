@@ -21,7 +21,7 @@ export function TapTradingModal({ open, onClose }: TapTradingModalProps) {
   const [busy, setBusy] = useState(false);
   const [funding, setFunding] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const [balances, setBalances] = useState<{ sol: string; musdc: string } | null>(null);
+  const [balances, setBalances] = useState<{ sol: string; usdc: string } | null>(null);
 
   const loadBalances = useCallback(async () => {
     if (!activePublicKey) return;
@@ -29,7 +29,7 @@ export function TapTradingModal({ open, onClose }: TapTradingModalProps) {
       const summary = await oracleApi.getPortfolioSummary(activePublicKey);
       setBalances({
         sol: summary.balances.solHuman,
-        musdc: summary.balances.collateralHuman,
+        usdc: summary.balances.collateralHuman,
       });
     } catch {
       setBalances(null);
@@ -110,7 +110,7 @@ export function TapTradingModal({ open, onClose }: TapTradingModalProps) {
             <div className="flex items-center justify-between">
               <span className="text-[#7B807A]">LIVE BALANCE</span>
               <span className="text-[#146C43] font-semibold">
-                {balances ? `${balances.musdc} USDC · ${balances.sol} SOL` : "Checking..."}
+                {balances ? `${balances.usdc} USDC · ${balances.sol} SOL` : "Checking..."}
               </span>
             </div>
             <div className="pt-1 flex justify-end">
