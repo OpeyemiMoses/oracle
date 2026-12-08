@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { playComboPulse, playCrash } from "@/lib/gameFeedback";
 
 interface LineRiderGameProps {
   onFinish: (score: number, ticks: number) => void;
@@ -154,7 +155,9 @@ export function LineRiderGame({ onFinish }: LineRiderGameProps) {
 
         if (dist <= tolerance) {
           s.streakFrames += 1;
+          const prevCombo = s.combo;
           s.combo = Math.min(5, 1 + Math.floor(s.streakFrames / 75));
+          if (s.combo > prevCombo) playComboPulse();
           s.score += s.combo;
           s.grip = Math.min(100, s.grip + 0.18);
         } else {
@@ -174,6 +177,7 @@ export function LineRiderGame({ onFinish }: LineRiderGameProps) {
 
         if (s.grip <= 0) {
           s.running = false;
+          playCrash();
           const finalScore = Math.min(3000, Math.floor(s.score / 3));
           setBest((prev) => Math.max(prev, finalScore));
           setHud({ score: finalScore, combo: 1, grip: 0 });

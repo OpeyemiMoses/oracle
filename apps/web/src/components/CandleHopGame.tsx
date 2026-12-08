@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { playCrash, playHop, playScore } from "@/lib/gameFeedback";
 
 interface CandleHopGameProps {
   onFinish: (score: number, jumps: number) => void;
@@ -87,6 +88,7 @@ export function CandleHopGame({ onFinish }: CandleHopGameProps) {
     }
     s.vy = s.calmer ? -4.9 : -5.6;
     s.jumps += 1;
+    playHop();
     spawnBurst(92, s.y + 12, "#A3E635", 5);
   }, [startRun]);
 
@@ -168,6 +170,7 @@ export function CandleHopGame({ onFinish }: CandleHopGameProps) {
             g.passed = true;
             s.score += 1;
             setScore(s.score);
+            playScore();
             spawnBurst(playerX, s.y, "#14F1D9", 9);
           }
 
@@ -181,6 +184,7 @@ export function CandleHopGame({ onFinish }: CandleHopGameProps) {
 
         if (crashed) {
           s.running = false;
+          playCrash();
           spawnBurst(playerX, s.y, "#F16B70", 16);
           setBest((prev) => Math.max(prev, s.score));
           setPhase("gameover");

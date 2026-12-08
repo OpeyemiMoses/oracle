@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import type { PredictionMarketDTO, PredictionQuoteDTO } from "@oracle/validation";
 import { oracleApi } from "@/lib/api";
+import { playTick, playWin } from "@/lib/gameFeedback";
 import { useOracleWallet } from "./WalletProvider";
 
 /**
@@ -45,6 +46,7 @@ export function LuckyDrawGame() {
       const pick = markets[Math.floor(Math.random() * markets.length)]!;
       setDisplayTitle(pick.title);
       setDisplaySide(Math.random() > 0.5 ? "YES" : "NO");
+      playTick();
       await new Promise((r) => setTimeout(r, 55 + i * 16));
     }
 
@@ -52,6 +54,7 @@ export function LuckyDrawGame() {
     const finalSide: "YES" | "NO" = Math.random() > 0.5 ? "YES" : "NO";
     setDisplayTitle(finalMarket.title);
     setDisplaySide(finalSide);
+    playWin();
 
     let quote: PredictionQuoteDTO | null = null;
     try {

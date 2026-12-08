@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import type { PredictionMarketDTO } from "@oracle/validation";
 import { oracleApi } from "@/lib/api";
+import { playSwipe, playWin } from "@/lib/gameFeedback";
 import { useOracleWallet } from "./WalletProvider";
 import { useToast } from "./ToastProvider";
 import { AssetIcon } from "./AssetIcon";
@@ -68,6 +69,7 @@ export function PracticeSwipeGame({ onFinish }: PracticeSwipeProps) {
     const botSide: "YES" | "NO" = Math.random() > 0.5 ? "YES" : "NO";
     const userProb = side === "YES" ? yesPrice : 1 - yesPrice;
     const userWon = Math.random() < userProb;
+    playSwipe(side);
 
     let signature: string | undefined;
     const parsedStake = Math.max(0.5, Number(stakeUsdc) || 2);
@@ -109,6 +111,7 @@ export function PracticeSwipeGame({ onFinish }: PracticeSwipeProps) {
           title: "Swipe Trade",
           tone: "success",
         });
+        playWin();
       } catch (err) {
         toast(err instanceof Error ? err.message : "Live swipe transaction cancelled", {
           title: "Swipe Trade",
