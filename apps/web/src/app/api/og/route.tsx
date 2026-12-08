@@ -22,6 +22,7 @@ export async function GET(req: NextRequest) {
   const amount = searchParams.get("amount") || null; // e.g. "5 USDC"
   const handle = searchParams.get("handle") || null; // e.g. "@trader"
   const tx = searchParams.get("tx") || null; // Solana tx signature
+  const badge = searchParams.get("badge")?.slice(0, 36) || null;
   const isCreated = searchParams.get("status")?.toUpperCase() === "CREATED";
   const isFilled =
     !isCreated && (Boolean(tx) || searchParams.get("status")?.toUpperCase() === "FILLED");
@@ -118,7 +119,7 @@ export async function GET(req: NextRequest) {
           }}
         >
           <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-            {(isCreated || isFilled || side || amount || handle) && (
+            {(isCreated || isFilled || side || amount || handle || badge) && (
               <div style={{ display: "flex", alignItems: "center", gap: "14px", fontSize: "18px" }}>
                 {(isCreated || isFilled) && (
                   <span
@@ -131,6 +132,19 @@ export async function GET(req: NextRequest) {
                     }}
                   >
                     {isCreated ? "MARKET CREATED" : "POSITION FILLED"}
+                  </span>
+                )}
+                {!isCreated && !isFilled && badge && (
+                  <span
+                    style={{
+                      backgroundColor: "#A3E635",
+                      color: "#0A0B0A",
+                      fontWeight: 800,
+                      padding: "6px 16px",
+                      borderRadius: "999px",
+                    }}
+                  >
+                    {badge}
                   </span>
                 )}
                 {side && (
